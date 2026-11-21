@@ -1,0 +1,339 @@
+diff --git a/docs/next/api/herdr-api.schema.json b/docs/next/api/herdr-api.schema.json
+index bf358950..a335e2bf 100644
+--- a/docs/next/api/herdr-api.schema.json
++++ b/docs/next/api/herdr-api.schema.json
+@@ -1079,6 +1079,10 @@
+             "focused": {
+               "type": "boolean"
+             },
++            "has_custom_name": {
++              "default": false,
++              "type": "boolean"
++            },
+             "label": {
+               "type": "string"
+             },
+@@ -3012,6 +3016,7 @@
+           "type": "string"
+         },
+         "PaneScrollDirection": {
++          "description": "Direction of a host-scrollback movement. `Up` reveals older lines.",
+           "enum": [
+             "up",
+             "down"
+@@ -3019,6 +3024,7 @@
+           "type": "string"
+         },
+         "PaneScrollParams": {
++          "description": "Moves the pane's host viewport. `lines` is a positive count in `direction`.",
+           "properties": {
+             "direction": {
+               "$ref": "#/schemas/request/$defs/PaneScrollDirection"
+@@ -4695,6 +4701,22 @@
+           ],
+           "type": "object"
+         },
++        {
++          "properties": {
++            "method": {
++              "const": "workspace.rename_initial",
++              "type": "string"
++            },
++            "params": {
++              "$ref": "#/schemas/request/$defs/WorkspaceRenameParams"
++            }
++          },
++          "required": [
++            "method",
++            "params"
++          ],
++          "type": "object"
++        },
+         {
+           "properties": {
+             "method": {
+@@ -9982,6 +10004,10 @@
+             "focused": {
+               "type": "boolean"
+             },
++            "has_custom_name": {
++              "default": false,
++              "type": "boolean"
++            },
+             "label": {
+               "type": "string"
+             },
+diff --git a/src/api/mod.rs b/src/api/mod.rs
+index b4a5d262..3effc9d7 100644
+--- a/src/api/mod.rs
++++ b/src/api/mod.rs
+@@ -28,6 +28,7 @@ pub(crate) fn request_changes_ui(request: &Request) -> bool {
+             | Method::WorkspaceCreate(_)
+             | Method::WorkspaceFocus(_)
+             | Method::WorkspaceRename(_)
++            | Method::WorkspaceRenameInitial(_)
+             | Method::WorkspaceMove(_)
+             | Method::WorkspaceMoveBlock(_)
+             | Method::WorkspaceReportMetadata(_)
+diff --git a/src/api/schema.rs b/src/api/schema.rs
+index 88c4ef7b..e038d768 100644
+--- a/src/api/schema.rs
++++ b/src/api/schema.rs
+@@ -73,6 +73,8 @@ pub enum Method {
+     WorkspaceFocus(WorkspaceTarget),
+     #[serde(rename = "workspace.rename")]
+     WorkspaceRename(WorkspaceRenameParams),
++    #[serde(rename = "workspace.rename_initial")]
++    WorkspaceRenameInitial(WorkspaceRenameParams),
+     #[serde(rename = "workspace.move")]
+     WorkspaceMove(WorkspaceMoveParams),
+     #[serde(rename = "workspace.move_block")]
+diff --git a/src/api/schema/tests.rs b/src/api/schema/tests.rs
+index 5fe6dd27..ecfb3b36 100644
+--- a/src/api/schema/tests.rs
++++ b/src/api/schema/tests.rs
+@@ -706,6 +706,7 @@ fn worktree_request_and_response_round_trip() {
+                 workspace_id: "w_1".into(),
+                 number: 2,
+                 label: "herdr".into(),
++                has_custom_name: false,
+                 focused: true,
+                 pane_count: 1,
+                 tab_count: 1,
+@@ -792,6 +793,7 @@ fn worktree_lifecycle_events_round_trip() {
+         workspace_id: "w_2".into(),
+         number: 2,
+         label: "herdr".into(),
++        has_custom_name: false,
+         focused: true,
+         pane_count: 1,
+         tab_count: 1,
+diff --git a/src/api/schema/workspaces.rs b/src/api/schema/workspaces.rs
+index f9ad4ced..33b0e85f 100644
+--- a/src/api/schema/workspaces.rs
++++ b/src/api/schema/workspaces.rs
+@@ -53,6 +53,8 @@ pub struct WorkspaceInfo {
+     pub workspace_id: String,
+     pub number: usize,
+     pub label: String,
++    #[serde(default)]
++    pub has_custom_name: bool,
+     pub focused: bool,
+     pub pane_count: usize,
+     pub tab_count: usize,
+diff --git a/src/api/server.rs b/src/api/server.rs
+index c58cacaa..4aca6214 100644
+--- a/src/api/server.rs
++++ b/src/api/server.rs
+@@ -396,6 +396,7 @@ fn api_method_name(method: &Method) -> &'static str {
+         Method::WorkspaceGet(_) => "workspace.get",
+         Method::WorkspaceFocus(_) => "workspace.focus",
+         Method::WorkspaceRename(_) => "workspace.rename",
++        Method::WorkspaceRenameInitial(_) => "workspace.rename_initial",
+         Method::WorkspaceMove(_) => "workspace.move",
+         Method::WorkspaceMoveBlock(_) => "workspace.move_block",
+         Method::WorkspaceReportMetadata(_) => "workspace.report_metadata",
+diff --git a/src/app/api.rs b/src/app/api.rs
+index a6fc4b87..81ddeac9 100644
+--- a/src/app/api.rs
++++ b/src/app/api.rs
+@@ -1019,7 +1019,10 @@ impl App {
+                 return self.handle_workspace_focus(request.id, target)
+             }
+             Method::WorkspaceRename(params) => {
+-                return self.handle_workspace_rename(request.id, params);
++                return self.handle_workspace_rename(request.id, params, false);
++            }
++            Method::WorkspaceRenameInitial(params) => {
++                return self.handle_workspace_rename(request.id, params, true);
+             }
+             Method::WorkspaceMove(params) => {
+                 return self.handle_workspace_move(request.id, params);
+diff --git a/src/app/api/workspaces.rs b/src/app/api/workspaces.rs
+index cf50d3ad..55a47b7d 100644
+--- a/src/app/api/workspaces.rs
++++ b/src/app/api/workspaces.rs
+@@ -92,6 +92,7 @@ impl App {
+         &mut self,
+         id: String,
+         params: WorkspaceRenameParams,
++        initial_only: bool,
+     ) -> String {
+         let Some(index) = self.parse_workspace_id(&params.workspace_id) else {
+             return workspace_not_found(id, &params.workspace_id);
+@@ -99,6 +100,17 @@ impl App {
+         let Some(ws) = self.state.workspaces.get_mut(index) else {
+             return workspace_not_found(id, &params.workspace_id);
+         };
++        if initial_only && ws.id != params.workspace_id {
++            return workspace_not_found(id, &params.workspace_id);
++        }
++        if initial_only && (ws.custom_name.is_some() || ws.tabs.len() != 1) {
++            return encode_success(
++                id,
++                ResponseResult::WorkspaceInfo {
++                    workspace: self.workspace_info(index),
++                },
++            );
++        }
+         ws.set_custom_name(params.label.clone());
+         crate::logging::workspace_renamed(&ws.id);
+         self.schedule_session_save();
+@@ -353,6 +365,59 @@ mod tests {
+     use super::*;
+     use crate::{api::schema::SuccessResponse, config::Config, workspace::Workspace};
+ 
++    #[test]
++    fn initial_workspace_rename_requires_an_unnamed_single_tab_workspace() {
++        use crate::api::schema::{Method, Request};
++
++        let (_api_tx, api_rx) = tokio::sync::mpsc::unbounded_channel();
++        let events = crate::api::EventHub::default();
++        let mut app = App::new(&Config::default(), true, None, api_rx, events.clone());
++        let mut single = Workspace::test_new("single");
++        single.custom_name = None;
++        let mut multiple = Workspace::test_new("multiple");
++        multiple.custom_name = None;
++        multiple.test_add_tab(None);
++        app.state.workspaces = vec![single, multiple];
++
++        let mut rename = |index, label: &str, initial| {
++            let params = WorkspaceRenameParams {
++                workspace_id: app.public_workspace_id(index),
++                label: label.into(),
++            };
++            let method = if initial {
++                Method::WorkspaceRenameInitial(params)
++            } else {
++                Method::WorkspaceRename(params)
++            };
++            let response = app.handle_api_request(Request {
++                id: "rename".into(),
++                method,
++            });
++            let success: SuccessResponse = serde_json::from_str(&response).unwrap();
++            let ResponseResult::WorkspaceInfo { workspace } = success.result else {
++                panic!("expected workspace info");
++            };
++            workspace
++        };
++
++        let multiple = rename(1, "skipped", true);
++        assert!(!multiple.has_custom_name);
++        assert_eq!(multiple.tab_count, 2);
++        let initial = rename(0, "initial", true);
++        assert!(initial.has_custom_name);
++        assert_eq!(initial.label, "initial");
++        assert_eq!(rename(0, "manual", false).label, "manual");
++        assert_eq!(rename(0, "skipped", true).label, "manual");
++        assert_eq!(
++            events
++                .events_after(0)
++                .iter()
++                .filter(|(_, event)| event.event == EventKind::WorkspaceRenamed)
++                .count(),
++            2
++        );
++    }
++
+     // `new_cwd = follow` must anchor on the focused pane for every creation
+     // surface. Splits and tabs already do; a new workspace must follow the
+     // focused pane too, not the source workspace's first-tab root pane.
+diff --git a/src/app/creation.rs b/src/app/creation.rs
+index d531e733..5597e058 100644
+--- a/src/app/creation.rs
++++ b/src/app/creation.rs
+@@ -496,6 +496,7 @@ impl App {
+             workspace_id: self.public_workspace_id(index),
+             number: index + 1,
+             label: ws.display_name_from(&self.state.terminals, &self.terminal_runtimes),
++            has_custom_name: ws.custom_name.is_some(),
+             focused: self.state.active == Some(index),
+             pane_count: ws.public_pane_numbers.len(),
+             tab_count: ws.tabs.len(),
+diff --git a/src/cli/runtime.rs b/src/cli/runtime.rs
+index 16d2d8b3..7b9dc1a8 100644
+--- a/src/cli/runtime.rs
++++ b/src/cli/runtime.rs
+@@ -38,7 +38,16 @@ pub(super) fn workspace_focus(workspace_id: String) -> std::io::Result<i32> {
+     )
+ }
+ 
+-pub(super) fn workspace_rename(params: WorkspaceRenameParams) -> std::io::Result<i32> {
++pub(super) fn workspace_rename(
++    params: WorkspaceRenameParams,
++    initial_only: bool,
++) -> std::io::Result<i32> {
++    if initial_only {
++        return print_method_response(
++            "cli:workspace:rename-initial",
++            Method::WorkspaceRenameInitial(params),
++        );
++    }
+     print_method_response("cli:workspace:rename", Method::WorkspaceRename(params))
+ }
+ 
+diff --git a/src/cli/spec.rs b/src/cli/spec.rs
+index 134bf0bf..19b9ba05 100644
+--- a/src/cli/spec.rs
++++ b/src/cli/spec.rs
+@@ -219,6 +219,12 @@ fn workspace_command() -> Command {
+                 .arg(required("workspace_id", "WORKSPACE_ID"))
+                 .arg(required("label", "LABEL").num_args(1..)),
+         )
++        .subcommand(
++            Command::new("rename-initial")
++                .about("Name a single-tab workspace that has no custom name")
++                .arg(required("workspace_id", "WORKSPACE_ID"))
++                .arg(required("label", "LABEL").num_args(1..)),
++        )
+         .subcommand(
+             Command::new("report-metadata")
+                 .about("Report display-only workspace metadata")
+diff --git a/src/cli/workspace.rs b/src/cli/workspace.rs
+index 525fc971..e31ea0d8 100644
+--- a/src/cli/workspace.rs
++++ b/src/cli/workspace.rs
+@@ -15,7 +15,7 @@ pub(super) fn run_workspace_command(args: &[String]) -> std::io::Result<i32> {
+         "create" => workspace_create(&args[1..]),
+         "get" => workspace_get(&args[1..]),
+         "focus" => workspace_focus(&args[1..]),
+-        "rename" => workspace_rename(&args[1..]),
++        "rename" | "rename-initial" => workspace_rename(subcommand, &args[1..]),
+         "report-metadata" => workspace_report_metadata(&args[1..]),
+         "close" => workspace_close(&args[1..]),
+         "help" | "--help" | "-h" => {
+@@ -127,16 +127,19 @@ fn workspace_focus(args: &[String]) -> std::io::Result<i32> {
+     super::runtime::workspace_focus(super::normalize_workspace_id(raw_workspace_id))
+ }
+ 
+-fn workspace_rename(args: &[String]) -> std::io::Result<i32> {
++fn workspace_rename(subcommand: &str, args: &[String]) -> std::io::Result<i32> {
+     if args.len() < 2 {
+-        eprintln!("usage: herdr workspace rename <workspace_id> <label>");
++        eprintln!("usage: herdr workspace {subcommand} <workspace_id> <label>");
+         return Ok(2);
+     }
+ 
+-    super::runtime::workspace_rename(WorkspaceRenameParams {
+-        workspace_id: super::normalize_workspace_id(&args[0]),
+-        label: args[1..].join(" "),
+-    })
++    super::runtime::workspace_rename(
++        WorkspaceRenameParams {
++            workspace_id: super::normalize_workspace_id(&args[0]),
++            label: args[1..].join(" "),
++        },
++        subcommand == "rename-initial",
++    )
+ }
+ 
+ fn workspace_report_metadata(args: &[String]) -> std::io::Result<i32> {
+@@ -244,6 +247,7 @@ fn print_workspace_help() {
+     eprintln!("  herdr workspace get <workspace_id>");
+     eprintln!("  herdr workspace focus <workspace_id>");
+     eprintln!("  herdr workspace rename <workspace_id> <label>");
++    eprintln!("  herdr workspace rename-initial <workspace_id> <label>");
+     eprintln!("  herdr workspace report-metadata <workspace_id> --source ID [--token NAME=VALUE] [--clear-token NAME] [--seq N] [--ttl-ms N]");
+     eprintln!("  herdr workspace close <workspace_id>");
+ }

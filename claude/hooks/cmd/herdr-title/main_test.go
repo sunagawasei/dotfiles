@@ -728,8 +728,12 @@ func TestTitlePromptsSeparateTabWorkAndWorkspaceTask(t *testing.T) {
 	if !strings.Contains(tab, "動詞句") || strings.Contains(workspace, "動詞句") {
 		t.Fatalf("tab prompt = %q; workspace prompt = %q", tab, workspace)
 	}
-	if !strings.Contains(workspace, "名詞句") || !strings.Contains(tab, "60文字以内") || !strings.Contains(tab, "#") {
+	if !strings.Contains(workspace, "対象と作業") || !strings.Contains(workspace, "表示幅20桁") ||
+		!strings.Contains(tab, "60文字以内") || !strings.Contains(tab, "#") {
 		t.Fatal("title output constraints are missing")
+	}
+	if got := workspaceTitleColumns("Herdr初回命名"); got != 13 {
+		t.Fatalf("workspace title columns = %d, want 13", got)
 	}
 }
 
@@ -1069,7 +1073,7 @@ func TestNonIdleStatesOnlyReplacePendingInput(t *testing.T) {
 }
 
 func TestWorkspaceGuardBlocksBeforeGenerationAndBecomesIdle(t *testing.T) {
-	var tabLists atomic.Int32
+	var workspaceGets atomic.Int32
 	var generations atomic.Int32
 	runner := &fakeCommandRunner{
 		generate: func(context.Context, titleRequest) (string, error) {
@@ -1077,9 +1081,9 @@ func TestWorkspaceGuardBlocksBeforeGenerationAndBecomesIdle(t *testing.T) {
 			return "workspace title", nil
 		},
 		herdr: func(_ context.Context, args ...string) ([]byte, error) {
-			if equalStrings(args, []string{"tab", "list"}) {
-				tabLists.Add(1)
-				return []byte(`[{"tab_id":"a","workspace_id":"workspace"},{"tab_id":"b","workspace_id":"workspace"}]`), nil
+			if equalStrings(args, []string{"workspace", "get", "workspace"}) {
+				workspaceGets.Add(1)
+				return workspaceResponse("workspace", "checkout", 2, false), nil
 			}
 			return nil, nil
 		},
@@ -1094,7 +1098,7 @@ func TestWorkspaceGuardBlocksBeforeGenerationAndBecomesIdle(t *testing.T) {
 	if err := runtime.Dispatch(eventFor(app, []actorKind{workspaceKind}, "workspace task", "a", "workspace")); err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, time.Second, func() bool { return tabLists.Load() == 1 }, "pre-generation tab guard")
+	waitFor(t, time.Second, func() bool { return workspaceGets.Load() == 1 }, "pre-generation tab guard")
 	time.Sleep(50 * time.Millisecond)
 	if generations.Load() != 0 {
 		t.Fatal("workspace generation ran with multiple tabs")
@@ -1104,31 +1108,26 @@ func TestWorkspaceGuardBlocksBeforeGenerationAndBecomesIdle(t *testing.T) {
 		t.Fatalf("guard-blocked actor state = %s", got)
 	}
 	time.Sleep(80 * time.Millisecond)
-	if tabLists.Load() != 1 {
-		t.Fatalf("normal multi-tab result retried %d times", tabLists.Load())
+	if workspaceGets.Load() != 1 {
+		t.Fatalf("normal multi-tab result retried %d times", workspaceGets.Load())
 	}
 }
 
-func TestWorkspaceGuardChecksAgainBeforeRename(t *testing.T) {
-	var mu sync.Mutex
-	tabListCalls := 0
-	workspaceRenames := 0
+func TestWorkspaceRenameGuardSkipsWhenSecondTabWasOpened(t *testing.T) {
+	var renameCalls atomic.Int32
 	runner := &fakeCommandRunner{
 		generate: func(context.Context, titleRequest) (string, error) { return "workspace title", nil },
 		herdr: func(_ context.Context, args ...string) ([]byte, error) {
-			mu.Lock()
-			defer mu.Unlock()
-			if equalStrings(args, []string{"tab", "list"}) {
-				tabListCalls++
-				if tabListCalls == 1 {
-					return []byte(`[{"tab_id":"a","workspace_id":"workspace"}]`), nil
-				}
-				return []byte(`[{"tab_id":"a","workspace_id":"workspace"},{"tab_id":"b","workspace_id":"workspace"}]`), nil
+			switch args[1] {
+			case "get":
+				return workspaceResponse("workspace", "checkout", 1, false), nil
+			case "rename-initial":
+				renameCalls.Add(1)
+				return workspaceResponse("workspace", "checkout", 2, false), nil
+			default:
+				t.Errorf("unexpected command: %v", args)
+				return nil, errors.New("unexpected command")
 			}
-			if len(args) >= 2 && args[0] == "workspace" && args[1] == "rename" {
-				workspaceRenames++
-			}
-			return nil, nil
 		},
 	}
 	app := testApplication(t, runner)
@@ -1142,12 +1141,130 @@ func TestWorkspaceGuardChecksAgainBeforeRename(t *testing.T) {
 	}
 	key := actorKey{Kind: workspaceKind, WorkspaceID: "workspace"}
 	waitFor(t, time.Second, func() bool {
-		mu.Lock()
-		calls := tabListCalls
-		renames := workspaceRenames
-		mu.Unlock()
-		return calls >= 2 && renames == 0 && runtime.Snapshot().States[key] == stateIdle
+		return renameCalls.Load() == 1 && runtime.Snapshot().States[key] == stateIdle
 	}, "post-generation workspace guard")
+	state, err := loadDiskState(filepath.Join(app.cacheDir, stateFileName))
+	if err != nil || state.Actors[key.storageKey()].Title != "" {
+		t.Fatalf("multi-tab workspace persisted a generated title: %v, %v", state, err)
+	}
+}
+
+func TestWorkspaceTitleSettlesAndPreservesManualName(t *testing.T) {
+	for _, test := range []struct {
+		name             string
+		preNamed         bool
+		renameDuringWork bool
+		legacyCache      bool
+		legacyTitle      string
+		wantGenerations  int32
+	}{
+		{name: "first title, then manual rename", wantGenerations: 1},
+		{name: "explicit name equals the default label", preNamed: true},
+		{name: "manual rename while generation runs", renameDuringWork: true, wantGenerations: 1},
+		{name: "reused workspace ID with a legacy cached title", legacyCache: true, legacyTitle: "以前のタイトル", wantGenerations: 1},
+		{name: "reused workspace ID with only a legacy cooldown", legacyCache: true, wantGenerations: 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			const autoTitle = "Herdr初回命名"
+			const manualTitle = "手動タイトル"
+			clock := newManualClock()
+			var generations atomic.Int32
+			var renameCalls atomic.Int32
+			var named atomic.Bool
+			named.Store(test.preNamed)
+			generationStarted := make(chan struct{})
+			releaseGeneration := make(chan struct{})
+			runner := &fakeCommandRunner{
+				generate: func(ctx context.Context, _ titleRequest) (string, error) {
+					if generations.Add(1) == 1 {
+						close(generationStarted)
+					}
+					select {
+					case <-releaseGeneration:
+						return autoTitle, nil
+					case <-ctx.Done():
+						return "", ctx.Err()
+					}
+				},
+				herdr: func(_ context.Context, args ...string) ([]byte, error) {
+					switch args[1] {
+					case "get":
+						return workspaceResponse("workspace", "checkout", 1, named.Load()), nil
+					case "rename-initial":
+						renameCalls.Add(1)
+						if !named.CompareAndSwap(false, true) {
+							return workspaceResponse("workspace", manualTitle, 1, true), nil
+						}
+						return workspaceResponse("workspace", args[3], 1, true), nil
+					default:
+						t.Errorf("unexpected command: %v", args)
+						return nil, errors.New("unexpected command")
+					}
+				},
+			}
+			app := testApplication(t, runner)
+			useManualClock(app, clock)
+			app.config.daemonIdle = 8 * time.Hour
+			key := actorKey{Kind: workspaceKind, WorkspaceID: "workspace"}
+			if test.legacyCache {
+				state := diskState{ProtocolVersion: protocolVersion, Actors: map[string]persistedActor{
+					key.storageKey(): {Title: test.legacyTitle, LastStarted: app.now().UnixNano()},
+				}}
+				if err := writeDiskState(app.cacheDir, state); err != nil {
+					t.Fatal(err)
+				}
+			}
+			runtime, err := startDaemonRuntime(app)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer runtime.Stop()
+			dispatch := func(rt *daemonRuntime, prompt string) {
+				t.Helper()
+				if err := rt.Dispatch(eventFor(app, []actorKind{workspaceKind}, prompt, "tab", "workspace")); err != nil {
+					t.Fatal(err)
+				}
+			}
+			dispatch(runtime, "first task")
+			if !test.preNamed {
+				select {
+				case <-generationStarted:
+				case <-time.After(time.Second):
+					t.Fatal("initial generation did not start")
+				}
+				dispatch(runtime, "queued follow-up")
+				waitFor(t, time.Second, func() bool {
+					return runtime.Snapshot().PendingText[key] == "queued follow-up"
+				}, "queued follow-up")
+				if test.renameDuringWork {
+					named.Store(true)
+				}
+			}
+			close(releaseGeneration)
+			waitFor(t, time.Second, func() bool {
+				snapshot := runtime.Snapshot()
+				return snapshot.States[key] == stateIdle && snapshot.PendingText[key] == ""
+			}, "workspace settled")
+
+			clock.Advance(time.Hour)
+			dispatch(runtime, "later task")
+			runtime.Stop()
+
+			resumed, err := startDaemonRuntime(app)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer resumed.Stop()
+			dispatch(resumed, "resumed task")
+			waitFor(t, time.Second, func() bool {
+				return resumed.Snapshot().States[key] == stateIdle
+			}, "resumed workspace remains idle")
+			if generations.Load() != test.wantGenerations || renameCalls.Load() != test.wantGenerations {
+				t.Fatalf("generation calls = %d, rename calls = %d, want %d each",
+					generations.Load(), renameCalls.Load(), test.wantGenerations)
+			}
+		})
+	}
 }
 
 func TestCodexFailureRetryUsesThrottleFloorAndKeepsActiveSnapshot(t *testing.T) {
@@ -1544,30 +1661,38 @@ func bufioReadFrame(connection net.Conn) ([]byte, error) {
 	return reader[:n], errors.New("frame too large")
 }
 
-func TestParseTabListActualEnvelopeAndFailClosed(t *testing.T) {
-	data := []byte(`{"id":"cli:tab:list","result":{"tabs":[{"tab_id":"tab","workspace_id":"workspace"}],"type":"tab_list"}}`)
-	tabs, err := parseTabList(data)
-	if err != nil || len(tabs) != 1 || tabs[0].TabID != "tab" || tabs[0].WorkspaceID != "workspace" {
-		t.Fatalf("tabs = %#v, err = %v", tabs, err)
+func workspaceResponse(id, label string, tabs int, named bool) []byte {
+	return fmt.Appendf(nil, `{"id":"cli:workspace:get","result":{"type":"workspace_info","workspace":{"workspace_id":%q,"label":%q,"tab_count":%d,"has_custom_name":%t}}}`, id, label, tabs, named)
+}
+
+func TestParseWorkspaceInfoFailsClosed(t *testing.T) {
+	ws, err := parseWorkspaceInfo(workspaceResponse("workspace", "checkout", 1, false), "workspace")
+	if err != nil || ws != (workspaceInfo{TabCount: 1}) {
+		t.Fatalf("workspace = %#v, err = %v", ws, err)
 	}
-	for _, input := range []string{"not json", `{"result":{"type":"tab_list"}}`} {
-		if _, err := parseTabList([]byte(input)); err == nil {
-			t.Fatalf("unusable tab list was accepted: %s", input)
+	for _, input := range [][]byte{
+		[]byte("not json"),
+		[]byte(`{"result":{"type":"workspace_info"}}`),
+		[]byte(`{"result":{"workspace":{"workspace_id":"workspace","label":"checkout","tab_count":1}}}`),
+		workspaceResponse("other-workspace", "checkout", 1, false),
+	} {
+		if _, err := parseWorkspaceInfo(input, "workspace"); err == nil {
+			t.Fatalf("unusable workspace response was accepted: %s", input)
 		}
 	}
 }
 
 func TestV10Required1MultiTabGuardIdleEvictionAndShutdown(t *testing.T) {
 	clock := newManualClock()
-	var tabLists atomic.Int32
+	var workspaceGets atomic.Int32
 	runner := &fakeCommandRunner{
 		generate: func(context.Context, titleRequest) (string, error) {
 			return "", errors.New("codex must not run")
 		},
 		herdr: func(_ context.Context, args ...string) ([]byte, error) {
-			if equalStrings(args, []string{"tab", "list"}) {
-				tabLists.Add(1)
-				return []byte(`{"result":{"tabs":[{"tab_id":"a","workspace_id":"workspace"},{"tab_id":"b","workspace_id":"workspace"}]}}`), nil
+			if equalStrings(args, []string{"workspace", "get", "workspace"}) {
+				workspaceGets.Add(1)
+				return workspaceResponse("workspace", "checkout", 2, false), nil
 			}
 			return nil, errors.New("unexpected rename")
 		},
@@ -1587,7 +1712,7 @@ func TestV10Required1MultiTabGuardIdleEvictionAndShutdown(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, time.Second, func() bool {
-		return tabLists.Load() == 1 && runtime.Snapshot().States[key] == stateIdle
+		return workspaceGets.Load() == 1 && runtime.Snapshot().States[key] == stateIdle
 	}, "#6 normal multi-tab idle")
 	clock.Advance(10 * time.Minute)
 	waitFor(t, time.Second, func() bool { return len(runtime.Snapshot().States) == 0 }, "#21 eviction")
@@ -1597,21 +1722,21 @@ func TestV10Required1MultiTabGuardIdleEvictionAndShutdown(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("#22 idle daemon did not shut down")
 	}
-	if tabLists.Load() != 1 {
-		t.Fatalf("normal multi-tab result left a retry timer: calls=%d", tabLists.Load())
+	if workspaceGets.Load() != 1 {
+		t.Fatalf("normal multi-tab result left a retry timer: calls=%d", workspaceGets.Load())
 	}
 }
 
 func TestV10Required2GuardFailureExhaustionThenShutdown(t *testing.T) {
 	clock := newManualClock()
-	var tabLists atomic.Int32
+	var workspaceGets atomic.Int32
 	runner := &fakeCommandRunner{
 		generate: func(context.Context, titleRequest) (string, error) {
 			return "", errors.New("codex must not run")
 		},
 		herdr: func(ctx context.Context, args ...string) ([]byte, error) {
-			if equalStrings(args, []string{"tab", "list"}) {
-				tabLists.Add(1)
+			if equalStrings(args, []string{"workspace", "get", "workspace"}) {
+				workspaceGets.Add(1)
 				return nil, errors.New("tab list failed")
 			}
 			return nil, errors.New("unexpected command")
@@ -1634,16 +1759,16 @@ func TestV10Required2GuardFailureExhaustionThenShutdown(t *testing.T) {
 	}
 	waitFor(t, time.Second, func() bool {
 		snapshot := runtime.Snapshot()
-		return tabLists.Load() == 1 && snapshot.States[key] == stateRetryPending && snapshot.GuardRetries[key] == 1
+		return workspaceGets.Load() == 1 && snapshot.States[key] == stateRetryPending && snapshot.GuardRetries[key] == 1
 	}, "first guard failure")
 	for want := int32(2); want <= 3; want++ {
 		clock.Advance(30 * time.Second)
 		waitFor(t, time.Second, func() bool {
 			snapshot := runtime.Snapshot()
 			if want == 3 {
-				return tabLists.Load() == want && snapshot.States[key] == stateIdle
+				return workspaceGets.Load() == want && snapshot.States[key] == stateIdle
 			}
-			return tabLists.Load() == want && snapshot.States[key] == stateRetryPending && snapshot.GuardRetries[key] == int(want)
+			return workspaceGets.Load() == want && snapshot.States[key] == stateRetryPending && snapshot.GuardRetries[key] == int(want)
 		}, "guard retry")
 	}
 	waitFor(t, time.Second, func() bool { return runtime.Snapshot().States[key] == stateIdle }, "#8 guard exhaustion")
@@ -1657,13 +1782,13 @@ func TestV10Required2GuardFailureExhaustionThenShutdown(t *testing.T) {
 
 func TestV10Required3WorkspaceGuardThrottledPerWindow(t *testing.T) {
 	clock := newManualClock()
-	var tabLists atomic.Int32
+	var workspaceGets atomic.Int32
 	runner := &fakeCommandRunner{
 		generate: func(context.Context, titleRequest) (string, error) { return "unused", nil },
 		herdr: func(_ context.Context, args ...string) ([]byte, error) {
-			if equalStrings(args, []string{"tab", "list"}) {
-				tabLists.Add(1)
-				return []byte(`[{"tab_id":"a","workspace_id":"workspace"},{"tab_id":"b","workspace_id":"workspace"}]`), nil
+			if equalStrings(args, []string{"workspace", "get", "workspace"}) {
+				workspaceGets.Add(1)
+				return workspaceResponse("workspace", "checkout", 2, false), nil
 			}
 			return nil, nil
 		},
@@ -1681,7 +1806,7 @@ func TestV10Required3WorkspaceGuardThrottledPerWindow(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, time.Second, func() bool {
-		return tabLists.Load() == 1 && runtime.Snapshot().States[key] == stateIdle
+		return workspaceGets.Load() == 1 && runtime.Snapshot().States[key] == stateIdle
 	}, "first guard window")
 	for index := 0; index < 9; index++ {
 		if err := runtime.Dispatch(eventFor(app, []actorKind{workspaceKind}, "task", "a", "workspace")); err != nil {
@@ -1691,11 +1816,11 @@ func TestV10Required3WorkspaceGuardThrottledPerWindow(t *testing.T) {
 	waitFor(t, time.Second, func() bool { return runtime.Snapshot().States[key] == stateScheduled }, "throttled workspace actor")
 	clock.Advance(29 * time.Minute)
 	time.Sleep(10 * time.Millisecond)
-	if tabLists.Load() != 1 {
-		t.Fatalf("guard called inside throttle window: %d", tabLists.Load())
+	if workspaceGets.Load() != 1 {
+		t.Fatalf("guard called inside throttle window: %d", workspaceGets.Load())
 	}
 	clock.Advance(time.Minute)
-	waitFor(t, time.Second, func() bool { return tabLists.Load() == 2 }, "next guard window")
+	waitFor(t, time.Second, func() bool { return workspaceGets.Load() == 2 }, "next guard window")
 }
 
 func TestV10Required4RenameExhaustionRearmsOnNextEvent(t *testing.T) {
@@ -1860,7 +1985,7 @@ func TestV10Required5RenameRetryStaleAndMatchingBranches(t *testing.T) {
 func TestV10Required6GenerationAndRenameCountersAreIndependent(t *testing.T) {
 	clock := newManualClock()
 	var generationCalls atomic.Int32
-	var tabLists atomic.Int32
+	var workspaceGets atomic.Int32
 	var renameCalls atomic.Int32
 	runner := &fakeCommandRunner{
 		generate: func(context.Context, titleRequest) (string, error) {
@@ -1870,11 +1995,11 @@ func TestV10Required6GenerationAndRenameCountersAreIndependent(t *testing.T) {
 			return "workspace title", nil
 		},
 		herdr: func(_ context.Context, args ...string) ([]byte, error) {
-			if equalStrings(args, []string{"tab", "list"}) {
-				tabLists.Add(1)
-				return []byte(`[{"tab_id":"a","workspace_id":"workspace"}]`), nil
+			if equalStrings(args, []string{"workspace", "get", "workspace"}) {
+				workspaceGets.Add(1)
+				return workspaceResponse("workspace", "checkout", 1, false), nil
 			}
-			if len(args) >= 2 && args[0] == "workspace" && args[1] == "rename" {
+			if len(args) >= 2 && args[0] == "workspace" && args[1] == "rename-initial" {
 				renameCalls.Add(1)
 				return nil, errors.New("rename failed")
 			}
@@ -1907,58 +2032,8 @@ func TestV10Required6GenerationAndRenameCountersAreIndependent(t *testing.T) {
 	waitFor(t, time.Second, func() bool {
 		return renameCalls.Load() == 2 && runtime.Snapshot().States[key] == stateIdle
 	}, "#16 rename exhaustion")
-	if tabLists.Load() != 3 {
-		t.Fatalf("guard calls=%d, want fire+fresh rename+retry rename", tabLists.Load())
-	}
-}
-
-func TestV10Transition15RenameGuardFailureRetriesGeneratedTitle(t *testing.T) {
-	clock := newManualClock()
-	var generations atomic.Int32
-	var tabLists atomic.Int32
-	var renames atomic.Int32
-	runner := &fakeCommandRunner{
-		generate: func(context.Context, titleRequest) (string, error) {
-			generations.Add(1)
-			return "generated title", nil
-		},
-		herdr: func(_ context.Context, args ...string) ([]byte, error) {
-			if equalStrings(args, []string{"tab", "list"}) {
-				call := tabLists.Add(1)
-				if call == 2 {
-					return nil, errors.New("rename guard CLI failed")
-				}
-				return []byte(`[{"tab_id":"a","workspace_id":"workspace"}]`), nil
-			}
-			if len(args) >= 2 && args[0] == "workspace" && args[1] == "rename" {
-				renames.Add(1)
-			}
-			return nil, nil
-		},
-	}
-	app := testApplication(t, runner)
-	useManualClock(app, clock)
-	app.config.workspaceThrottle = 0
-	app.config.retryDelay = 30 * time.Second
-	runtime, err := startDaemonRuntime(app)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer runtime.Stop()
-	key := actorKey{Kind: workspaceKind, WorkspaceID: "workspace"}
-	if err := runtime.Dispatch(eventFor(app, []actorKind{workspaceKind}, "task", "a", "workspace")); err != nil {
-		t.Fatal(err)
-	}
-	waitFor(t, time.Second, func() bool {
-		snapshot := runtime.Snapshot()
-		return tabLists.Load() == 2 && snapshot.States[key] == stateRetryPending && snapshot.RenameRetryConsumed[key]
-	}, "#15 rename guard retry")
-	clock.Advance(30 * time.Second)
-	waitFor(t, time.Second, func() bool {
-		return tabLists.Load() == 3 && renames.Load() == 1 && runtime.Snapshot().States[key] == stateIdle
-	}, "#19b rename guard recheck")
-	if generations.Load() != 1 {
-		t.Fatalf("rename guard retry regenerated title %d times", generations.Load())
+	if workspaceGets.Load() != 2 {
+		t.Fatalf("workspace gets=%d, want one before each generation", workspaceGets.Load())
 	}
 }
 
@@ -2110,7 +2185,7 @@ func TestV10Required9HerdrSemaphoreTimeoutsAreBounded(t *testing.T) {
 			return "", errors.New("codex must not run")
 		},
 		herdr: func(ctx context.Context, args ...string) ([]byte, error) {
-			if !equalStrings(args, []string{"tab", "list"}) {
+			if len(args) != 3 || args[0] != "workspace" || args[1] != "get" {
 				return nil, errors.New("unexpected command")
 			}
 			calls.Add(1)
@@ -2402,7 +2477,6 @@ func TestV10Required14AbandoningTerminalsDiscardNewestPending(t *testing.T) {
 		{name: "#12 codex exhaustion", phase: resultCodexFailure, setup: func(actor *titleActor) { actor.generationRetried = true }},
 		{name: "#14 rename guard normal skip", phase: resultRenameGuardSkipped, setup: func(*titleActor) {}},
 		{name: "#16 rename exhaustion", phase: resultRenameFailure, setup: func(actor *titleActor) { actor.renameRetryConsumed = true }},
-		{name: "#19c rename guard exhaustion", phase: resultRenameGuardFailure, setup: func(actor *titleActor) { actor.renameRetryConsumed = true }},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -2431,9 +2505,9 @@ func TestV10Required14AbandoningTerminalsDiscardNewestPending(t *testing.T) {
 				t.Fatalf("state=%s active=%#v pending=%#v retry=%#v", actor.state, actor.active, actor.pending, actor.renameRetry)
 			}
 			if test.phase == resultGuardBlocked {
-				persisted, found, err := persister.get(ctx, actor.key)
-				if err != nil || !found || persisted.LastStarted == 0 {
-					t.Fatalf("#6 persisted=%#v found=%v err=%v", persisted, found, err)
+				_, found, err := persister.get(ctx, actor.key)
+				if err != nil || found || actor.lastStarted.IsZero() {
+					t.Fatalf("#6 in-memory cooldown=%v persisted=%v err=%v", actor.lastStarted, found, err)
 				}
 			}
 		})

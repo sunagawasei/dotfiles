@@ -33,7 +33,7 @@ delay_seconds = 5
 [ui]
 agent_panel_sort = "spaces"
 
-# spaces一覧: 1行目=状態dot+workspace名(herdr-title hookがcursor-agent生成タイトルをrename)、
+# spaces一覧: 1行目=状態dot+workspace名(未命名ならherdr-titleが初回だけ設定)、
 # 2行目=$dir(hookがreport-metadataで報告)+branch+ahead/behind
 [ui.sidebar.spaces]
 rows = [

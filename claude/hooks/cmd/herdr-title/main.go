@@ -51,9 +51,12 @@ const (
 	maxTitleRunes        = 60
 )
 
+const maxWorkspaceTitleColumns = 20
+
 var (
 	errAlreadyRunning = errors.New("herdr-title daemon is already running")
 	errEmptyTitle     = errors.New("codex returned an empty title")
+	errWideTitle      = errors.New("codex returned a workspace title wider than the limit")
 
 	systemReminderPattern   = regexp.MustCompile(`(?s)<system-reminder>.*?</system-reminder>`)
 	taskNotificationPattern = regexp.MustCompile(`(?s)<task-notification>.*?</task-notification>`)
@@ -966,15 +969,13 @@ const (
 type actorPhase string
 
 const (
-	phaseNone               actorPhase = "none"
-	phaseQueuedGuard        actorPhase = "queued-guard"
-	phaseRunningGuard       actorPhase = "running-guard"
-	phaseQueuedCodex        actorPhase = "queued-codex"
-	phaseRunningCodex       actorPhase = "running-codex"
-	phaseQueuedRenameGuard  actorPhase = "queued-rename-guard"
-	phaseRunningRenameGuard actorPhase = "running-rename-guard"
-	phaseQueuedRename       actorPhase = "queued-rename"
-	phaseRunningRename      actorPhase = "running-rename"
+	phaseNone          actorPhase = "none"
+	phaseQueuedGuard   actorPhase = "queued-guard"
+	phaseRunningGuard  actorPhase = "running-guard"
+	phaseQueuedCodex   actorPhase = "queued-codex"
+	phaseRunningCodex  actorPhase = "running-codex"
+	phaseQueuedRename  actorPhase = "queued-rename"
+	phaseRunningRename actorPhase = "running-rename"
 )
 
 type jobPicked struct {
@@ -999,8 +1000,8 @@ const (
 	resultSuccess resultPhase = iota
 	resultGuardBlocked
 	resultGuardFailure
+	resultWorkspaceSettled
 	resultRenameGuardSkipped
-	resultRenameGuardFailure
 	resultCodexFailure
 	resultRenameFailure
 )
@@ -1010,7 +1011,6 @@ type jobResult struct {
 	phase resultPhase
 	title string
 	err   error
-	when  time.Time
 }
 
 type actorEvent struct {
@@ -1084,13 +1084,16 @@ func newTitleActor(
 	config runtimeConfig,
 ) *titleActor {
 	actor := &titleActor{
-		key: key, state: stateIdle, phase: phaseNone, title: state.Title, coldStart: !found,
+		key: key, state: stateIdle, phase: phaseNone, coldStart: !found,
 		jobs: jobs, statuses: statuses, evictions: evictions, persister: persister,
 		stderr: stderr, ctx: ctx, now: now, newTimer: newTimer, config: config,
 		inbox: make(chan any, config.actorInboxSize),
 	}
-	if state.LastStarted > 0 {
-		actor.lastStarted = time.Unix(0, state.LastStarted)
+	if key.Kind == tabKind {
+		actor.title = state.Title
+		if state.LastStarted > 0 {
+			actor.lastStarted = time.Unix(0, state.LastStarted)
+		}
 	}
 	return actor
 }
@@ -1162,8 +1165,11 @@ func (a *titleActor) onJobStart(message jobStart) {
 		return
 	}
 	a.lastStarted = message.started
-	started := message.started.UnixNano()
-	err := a.persister.put(a.ctx, a.key, stateDelta{LastStarted: &started})
+	var err error
+	if a.key.Kind == tabKind {
+		started := message.started.UnixNano()
+		err = a.persister.put(a.ctx, a.key, stateDelta{LastStarted: &started})
+	}
 	message.reply <- err
 }
 
@@ -1173,7 +1179,7 @@ func (a *titleActor) onJobResult(result jobResult) {
 	}
 	switch result.phase {
 	case resultGuardBlocked:
-		a.recordLastStarted(result.when)
+		a.lastStarted = a.now()
 		a.abandonJob()
 	case resultGuardFailure:
 		a.guardRetryCount++
@@ -1191,14 +1197,18 @@ func (a *titleActor) onJobResult(result jobResult) {
 		a.generationRetried = true
 		now := a.now()
 		target := now.Add(a.config.retryDelay)
-		throttled := a.lastStarted.Add(a.throttle())
-		if throttled.After(target) {
-			target = throttled
+		if a.key.Kind == tabKind {
+			throttled := a.lastStarted.Add(a.throttle())
+			if throttled.After(target) {
+				target = throttled
+			}
 		}
 		a.scheduleAt(target, timerCodexRetry, stateRetryPending)
+	case resultWorkspaceSettled:
+		a.finishWorkspaceAttempt()
 	case resultRenameGuardSkipped:
 		a.abandonJob()
-	case resultRenameGuardFailure, resultRenameFailure:
+	case resultRenameFailure:
 		if a.renameRetryConsumed {
 			a.abandonJob()
 			return
@@ -1207,6 +1217,10 @@ func (a *titleActor) onJobResult(result jobResult) {
 		a.renameRetry = &renameRetry{input: result.job.input, title: result.title}
 		a.scheduleAt(a.now().Add(a.config.retryDelay), timerRenameRetry, stateRetryPending)
 	case resultSuccess:
+		if a.key.Kind == workspaceKind {
+			a.finishWorkspaceAttempt()
+			return
+		}
 		a.title = result.title
 		_ = a.persister.put(a.ctx, a.key, stateDelta{Title: &a.title})
 		a.active = nil
@@ -1216,6 +1230,11 @@ func (a *titleActor) onJobResult(result jobResult) {
 		a.renameRetryConsumed = false
 		a.transitionAfterSuccess()
 	}
+}
+
+func (a *titleActor) finishWorkspaceAttempt() {
+	a.lastStarted = time.Time{}
+	a.abandonJob()
 }
 
 func (a *titleActor) reportCodexRetryExhaustion(err error) {
@@ -1241,15 +1260,6 @@ func codexFailureExitStatus(err error) string {
 		return "empty"
 	}
 	return "unavailable"
-}
-
-func (a *titleActor) recordLastStarted(started time.Time) {
-	if started.IsZero() {
-		started = a.now()
-	}
-	a.lastStarted = started
-	value := started.UnixNano()
-	_ = a.persister.put(a.ctx, a.key, stateDelta{LastStarted: &value})
 }
 
 func (a *titleActor) abandonJob() {
@@ -1358,22 +1368,13 @@ func (a *titleActor) schedulePending(now time.Time) {
 }
 
 func initialPhase(job generationJob) actorPhase {
-	switch job.mode {
-	case jobGuardRetry:
-		return phaseQueuedGuard
-	case jobCodexRetry:
-		return phaseQueuedCodex
-	case jobRenameRetry:
-		if job.actor.key.Kind == workspaceKind {
-			return phaseQueuedRenameGuard
-		}
+	if job.mode == jobRenameRetry {
 		return phaseQueuedRename
-	default:
-		if job.actor.key.Kind == workspaceKind {
-			return phaseQueuedGuard
-		}
-		return phaseQueuedCodex
 	}
+	if job.actor.key.Kind == workspaceKind || job.mode == jobGuardRetry {
+		return phaseQueuedGuard
+	}
+	return phaseQueuedCodex
 }
 
 func (a *titleActor) scheduleAt(target time.Time, mode timerMode, state actorState) {
@@ -1409,13 +1410,15 @@ func (a *titleActor) requestEviction() bool {
 		a.becomeIdle()
 		return false
 	}
-	started := a.lastStarted.UnixNano()
-	if a.lastStarted.IsZero() {
-		started = 0
-	}
-	if err := a.persister.put(a.ctx, a.key, stateDelta{Title: &a.title, LastStarted: &started}); err != nil {
-		a.becomeIdle()
-		return false
+	if a.key.Kind == tabKind {
+		var started int64
+		if !a.lastStarted.IsZero() {
+			started = a.lastStarted.UnixNano()
+		}
+		if err := a.persister.put(a.ctx, a.key, stateDelta{Title: &a.title, LastStarted: &started}); err != nil {
+			a.becomeIdle()
+			return false
+		}
 	}
 	reply := make(chan bool, 1)
 	request := evictionRequest{key: a.key, actor: a, reply: reply}
@@ -1767,10 +1770,14 @@ func (r *daemonRuntime) dispatcher(
 				}
 				actor := actors[key]
 				if actor == nil {
-					persisted, found, err := persister.get(r.ctx, key)
-					if err != nil {
-						dispatchErr = err
-						break
+					var persisted persistedActor
+					var found bool
+					// A workspace ID may be reused across Herdr sessions.
+					if kind == tabKind {
+						persisted, found, dispatchErr = persister.get(r.ctx, key)
+						if dispatchErr != nil {
+							break
+						}
 					}
 					actor = newTitleActor(
 						r.ctx, key, persisted, found, jobs, statuses, evictions,
@@ -1893,14 +1900,25 @@ func (r *daemonRuntime) executeJob(job generationJob) {
 		r.executeRename(job, job.title, lease)
 		return
 	}
-	if job.actor.key.Kind == workspaceKind && job.mode != jobCodexRetry {
-		single, err := r.executeGuardCall(job, phaseRunningGuard, lease)
+	if job.actor.key.Kind == workspaceKind {
+		if err := lease.acquireHerdr(r.ctx, r.herdrSem); err != nil {
+			return
+		}
+		r.sendActor(job.actor, jobPicked{job: job, phase: phaseRunningGuard})
+		ctx, cancel := context.WithTimeout(r.ctx, r.app.config.herdrTimeout)
+		workspace, err := r.workspaceInfo(ctx, "get", job.actor.key.WorkspaceID)
+		cancel()
+		lease.releaseHerdr(r.herdrSem)
 		if err != nil {
 			r.sendActor(job.actor, jobResult{job: job, phase: resultGuardFailure, err: err})
 			return
 		}
-		if !single {
-			r.sendActor(job.actor, jobResult{job: job, phase: resultGuardBlocked, when: r.app.now()})
+		if workspace.HasCustomName {
+			r.sendActor(job.actor, jobResult{job: job, phase: resultWorkspaceSettled})
+			return
+		}
+		if workspace.TabCount != 1 {
+			r.sendActor(job.actor, jobResult{job: job, phase: resultGuardBlocked})
 			return
 		}
 		r.sendActor(job.actor, jobQueued{job: job, phase: phaseQueuedCodex})
@@ -1933,6 +1951,9 @@ func (r *daemonRuntime) executeCodex(job generationJob, lease *semaphoreLease) {
 	})
 	lease.releaseCodex(r.codexSem)
 	title = sanitizeTitle(title)
+	if err == nil && job.actor.key.Kind == workspaceKind && workspaceTitleColumns(title) > maxWorkspaceTitleColumns {
+		err = errWideTitle
+	}
 	if err != nil || title == "" {
 		if err == nil {
 			err = errEmptyTitle
@@ -1941,37 +1962,26 @@ func (r *daemonRuntime) executeCodex(job generationJob, lease *semaphoreLease) {
 		return
 	}
 	job.title = title
-	if job.actor.key.Kind == workspaceKind {
-		r.sendActor(job.actor, jobQueued{job: job, phase: phaseQueuedRenameGuard})
-	} else {
-		r.sendActor(job.actor, jobQueued{job: job, phase: phaseQueuedRename})
-	}
+	r.sendActor(job.actor, jobQueued{job: job, phase: phaseQueuedRename})
 	r.executeRename(job, title, lease)
 }
 
 func (r *daemonRuntime) executeRename(job generationJob, title string, lease *semaphoreLease) {
-	if job.actor.key.Kind == workspaceKind {
-		single, err := r.executeGuardCall(job, phaseRunningRenameGuard, lease)
-		if err != nil {
-			r.sendActor(job.actor, jobResult{job: job, phase: resultRenameGuardFailure, title: title, err: err})
-			return
-		}
-		if !single {
-			r.sendActor(job.actor, jobResult{job: job, phase: resultRenameGuardSkipped, title: title})
-			return
-		}
-		r.sendActor(job.actor, jobQueued{job: job, phase: phaseQueuedRename})
-	}
 	if err := lease.acquireHerdr(r.ctx, r.herdrSem); err != nil {
 		return
 	}
 	r.sendActor(job.actor, jobPicked{job: job, phase: phaseRunningRename})
 	ctx, cancel := context.WithTimeout(r.ctx, r.app.config.herdrTimeout)
+	phase := resultSuccess
 	var err error
 	if job.actor.key.Kind == tabKind {
 		_, err = r.app.commands.RunHerdr(ctx, "tab", "rename", job.actor.key.TabID, title)
 	} else {
-		_, err = r.app.commands.RunHerdr(ctx, "workspace", "rename", job.actor.key.WorkspaceID, title)
+		var workspace workspaceInfo
+		workspace, err = r.workspaceInfo(ctx, "rename-initial", job.actor.key.WorkspaceID, title)
+		if !workspace.HasCustomName {
+			phase = resultRenameGuardSkipped
+		}
 	}
 	cancel()
 	lease.releaseHerdr(r.herdrSem)
@@ -1979,17 +1989,7 @@ func (r *daemonRuntime) executeRename(job generationJob, title string, lease *se
 		r.sendActor(job.actor, jobResult{job: job, phase: resultRenameFailure, title: title, err: err})
 		return
 	}
-	r.sendActor(job.actor, jobResult{job: job, phase: resultSuccess, title: title})
-}
-
-func (r *daemonRuntime) executeGuardCall(job generationJob, phase actorPhase, lease *semaphoreLease) (bool, error) {
-	if err := lease.acquireHerdr(r.ctx, r.herdrSem); err != nil {
-		return false, err
-	}
-	r.sendActor(job.actor, jobPicked{job: job, phase: phase})
-	single, err := r.singleTabGuard(job.actor.key.WorkspaceID)
-	lease.releaseHerdr(r.herdrSem)
-	return single, err
+	r.sendActor(job.actor, jobResult{job: job, phase: phase, title: title})
 }
 
 func (r *daemonRuntime) sendActor(actor *titleActor, message any) {
@@ -1999,52 +1999,37 @@ func (r *daemonRuntime) sendActor(actor *titleActor, message any) {
 	}
 }
 
-func (r *daemonRuntime) singleTabGuard(workspaceID string) (bool, error) {
-	ctx, cancel := context.WithTimeout(r.ctx, r.app.config.herdrTimeout)
-	defer cancel()
-	data, err := r.app.commands.RunHerdr(ctx, "tab", "list")
-	if err != nil {
-		return false, err
-	}
-	tabs, err := parseTabList(data)
-	if err != nil {
-		return false, err
-	}
-	count := 0
-	for _, tab := range tabs {
-		if tab.WorkspaceID == workspaceID {
-			count++
-		}
-	}
-	return count == 1, nil
+type workspaceInfo struct {
+	TabCount      int
+	HasCustomName bool
 }
 
-type tabInfo struct {
-	TabID       string `json:"tab_id"`
-	WorkspaceID string `json:"workspace_id"`
+func (r *daemonRuntime) workspaceInfo(ctx context.Context, operation, id string, labels ...string) (workspaceInfo, error) {
+	data, err := r.app.commands.RunHerdr(ctx, append([]string{"workspace", operation, id}, labels...)...)
+	if err != nil {
+		return workspaceInfo{}, err
+	}
+	return parseWorkspaceInfo(data, id)
 }
 
-func parseTabList(data []byte) ([]tabInfo, error) {
-	var tabs []tabInfo
-	if err := json.Unmarshal(data, &tabs); err == nil {
-		return tabs, nil
-	}
+func parseWorkspaceInfo(data []byte, id string) (workspaceInfo, error) {
 	var response struct {
-		Tabs   *[]tabInfo `json:"tabs"`
-		Result *struct {
-			Tabs *[]tabInfo `json:"tabs"`
+		Result struct {
+			Workspace struct {
+				ID            string `json:"workspace_id"`
+				TabCount      int    `json:"tab_count"`
+				HasCustomName *bool  `json:"has_custom_name"`
+			} `json:"workspace"`
 		} `json:"result"`
 	}
 	if err := json.Unmarshal(data, &response); err != nil {
-		return nil, err
+		return workspaceInfo{}, err
 	}
-	if response.Result != nil && response.Result.Tabs != nil {
-		return *response.Result.Tabs, nil
+	ws := response.Result.Workspace
+	if ws.ID != id || ws.TabCount < 1 || ws.HasCustomName == nil {
+		return workspaceInfo{}, errors.New("workspace response is missing initial rename state")
 	}
-	if response.Tabs != nil {
-		return *response.Tabs, nil
-	}
-	return nil, errors.New("tab list response does not contain tabs")
+	return workspaceInfo{TabCount: ws.TabCount, HasCustomName: *ws.HasCustomName}, nil
 }
 
 func (a *application) runDaemon() error {
@@ -2134,14 +2119,18 @@ func titlePrompt(request titleRequest) string {
 	inputs := buildTitleInputs(request.ProjectsDir, request.Input.TranscriptPath, request.Input.Text)
 	var instruction string
 	if request.Kind == workspaceKind {
-		instruction = "以下の発話から、セッション全体の大枠のtaskを表す日本語の名詞句を1つ作成してください。"
+		instruction = "以下の発話から、セッション全体の大枠のtaskを表す日本語の名詞句を1つ作成してください。対象と作業の両方を短く示してください。例:「Herdr初回命名」「VPN経路追加」。"
 	} else {
 		instruction = "以下の発話とtool要約から、現在進めている作業を表す日本語タイトルを1つ作成してください。動詞句でもかまいません。"
 	}
 	if request.Title != "" {
 		instruction += "\n現在のタイトルは「" + request.Title + "」です。今も内容を正確に表すなら、そのまま出力してかまいません。"
 	}
-	return instruction + "\n60文字以内とし、改行、引用符、装飾を含めず、タイトルだけを出力してください。#はissue番号に使用できます。\n\n" + strings.Join(inputs, "\n")
+	limit := "60文字以内"
+	if request.Kind == workspaceKind {
+		limit = fmt.Sprintf("表示幅%d桁以内（全角%d文字相当）", maxWorkspaceTitleColumns, maxWorkspaceTitleColumns/2)
+	}
+	return instruction + "\n" + limit + "とし、改行、引用符、装飾を含めず、タイトルだけを出力してください。#はissue番号に使用できます。\n\n" + strings.Join(inputs, "\n")
 }
 
 func buildTitleInputs(projectsDir, transcriptPath, current string) []string {
@@ -2377,6 +2366,20 @@ func sanitizeTitle(input string) string {
 		return ""
 	}
 	return label
+}
+
+func workspaceTitleColumns(title string) int {
+	columns := 0
+	for _, value := range title {
+		switch {
+		case value <= unicode.MaxASCII:
+			columns++
+		case !isAllowedMark(value):
+			// Reserve two columns when the terminal width is ambiguous.
+			columns += 2
+		}
+	}
+	return columns
 }
 
 func containsLetterOrNumber(text string) bool {
