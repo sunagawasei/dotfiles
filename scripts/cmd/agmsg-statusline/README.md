@@ -4,15 +4,14 @@ Claude Code と Codex のフッターに、現在のセッションの査読状�
 
 | 表示例 | 意味 |
 | --- | --- |
-| `󰇮· Review` | Review 宛ての送信処理中 |
-| `Review ·󰇮 Triage` | Review から Triage 宛ての送信処理中 |
-| `󰇰 Review` | メッセージが保存され、Review の処理開始待ち |
+| `󰇮· Review` | Review への送信から処理開始まで |
+| `Review ·󰇮 Triage` | Review から Triage への送信から処理開始まで |
 | `◰ Triage` | Triage が該当メッセージの処理を開始した |
 | `✔ Triage` | Triage の最終結果がメインの受信箱に保存された |
 | `⊘ Review` | Review の該当メッセージの処理が中断した |
 | `? Review` | Review の該当メッセージの状態を確定できなかった |
 
-表示は次のフッター更新時に切り替わる。1回の更新周期より短い送信は開始待ちから見えることがある。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。その他の状態は最終更新から1時間で消える。
+封筒は送信中と処理開始待ちの両方で同じように動く。処理開始と結果到着は次のフッター更新時に反映される。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。その他の状態は最終更新から1時間で消える。
 
 状態照会は `agmsg review-status` を使う。Codex は実行中のスレッド ID と `CODEX_HOME` の組み合わせで照合する。Claude Code は `s-<session_id>/claude` を対象とする。送受信の相関 ID は [査読の手順](../../../claude/skills/orchestrate-agents/SKILL.md) を参照。
 

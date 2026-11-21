@@ -40,12 +40,10 @@ func (s workflowStatus) label(now time.Time) string {
 	frame := uint64(now.Unix())
 	var parts []string
 	switch s.State {
-	case "sending":
+	case "sending", "waiting":
 		parts = []string{from, [...]string{"󰇮·", "·󰇮"}[frame%2], to}
 	case "working":
 		parts = []string{[...]string{"◰", "◳", "◲", "◱"}[frame%4], to}
-	case "waiting":
-		parts = []string{"󰇰", to}
 	case "result":
 		parts = []string{"✔", from}
 	case "interrupted":
