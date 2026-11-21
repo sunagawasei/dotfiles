@@ -16,6 +16,7 @@ let
   # 同一覧の2行目のdirラベルは0.7.4のrows設定+$dirメタデータで表示
   # （herdr/config.tomlのrows設定とherdr-task-label hookの分業。パッチ不使用）。
   # sidebarトークンの区切りを" · "から" › "へ変更（spaces/agentsパネル共通）。
+  # ネストspaces子行のツリー前置きを詰め、同幅26のままタイトル列を最大3列回収（番号・状態点・階層├/└/│は維持）。
   # copy modeでy/Enterによるyank後もcopy modeに留まる（上流はyank後に必ず抜ける実装で
   # 設定キーなし）。選択ハイライトは解除しカーソル・スクロール位置は維持、q/Escでの
   # 退出時のみ進入時スクロール位置へ復元する。
@@ -46,6 +47,7 @@ let
     ./patches/herdr-confirm-close-workspace-running-process.patch
     ./patches/herdr-pane-scroll.patch
     ./patches/herdr-sidebar-visible-workspace-numbers.patch
+    ./patches/herdr-sidebar-compact-nested-prefix.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

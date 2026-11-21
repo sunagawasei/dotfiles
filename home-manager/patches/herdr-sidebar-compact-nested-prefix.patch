@@ -1,0 +1,413 @@
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 83ad877..9f85afc 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -1290,8 +1290,6 @@
+         } else {
+             Style::default().fg(p.overlay0)
+         };
+-        let tree_prefix_width = number_width.max(3);
+-
+         let label = ws.display_name_from(&app.terminals, terminal_runtimes);
+         let display_label = if card.indented {
+             grouped_child_display_label(&label, ws.branch().as_deref(), ws.custom_name.is_some())
+@@ -1338,24 +1336,24 @@
+             let content_prefix_width = if row_index == 0 {
+                 spans.push(Span::styled(number.clone(), number_style));
+                 if card.indented {
+-                    spans.push(Span::raw(" ".repeat(tree_prefix_width - number_width)));
++                    let connector = if is_last_child { "└" } else { "├" };
+                     spans.push(Span::styled(
+-                        if is_last_child { "└─ " } else { "├─ " },
++                        connector,
+                         Style::default().fg(p.overlay0),
+                     ));
+-                    tree_prefix_width + 3
++                    number_width + display_width(connector)
+                 } else {
+                     number_width
+                 }
+             } else if card.indented {
+-                spans.push(Span::raw(" ".repeat(tree_prefix_width)));
++                spans.push(Span::raw(" ".repeat(number_width)));
+                 if is_last_child {
+-                    spans.push(Span::raw("     "));
++                    spans.push(Span::raw("  "));
+                 } else {
+                     spans.push(Span::styled("│", Style::default().fg(p.overlay0)));
+-                    spans.push(Span::raw("    "));
++                    spans.push(Span::raw(" "));
+                 }
+-                tree_prefix_width + 5
++                number_width + 2
+             } else {
+                 spans.push(Span::raw(" ".repeat(number_width + 2)));
+                 number_width + 2
+@@ -2879,9 +2877,19 @@
+         let parent_name_x = find_symbol_x(buffer, cards[0].rect.y, cards[0].rect.width, "m");
+         let plain_name_x = find_symbol_x(buffer, cards[3].rect.y, cards[3].rect.width, "n");
+         assert_eq!(parent_name_x, plain_name_x);
+-        assert_eq!(buffer[(cards[1].rect.x + 3, cards[1].rect.y)].symbol(), "├");
+-        assert_eq!(buffer[(cards[2].rect.x + 3, cards[2].rect.y)].symbol(), "└");
++        let child1_prefix =
++            display_width(&format!("{} ", cards[1].visible_position + 1)) as u16;
++        let child2_prefix =
++            display_width(&format!("{} ", cards[2].visible_position + 1)) as u16;
+         assert_eq!(
++            buffer[(cards[1].rect.x + child1_prefix, cards[1].rect.y)].symbol(),
++            "├"
++        );
++        assert_eq!(
++            buffer[(cards[2].rect.x + child2_prefix, cards[2].rect.y)].symbol(),
++            "└"
++        );
++        assert_eq!(
+             buffer[(cards[0].rect.x + cards[0].rect.width - 1, cards[0].rect.y)].symbol(),
+             "▾"
+         );
+@@ -2916,10 +2924,344 @@
+             .unwrap();
+ 
+         let child = app.view.workspace_card_areas[1];
++        let connector_x =
++            child.rect.x + display_width(&format!("{} ", child.visible_position + 1)) as u16;
+         assert_eq!(
+-            terminal.backend().buffer()[(child.rect.x + 3, child.rect.y)].symbol(),
++            terminal.backend().buffer()[(connector_x, child.rect.y)].symbol(),
+             "├"
++        );
++    }
++
++    #[test]
++    fn nested_indented_first_row_uses_compact_tree_prefix() {
++        let mut app = AppState::test_new();
++        let title = "fits-16-cols-ok";
++        let mut child = workspace_with_worktree_space("child", Some("repo-key"), "/repo/child");
++        child.set_custom_name(title.into());
++        let mut sibling =
++            workspace_with_worktree_space("sibling", Some("repo-key"), "/repo/sibling");
++        sibling.set_custom_name("sibling".into());
++        app.workspaces = vec![
++            workspace_with_worktree_space("main", Some("repo-key"), "/repo/herdr"),
++            child,
++            sibling,
++        ];
++        app.sidebar_spaces.rows = vec![vec![
++            crate::config::SpaceSidebarToken::StateIcon,
++            crate::config::SpaceSidebarToken::Workspace,
++        ]];
++        app.sidebar_spaces.row_gap = 0;
++
++        let list_area = Rect::new(0, 0, 26, 30);
++        app.view.workspace_card_areas = compute_workspace_list_areas(&app, list_area).0;
++
++        let mut terminal = Terminal::new(TestBackend::new(26, 30)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    list_area,
++                    false,
++                )
++            })
++            .unwrap();
++
++        let child = app
++            .view
++            .workspace_card_areas
++            .iter()
++            .find(|card| card.ws_idx == 1)
++            .expect("child card");
++        let rendered = row_text(terminal.backend().buffer(), child.rect.y, child.rect.width);
++        assert!(
++            rendered.contains(title),
++            "title within budget should render fully: {rendered:?}"
++        );
++        assert!(
++            display_width(&rendered) <= child.rect.width as usize,
++            "row: {rendered:?}"
++        );
++        let connector_x =
++            child.rect.x + display_width(&format!("{} ", child.visible_position + 1)) as u16;
++        assert_eq!(
++            terminal.backend().buffer()[(connector_x, child.rect.y)].symbol(),
++            "├"
++        );
++    }
++
++    #[test]
++    fn nested_indented_japanese_title_at_display_width_budget() {
++        let fit_title = "幅26のまま前置き詰め";
++        let wide_title = "Codex に workspace tile を表示";
++        assert_eq!(display_width(fit_title), 20);
++        assert_eq!(display_width(wide_title), 30);
++
++        let mut app = AppState::test_new();
++        let mut fit = workspace_with_worktree_space("fit", Some("repo-key"), "/repo/fit");
++        fit.set_custom_name(fit_title.into());
++        let mut wide = workspace_with_worktree_space("wide", Some("repo-key"), "/repo/wide");
++        wide.set_custom_name(wide_title.into());
++        app.workspaces = vec![
++            workspace_with_worktree_space("main", Some("repo-key"), "/repo/herdr"),
++            fit,
++            wide,
++        ];
++        app.sidebar_spaces.rows = vec![vec![
++            crate::config::SpaceSidebarToken::StateIcon,
++            crate::config::SpaceSidebarToken::Workspace,
++        ]];
++        app.sidebar_spaces.row_gap = 0;
++
++        let list_area = Rect::new(0, 0, 26, 30);
++        app.view.workspace_card_areas = compute_workspace_list_areas(&app, list_area).0;
++
++        let mut terminal = Terminal::new(TestBackend::new(26, 30)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    list_area,
++                    false,
++                )
++            })
++            .unwrap();
++
++        let buffer = terminal.backend().buffer();
++        for (ws_idx, title, expect_full) in [(1usize, fit_title, true), (2, wide_title, false)] {
++            let card = app
++                .view
++                .workspace_card_areas
++                .iter()
++                .find(|c| c.ws_idx == ws_idx)
++                .expect("card");
++            let rendered = row_text(buffer, card.rect.y, card.rect.width);
++            let normalized: String = rendered.chars().filter(|c| !c.is_whitespace()).collect();
++            let title_normalized: String = title.chars().filter(|c| !c.is_whitespace()).collect();
++            if expect_full {
++                assert!(
++                    normalized.contains(&title_normalized),
++                    "20-col JP title should render in full: {rendered:?}"
++                );
++                assert!(
++                    !rendered.contains('…'),
++                    "20-col JP title should not truncate: {rendered:?}"
++                );
++            } else {
++                assert!(
++                    rendered.contains('…') || !normalized.contains(&title_normalized),
++                    "30-col JP title should truncate in nested row: {rendered:?}"
++                );
++            }
++        }
++    }
++
++    #[test]
++    fn nested_indented_scrollbar_on_off_changes_computed_card_width() {
++        let mut app = AppState::test_new();
++        let mut workspaces = vec![workspace_with_worktree_space(
++            "main",
++            Some("repo-key"),
++            "/repo/herdr",
++        )];
++        for i in 1..8 {
++            let mut ws = workspace_with_worktree_space(
++                &format!("child-{i}"),
++                Some("repo-key"),
++                &format!("/repo/child-{i}"),
++            );
++            ws.set_custom_name(format!("title-{i:02}"));
++            workspaces.push(ws);
++        }
++        app.workspaces = workspaces;
++        app.sidebar_spaces.rows = vec![vec![
++            crate::config::SpaceSidebarToken::StateIcon,
++            crate::config::SpaceSidebarToken::Workspace,
++        ]];
++        app.sidebar_spaces.row_gap = 0;
++
++        let tight = Rect::new(0, 0, 26, 10);
++        let loose = Rect::new(0, 0, 26, 80);
++        app.workspace_scroll = workspace_list_bottom_start(&app, tight);
++        let metrics_tight = workspace_list_scroll_metrics(&app, tight);
++        let metrics_loose = workspace_list_scroll_metrics(&app, loose);
++        assert!(should_show_scrollbar(metrics_tight));
++        assert!(!should_show_scrollbar(metrics_loose));
++
++        let (cards_tight, _) = compute_workspace_list_areas(&app, tight);
++        let (cards_loose, _) = compute_workspace_list_areas(&app, loose);
++        let child_tight = cards_tight
++            .iter()
++            .find(|c| c.indented)
++            .expect("indented card in tight layout");
++        let child_loose = cards_loose
++            .iter()
++            .find(|c| c.ws_idx == child_tight.ws_idx)
++            .expect("same child in loose layout");
++        assert_eq!(
++            child_loose.rect.width,
++            child_tight.rect.width.saturating_add(1),
++            "scrollbar should shave one body column"
++        );
++
++        app.view.workspace_card_areas = cards_tight.clone();
++        let mut terminal = Terminal::new(TestBackend::new(26, 10)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    tight,
++                    false,
++                )
++            })
++            .unwrap();
++        let scrollbar_x = tight.x + tight.width.saturating_sub(1);
++        assert_eq!(
++            terminal.backend().buffer()[(scrollbar_x, child_tight.rect.y)].symbol(),
++            "▕",
++            "scrollbar track should render in tight layout"
++        );
++
++        app.workspaces[2].set_custom_name("exactly-twenty-one-c".into());
++        app.view.workspace_card_areas = cards_tight;
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    tight,
++                    false,
++                )
++            })
++            .unwrap();
++        let card = app
++            .view
++            .workspace_card_areas
++            .iter()
++            .find(|c| c.ws_idx == 2)
++            .expect("renamed child");
++        let with_bar = row_text(terminal.backend().buffer(), card.rect.y, card.rect.width);
++        assert!(display_width(&with_bar) <= card.rect.width as usize, "{with_bar:?}");
++
++        app.view.workspace_card_areas = cards_loose.clone();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    loose,
++                    false,
++                )
++            })
++            .unwrap();
++        let card = app
++            .view
++            .workspace_card_areas
++            .iter()
++            .find(|c| c.ws_idx == 2)
++            .expect("same child loose");
++        let without_bar = row_text(terminal.backend().buffer(), card.rect.y, card.rect.width);
++        assert!(
++            without_bar.contains("exactly-twenty-one-c"),
++            "wider body should fit longer title: {without_bar:?}"
++        );
++    }
++
++    #[test]
++    fn nested_indented_nine_and_ten_align_connector_and_continuation() {
++        let mut app = AppState::test_new();
++        app.workspaces = (0..10)
++            .map(|i| {
++                let name = if i == 0 {
++                    "main".to_string()
++                } else {
++                    format!("ws-{i}")
++                };
++                workspace_with_worktree_space(&name, Some("repo-key"), &format!("/repo/ws-{i}"))
++            })
++            .collect();
++        app.collapsed_space_keys.clear();
++        app.sidebar_spaces.rows = vec![
++            vec![
++                crate::config::SpaceSidebarToken::StateIcon,
++                crate::config::SpaceSidebarToken::Workspace,
++            ],
++            vec![crate::config::SpaceSidebarToken::StateText],
++        ];
++        app.sidebar_spaces.row_gap = 0;
++
++        let list_area = Rect::new(0, 0, 30, 80);
++        app.view.workspace_card_areas = compute_workspace_list_areas(&app, list_area).0;
++        assert!(
++            app.view.workspace_card_areas.iter().any(|c| c.ws_idx == 8),
++            "ws_idx 8 should be laid out: {:?}",
++            app.view.workspace_card_areas
++                .iter()
++                .map(|c| c.ws_idx)
++                .collect::<Vec<_>>()
++        );
++
++        let mut terminal = Terminal::new(TestBackend::new(30, 40)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    list_area,
++                    false,
++                )
++            })
++            .unwrap();
++
++        let buffer = terminal.backend().buffer();
++        for (ws_idx, connector) in [(8usize, "├"), (9, "└")] {
++            let card = app
++                .view
++                .workspace_card_areas
++                .iter()
++                .find(|card| card.ws_idx == ws_idx)
++                .expect("card");
++            assert!(
++                card.rect.height >= 2,
++                "branch row should make multi-line cards: ws_idx={ws_idx}"
++            );
++            let connector_x =
++                card.rect.x + display_width(&format!("{} ", card.visible_position + 1)) as u16;
++            assert_eq!(buffer[(connector_x, card.rect.y)].symbol(), connector);
++        }
++        let nine = app
++            .view
++            .workspace_card_areas
++            .iter()
++            .find(|c| c.ws_idx == 8)
++            .expect("nine");
++        let ten = app
++            .view
++            .workspace_card_areas
++            .iter()
++            .find(|c| c.ws_idx == 9)
++            .expect("ten");
++        let cont_x = nine.rect.x + display_width("9 ") as u16;
++        assert_eq!(
++            buffer[(cont_x, nine.rect.y + 1)].symbol(),
++            "│",
++            "non-last child keeps continuation bar"
++        );
++        let ten_cont_x = ten.rect.x + display_width("10 ") as u16;
++        assert_ne!(
++            buffer[(ten_cont_x, ten.rect.y + 1)].symbol(),
++            "│",
++            "last child must not draw continuation on row 2"
+         );
++        assert_ne!(display_width("9 "), display_width("10 "));
+     }
+ 
+     #[test]
