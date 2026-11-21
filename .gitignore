@@ -132,6 +132,8 @@ codex/*
 !codex/claude-rules.md
 !codex/skills
 !codex/README.md
+!codex/hooks.public.json
+!codex/herdr.zsh
 
 # Colima設定（コンテナランタイム環境固有）
 colima/

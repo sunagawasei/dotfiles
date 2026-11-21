@@ -1,15 +1,17 @@
 # Codex の設定管理
 
-`CODEX_HOME` は `~/.config/codex` に設定する(`home-manager/shell.nix`)。
+Codex CLI の既定の設定ディレクトリは `~/.codex` である（`CODEX_HOME` 未設定時）。本リポジトリの対話シェルでは `home-manager/shell.nix` が `CODEX_HOME=$HOME/.config/codex` を設定するため、通常の作業では `~/.config/codex` が使われる。インストーラーと検証 CLI も `CODEX_HOME` が設定されていればそれを優先し、未設定なら CLI と同じ `~/.codex` を使う。
 Claude Code と同様に、実設定はローカルに置き、公開用の設定を Git で管理する。
 
 | ファイル | 用途 |
 | --- | --- |
 | `AGENTS.md` | Codex のグローバル指示 |
 | `config.public.toml` | モデル、承認方式、Vim、キーバインドなどの公開用設定 |
+| `hooks.public.json` | Herdr spaces の `$dir` 用ユーザー層フック（`$CODEX_HOME/hooks.json` へマージ） |
 | `claude-rules.md` | `../claude/CLAUDE.md` への symlink |
 | `skills` | `../claude/skills` 全体への symlink |
 | `config.toml` | 実際に読み込むローカル設定(Git 管理対象外) |
+| `hooks.json` | 実際に読み込むユーザー層フック(Git 管理対象外) |
 
 認証情報、セッション、キャッシュ、プロジェクトの信頼設定、通知コマンド、MCP 接続設定は公開しない。
 共有スキルは Claude 側で公開対象にしている原本を追跡する。
@@ -43,6 +45,54 @@ go -C ~/.config/scripts run ./cmd/share-project-skills --recursive --check /path
 
 `settings.json` の権限、hooks、MCP 接続設定、エージェント定義はツールごとに管理する。
 この共有は、Claude Code 専用の実行機能を Codex に追加するものではない。
+
+## Herdr spaces タイル（`$dir`）
+
+Claude Code と同じ `herdr-task-label` を、Codex の**ユーザー層**だけに載せる。プロジェクトの `.codex/hooks.json`（agmsg の `SessionStart` / `SessionEnd` など）は変更しない。
+
+| 層 | パス | 本リポジトリでの tile 追記 |
+| --- | --- | --- |
+| ユーザー | `$CODEX_HOME/hooks.json` | **する**（`SessionStart` と `Stop` に各 1 件） |
+| プロジェクト | `<repo>/.codex/hooks.json` | **しない** |
+
+`herdr-task-label` は `Stop` で `$dir` を再報告する。`SessionEnd` には載せない（agmsg 用イベントと分離する）。
+
+### 前提
+
+- `features.hooks` が有効であること（`config.toml` の `[features] hooks = true`、または起動時の `--enable hooks`）。
+- Herdr が管理するペイン内で Codex を動かすこと。フック子プロセスへ `HERDR_WORKSPACE_ID` が渡るのは親シェルに Herdr が注入した場合のみ。
+- `~/.config/claude/hooks/herdr-task-label` が存在し実行可能であること（Claude 用 hook と同一バイナリ）。
+
+```sh
+cd claude/hooks && go test ./... && go build -o . ./...
+```
+
+### 配備（ユーザー層）
+
+clone 後や `hooks.public.json` を更新したら、ローカルの `$CODEX_HOME/hooks.json` にマージする（既存の user 層エントリと未知フィールドは残す。`herdr-task-label` は既登録時もテンプレートの内容へ更新する）。対話シェルでは `home-manager/shell.nix` の `CODEX_HOME` が有効。未設定のシェルではインストーラーは Codex CLI と同じ `~/.codex` を使う。
+
+```sh
+cd ~/.config/scripts
+go run ./cmd/install-codex-hooks
+go run ./cmd/verify-codex-hooks
+```
+
+初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `SessionStart` と `Stop` にある `herdr-task-label` を確認して信頼する。
+
+### Herdr 内での起動
+
+`~/.zshrc.local` に次の行を加える。Herdr の新しい対話 zsh で引数なしの `codex` を実行すると、フックがペインの環境で動くように `--no-daemon` が付く。引数付きの呼び出しは Codex にそのまま渡る。
+
+```zsh
+[[ -r "$HOME/.config/codex/herdr.zsh" ]] && source "$HOME/.config/codex/herdr.zsh"
+```
+
+### 受入（実機・TUI 確認後に本番適用）
+
+1. リポジトリのルートで `go -C scripts test ./cmd/install-codex-hooks ./cmd/verify-codex-hooks -count=1` を実行する。
+2. 検証用の `CODEX_HOME` にフックをインストールし、`verify-codex-hooks` が `ok` を返すことを確認する。
+3. 新しい Herdr ペインで `codex` を実行してフックを信頼する。初回ターンで spaces タイルの 2 行目に作業ディレクトリ名が出ることを確認する。Herdr の `[ui.sidebar.spaces]` の `rows` には `"$dir"` が必要となる。
+4. 対象 workspace の `dir` メタデータをクリアし、同じ Codex セッションの次のターンが終わると表示が戻ることを確認する。
 
 ## 初回セットアップ
 
