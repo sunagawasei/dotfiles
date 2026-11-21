@@ -1,0 +1,229 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io"
+	"path/filepath"
+	"strings"
+	"time"
+	"unicode"
+)
+
+const footerURI = "ui://agmsg-statusline/footer"
+const snapshotKey = "com.openai/codex-statusline-state"
+
+type provider struct {
+	home      string
+	status    daemonStatus
+	refreshAt time.Time
+}
+
+type rpcRequest struct {
+	ID     json.RawMessage `json:"id"`
+	Method string          `json:"method"`
+	Params struct {
+		URI  string                     `json:"uri"`
+		Name string                     `json:"name"`
+		Meta map[string]json.RawMessage `json:"_meta"`
+	} `json:"params"`
+}
+
+type rpcError struct {
+	Code    int    `json:"code"`
+	Message string `json:"message"`
+}
+
+type object = map[string]any
+
+func serve(input io.Reader, output io.Writer, home string) error {
+	p := provider{home: home}
+	// Codex sends one JSON-RPC message per line over stdio.
+	scanner := bufio.NewScanner(input)
+	scanner.Buffer(make([]byte, 4096), 1<<20)
+	encoder := json.NewEncoder(output)
+	for scanner.Scan() {
+		var req rpcRequest
+		reply := object{"jsonrpc": "2.0", "id": nil}
+		if err := json.Unmarshal(scanner.Bytes(), &req); err != nil {
+			reply["error"] = rpcError{-32700, "Invalid JSON-RPC request"}
+		} else {
+			if req.ID == nil {
+				continue
+			}
+			reply["id"] = req.ID
+			result, failure := p.respond(req)
+			if failure != nil {
+				reply["error"] = failure
+			} else {
+				reply["result"] = result
+			}
+		}
+		if err := encoder.Encode(reply); err != nil {
+			return err
+		}
+	}
+	return scanner.Err()
+}
+
+func (p *provider) respond(req rpcRequest) (object, *rpcError) {
+	switch req.Method {
+	case "initialize":
+		return object{
+			"protocolVersion": "2025-06-18",
+			"capabilities":    object{"tools": object{}, "resources": object{}},
+			"serverInfo":      object{"name": "agmsg-statusline", "version": "1.0.0"},
+		}, nil
+	case "ping":
+		return object{}, nil
+	case "tools/list":
+		return object{"tools": []object{{
+			"name":        "statusline",
+			"title":       "AGMSG statusline",
+			"description": "Displays recorded AGMSG delivery state in the local Codex footer.",
+			"inputSchema": object{"type": "object", "properties": object{}},
+			"_meta": object{"openai/ui": object{"entrypoints": []object{{
+				"type": "statusline", "resourceUri": footerURI,
+			}}}},
+		}}}, nil
+	case "tools/call":
+		if req.Params.Name != "statusline" {
+			return nil, &rpcError{-32602, "Unknown tool"}
+		}
+		return object{"content": []object{{"type": "text", "text": "Select AGMSG statusline in /statusline."}}}, nil
+	case "resources/list":
+		return object{"resources": []object{{"name": "footer", "uri": footerURI, "mimeType": "application/json"}}}, nil
+	case "resources/templates/list":
+		return object{"resourceTemplates": []object{}}, nil
+	case "resources/read":
+		if req.Params.URI != footerURI {
+			return nil, &rpcError{-32602, "Unknown resource"}
+		}
+		if time.Now().After(p.refreshAt) {
+			p.status = readStatus()
+			p.refreshAt = time.Now().Add(5 * time.Second)
+		}
+		var snapshot codexSnapshot
+		if raw := req.Params.Meta[snapshotKey]; len(raw) > 0 {
+			if json.Unmarshal(raw, &snapshot) != nil {
+				snapshot = codexSnapshot{}
+			}
+		}
+		tree := render(snapshot, p.status, p.home)
+		body, err := json.Marshal(tree)
+		if err != nil {
+			return nil, &rpcError{-32603, "Could not encode statusline"}
+		}
+		return object{"contents": []object{{
+			"uri": footerURI, "mimeType": "application/json", "text": string(body),
+		}}}, nil
+	default:
+		return nil, &rpcError{-32601, "Method not found"}
+	}
+}
+
+type codexSnapshot struct {
+	Config struct {
+		Items []string `json:"statusline_items"`
+	} `json:"config"`
+	Thread struct {
+		ID    string `json:"id"`
+		Name  string `json:"name"`
+		Model struct {
+			Name   string `json:"display_name"`
+			Effort string `json:"reasoning_level"`
+		} `json:"model"`
+		Workspace struct {
+			CWD string `json:"cwd"`
+		} `json:"workspace"`
+		Usage struct {
+			Context struct {
+				Used *float64 `json:"used_percentage"`
+			} `json:"context"`
+		} `json:"usage"`
+	} `json:"thread"`
+	Account struct {
+		Limits []struct {
+			ID        string       `json:"limit_id"`
+			Primary   *limitWindow `json:"primary_limit"`
+			Secondary *limitWindow `json:"secondary_limit"`
+		} `json:"rate_limits"`
+	} `json:"account"`
+}
+
+type limitWindow struct {
+	Used    float64 `json:"used_percent"`
+	Minutes int     `json:"window_minutes"`
+}
+
+func render(s codexSnapshot, status daemonStatus, home string) object {
+	parts := []object{coloredText("status-state", status.label("codex", s.Thread.ID, home, time.Now()))}
+	items := s.Config.Items
+	if items == nil {
+		items = []string{"model-with-reasoning", "current-dir", "thread-name"}
+	}
+	for _, item := range items {
+		if value, color := s.item(item); value != "" {
+			parts = append(parts, coloredText(color, value))
+		}
+	}
+	return object{"type": "row", "props": object{"gap": 2, "wrap": "wrap"}, "children": parts}
+}
+
+func coloredText(color, value string) object {
+	return object{"type": "text", "props": object{"color": color}, "children": []string{value}}
+}
+
+func (s codexSnapshot) item(item string) (string, string) {
+	thread := s.Thread
+	switch item {
+	case "model":
+		return safeText(thread.Model.Name), "status-model"
+	case "model-with-reasoning":
+		return safeText(strings.TrimSpace(thread.Model.Name + " " + thread.Model.Effort)), "status-model"
+	case "reasoning":
+		return safeText(thread.Model.Effort), "status-model"
+	case "current-dir":
+		return safeText(thread.Workspace.CWD), "status-path"
+	case "git-branch":
+		if filepath.IsAbs(thread.Workspace.CWD) {
+			branch := commandOutput(100*time.Millisecond, 1024, "/usr/bin/git", "-C", thread.Workspace.CWD, "symbolic-ref", "--quiet", "--short", "HEAD")
+			return safeText(strings.TrimSpace(string(branch))), "status-branch"
+		}
+	case "thread-name", "thread-title":
+		return safeText(thread.Name), "status-thread"
+	case "context-used":
+		if used := thread.Usage.Context.Used; used != nil {
+			return fmt.Sprintf("Context %.0f%% used", *used), "status-usage"
+		}
+	case "five-hour-limit", "weekly-limit":
+		name, minutes := "5h", 300
+		if item == "weekly-limit" {
+			name, minutes = "Week", 10080
+		}
+		for _, limit := range s.Account.Limits {
+			if limit.ID == "codex" {
+				for _, window := range []*limitWindow{limit.Primary, limit.Secondary} {
+					if window != nil && window.Minutes == minutes {
+						return fmt.Sprintf("%s %.0f%% left", name, max(0, 100-window.Used)), "status-limit"
+					}
+				}
+			}
+		}
+	}
+	return "", ""
+}
+
+func safeText(value string) string {
+	runes := []rune(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, value))
+	if len(runes) > 160 {
+		return string(runes[:159]) + "…"
+	}
+	return string(runes)
+}

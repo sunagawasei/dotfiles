@@ -518,8 +518,18 @@ if [ -n "$week_used_int" ]; then
 fi
 
 # END GENERATED COLORS: SEGMENTS
+AGMSG_STATUS=""
+AGMSG_STATUSLINE_BIN="${AGMSG_STATUSLINE_BIN:-$HOME/.local/bin/agmsg-statusline}"
+if [[ -n "$AGMSG_TEAM" && -x "$AGMSG_STATUSLINE_BIN" ]]; then
+  AGMSG_STATUS=$("$AGMSG_STATUSLINE_BIN" claude "$SESSION_ID" 2>/dev/null)
+fi
+
 build_bar row1
-if ((${#row2[@]} > 0)); then
+if ((${#row2[@]} > 0)) || [ -n "$AGMSG_STATUS" ]; then
   printf '\n'
-  build_bar row2
+  if ((${#row2[@]} > 0)); then
+    build_bar row2
+    [ -n "$AGMSG_STATUS" ] && printf ' '
+  fi
+  printf '%s' "$AGMSG_STATUS"
 fi
