@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -15,9 +16,7 @@ const footerURI = "ui://agmsg-statusline/footer"
 const snapshotKey = "com.openai/codex-statusline-state"
 
 type provider struct {
-	home      string
-	status    daemonStatus
-	refreshAt time.Time
+	home string
 }
 
 type rpcRequest struct {
@@ -81,7 +80,7 @@ func (p *provider) respond(req rpcRequest) (object, *rpcError) {
 		return object{"tools": []object{{
 			"name":        "statusline",
 			"title":       "AGMSG statusline",
-			"description": "Displays recorded AGMSG delivery state in the local Codex footer.",
+			"description": "Displays AGMSG review activity in the local Codex footer.",
 			"inputSchema": object{"type": "object", "properties": object{}},
 			"_meta": object{"openai/ui": object{"entrypoints": []object{{
 				"type": "statusline", "resourceUri": footerURI,
@@ -100,17 +99,13 @@ func (p *provider) respond(req rpcRequest) (object, *rpcError) {
 		if req.Params.URI != footerURI {
 			return nil, &rpcError{-32602, "Unknown resource"}
 		}
-		if time.Now().After(p.refreshAt) {
-			p.status = readStatus()
-			p.refreshAt = time.Now().Add(5 * time.Second)
-		}
 		var snapshot codexSnapshot
 		if raw := req.Params.Meta[snapshotKey]; len(raw) > 0 {
 			if json.Unmarshal(raw, &snapshot) != nil {
 				snapshot = codexSnapshot{}
 			}
 		}
-		tree := render(snapshot, p.status, p.home)
+		tree := render(snapshot, readWorkflow("codex", snapshot.Thread.ID, p.home), time.Now())
 		body, err := json.Marshal(tree)
 		if err != nil {
 			return nil, &rpcError{-32603, "Could not encode statusline"}
@@ -157,8 +152,11 @@ type limitWindow struct {
 	Minutes int     `json:"window_minutes"`
 }
 
-func render(s codexSnapshot, status daemonStatus, home string) object {
-	parts := []object{coloredText("status-state", status.label("codex", s.Thread.ID, home, time.Now()))}
+func render(s codexSnapshot, status workflowStatus, now time.Time) object {
+	parts := []object{}
+	if label := status.label(now); label != "" {
+		parts = append(parts, coloredText("status-state", label))
+	}
 	items := s.Config.Items
 	if items == nil {
 		items = []string{"model-with-reasoning", "current-dir", "thread-name"}
@@ -185,7 +183,8 @@ func (s codexSnapshot) item(item string) (string, string) {
 	case "reasoning":
 		return safeText(thread.Model.Effort), "status-model"
 	case "current-dir":
-		return safeText(thread.Workspace.CWD), "status-path"
+		home, _ := os.UserHomeDir()
+		return safeText(displayDirectory(thread.Workspace.CWD, home)), "status-path"
 	case "git-branch":
 		if filepath.IsAbs(thread.Workspace.CWD) {
 			branch := commandOutput(100*time.Millisecond, 1024, "/usr/bin/git", "-C", thread.Workspace.CWD, "symbolic-ref", "--quiet", "--short", "HEAD")
@@ -213,6 +212,20 @@ func (s codexSnapshot) item(item string) (string, string) {
 		}
 	}
 	return "", ""
+}
+
+func displayDirectory(path, home string) string {
+	if !filepath.IsAbs(path) || !filepath.IsAbs(home) {
+		return path
+	}
+	rel, err := filepath.Rel(home, path)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return path
+	}
+	if rel == "." {
+		return "~"
+	}
+	return filepath.Join("~", rel)
 }
 
 func safeText(value string) string {

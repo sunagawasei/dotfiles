@@ -53,6 +53,8 @@ fi
 
 # herdr用busyマーカーの状態判定
 AGMSG_TEAM=""
+AGMSG_STATUS=""
+AGMSG_STATUSLINE_BIN="${AGMSG_STATUSLINE_BIN:-$HOME/.local/bin/agmsg-statusline}"
 CODEX_BUSY=0
 CODEX_BRIDGE_PIDS=()
 CODEX_BRIDGE_NAMES=()
@@ -60,6 +62,9 @@ CODEX_BRIDGE_LOGS=()
 CODEX_BRIDGE_TYPES=()
 if [[ -n "$SESSION_ID" && "$SESSION_ID" =~ ^[0-9a-fA-F-]+$ ]]; then
   AGMSG_TEAM="s-${SESSION_ID}"
+  if [ -x "$AGMSG_STATUSLINE_BIN" ]; then
+    AGMSG_STATUS=$("$AGMSG_STATUSLINE_BIN" claude "$SESSION_ID" 2>/dev/null)
+  fi
   AGMSG_RUN_DIR=/Users/s23159/.agents/skills/agmsg/run
   # headless bridgeはtype毎に <type>-bridge.<team>.<name>.* を作る（codex/claude-code/cursor）
   for bridge_type in codex claude-code cursor; do
@@ -83,6 +88,12 @@ if [[ -n "$SESSION_ID" && "$SESSION_ID" =~ ^[0-9a-fA-F-]+$ ]]; then
       bridge_name=${metafile#"$AGMSG_RUN_DIR/${bridge_type}-bridge.${AGMSG_TEAM}."}
       bridge_name=${bridge_name%.meta}
       [ -n "$bridge_name" ] || continue
+      # 追跡中の査読は同じ状態を使って Herdr に表示する。
+      if [[ -n "$AGMSG_STATUS" && "$AGMSG_STATUS" != "AGMSG daemon:"* ]]; then
+        case "$bridge_name" in
+          codex-review|finding-triage) continue ;;
+        esac
+      fi
 
       # pidfileだけ消えてmetaが残る経路があるためmetaのpid=へfallbackする
       pidfile=${metafile%.meta}.pid
@@ -518,11 +529,6 @@ if [ -n "$week_used_int" ]; then
 fi
 
 # END GENERATED COLORS: SEGMENTS
-AGMSG_STATUS=""
-AGMSG_STATUSLINE_BIN="${AGMSG_STATUSLINE_BIN:-$HOME/.local/bin/agmsg-statusline}"
-if [[ -n "$AGMSG_TEAM" && -x "$AGMSG_STATUSLINE_BIN" ]]; then
-  AGMSG_STATUS=$("$AGMSG_STATUSLINE_BIN" claude "$SESSION_ID" 2>/dev/null)
-fi
 
 build_bar row1
 if ((${#row2[@]} > 0)) || [ -n "$AGMSG_STATUS" ]; then

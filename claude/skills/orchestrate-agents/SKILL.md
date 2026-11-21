@@ -66,6 +66,8 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 | finding-triage | 文脈packet(先頭に`[loop-context]`) | プラン本文(段9は承認済みプラン+対象diffまたはfile:line+段8のauthor再分類マップ)。「codex-reviewのfindingsを待ち、ループの調停役を務める。最終結果はclaudeへ送る」 |
 | codex-review | 査読packet(先頭に`[loop]`) | 査読対象(5 fieldや再分類マップなど従来の[review]パケット一式)。「findingsの送り先はfinding-triage」 |
 
+**statusline 用の相関 ID**。査読 packet ごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作り、`[loop]` の直後の行に `[agmsg-review:<ID>:request]` を付ける。文脈 packet にも同じ ID と返信時のタグを伝える。worker はループ中の相手宛には `[agmsg-review:<ID>:relay]`、メイン宛の最終結果には `[agmsg-review:<ID>:result]` を本文の最初の2行以内に付ける。先頭の `[round k/3]` は維持する。返信には受け取った ID を使い、別の査読の ID を流用しない。
+
 **ラウンド(`[round k/3]`をfinding-triageが全メッセージに付けて数える)**
 
 1. codex-review→finding-triage: findings(ID・severity・差し戻しラベル付き)
