@@ -26,10 +26,16 @@ Mac のターミナルで次のコマンドを実行する。`CHANNEL_ID` は対
 
 Webhookの発行先とKeychainに登録するチャンネルIDをSlackの設定画面で照合する。Webhook URLはチャット、コマンド引数、ログに出さない。毎回通知を受ける場合は、Slackで対象チャンネルの通知を「すべての新規投稿」に設定する。
 
+ワークフロー公開後にチャンネルのメンバー一覧へワークフローのbotが加わった場合は、追加されたメンバーIDとSlackプロフィールのbot表示およびワークフロー名を照合する。確認できたメンバーIDだけを次のコマンドで登録する。
+
+```sh
+/usr/bin/security add-generic-password -s slack-session-bridge-sender -a CHANNEL_ID -U -w WORKFLOW_BOT_USER_ID
+```
+
 ## 起動と監視
 
-1. 社内Slackに接続する前に、端末の社内ネットワーク接続規則を適用する。Slack連携から現在の認証ユーザーIDを確認し、指定名に完全一致する非公開チャンネルを探す。メンバー一覧を `ids_only` で取得し、認証ユーザーだけが所属していることを確認する。チャンネルやメンバー構成を確認できなければ開始を保留し、Codex側で理由を伝える。
-2. `slack_read_channel` で最新のトップレベル投稿を取得し、そのタイムスタンプを開始位置にする。次のコマンドで確認済みのチャンネルIDに対応するWebhookの登録を調べる。`Webhook configured` ならWebhook、`Webhook not configured` ならSlack連携を使う。エラーなら開始を保留する。選んだ送信経路で監視開始を知らせ、Codexのターンを開いたまま待機する。同じチャンネルをすでに別のターンで監視していれば、その監視を利用する。
+1. 社内Slackに接続する前に、端末の社内ネットワーク接続規則を適用する。Slack連携から現在の認証ユーザーIDを確認し、指定名に完全一致する非公開チャンネルを探す。メンバー一覧を `ids_only` で取得し、認証ユーザーだけが所属していることを確認する。別のメンバーが1件だけいる場合は、`/usr/bin/security find-generic-password -s slack-session-bridge-sender -a CHANNEL_ID -w` で取得した登録IDと完全一致し、Slackプロフィールでbotと確認できる場合に限り、開始できる。登録IDの照会にはこの専用サービス名を使う。チャンネルやメンバー構成を確認できなければ開始を保留し、Codex側で理由を伝える。
+2. `slack_read_channel` で最新のトップレベル投稿を取得し、そのタイムスタンプを開始位置にする。次のコマンドで確認済みのチャンネルIDに対応するWebhookの登録を調べる。`Webhook configured` ならWebhookを使う。`Webhook not configured` で本人だけが所属する場合はSlack連携を使う。エラーや、botがいるのにWebhookが未登録の場合は開始を保留する。選んだ送信経路で監視開始を知らせ、Codexのターンを開いたまま待機する。同じチャンネルをすでに別のターンで監視していれば、その監視を利用する。
 
    ```sh
    go run "$HOME/.config/claude/skills/slack-session-bridge/scripts/webhook.go" check CHANNEL_ID
