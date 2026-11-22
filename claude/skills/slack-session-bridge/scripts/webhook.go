@@ -15,8 +15,9 @@ import (
 )
 
 var (
-	channelIDPattern = regexp.MustCompile(`^[CG][A-Z0-9]+$`)
-	webhookPattern   = regexp.MustCompile(`^https://hooks\.slack\.com/services/[A-Z0-9]+/[A-Z0-9]+/[A-Za-z0-9_-]+$`)
+	channelIDPattern       = regexp.MustCompile(`^[CG][A-Z0-9]+$`)
+	incomingWebhookPattern = regexp.MustCompile(`^https://hooks\.slack\.com/services/[A-Z0-9]+/[A-Z0-9]+/[A-Za-z0-9_-]+$`)
+	workflowWebhookPattern = regexp.MustCompile(`^https://hooks\.slack\.com/triggers/[A-Z0-9]+/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$`)
 )
 
 func main() {
@@ -42,8 +43,8 @@ func run(args []string, input io.Reader) error {
 		return errors.New("could not read the channel webhook from Keychain")
 	}
 	webhookURL := strings.TrimSpace(string(rawURL))
-	if !webhookPattern.MatchString(webhookURL) {
-		return errors.New("Keychain entry is not a Slack incoming webhook URL")
+	if !incomingWebhookPattern.MatchString(webhookURL) && !workflowWebhookPattern.MatchString(webhookURL) {
+		return errors.New("Keychain entry is not a supported Slack webhook URL")
 	}
 	if args[0] == "check" {
 		fmt.Println("Webhook configured")
@@ -85,9 +86,20 @@ func post(client *http.Client, webhookURL, message string) error {
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("webhook returned HTTP %d", resp.StatusCode)
 	}
-	result, err := io.ReadAll(io.LimitReader(resp.Body, 16))
-	if err != nil || strings.TrimSpace(string(result)) != "ok" {
+	const maxResponseBytes = 4096
+	result, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
+	if err != nil || len(result) > maxResponseBytes {
 		return errors.New("could not confirm webhook delivery")
 	}
-	return nil
+	if workflowWebhookPattern.MatchString(webhookURL) {
+		var response struct {
+			OK bool `json:"ok"`
+		}
+		if json.Unmarshal(result, &response) == nil && response.OK {
+			return nil
+		}
+	} else if strings.TrimSpace(string(result)) == "ok" {
+		return nil
+	}
+	return errors.New("could not confirm webhook delivery")
 }
