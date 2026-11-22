@@ -71,13 +71,14 @@ Slack投稿、メール、GitHubコメントなどの外部送信を含む依頼
 
 ## workspaceを閉じる
 
-ユーザーが担当workspaceを閉じるよう指示している場合は、作業完了時に加えて、その日の作業を終えるときも、担当ごとにwrapupしてから `herdr workspace close <workspace_id>` で閉じる。未完了の担当は安全な区切りで停止し、差分・検証結果・次の再開地点を記録する。worktreeと証跡は保全する。対象はこのセッションが作成した担当workspaceとする。
+このセッションが作成した担当workspaceで、引き継ぎ元が成果を受け入れ、タスクを終了するときは、wrapup後に `herdr` スキルの「作業完了時の worktree 削除」を実行する。通常のworkspaceを使った場合は `herdr workspace close <workspace_id>` で閉じる。
+終業や保留で中断する場合は、差分・検証結果・再開地点を記録する。ユーザーから閉鎖を指示されていれば `herdr workspace close <workspace_id>` で閉じ、worktreeと証跡を保全する。
 
 ## 実行中agentのいるworkspaceを閉じる際の確認
 
 1. 担当タスクの完了報告と残件を確認し、記録する。workspaceの終了とタスク全体の完了は区別する。wrapupが未実施なら完了報告を受けてから閉じる。
 2. 各paneのClaudeやNeovim、shellのPIDと子孫プロセスを閉鎖前に控える。`herdr pane process-info --pane <pane_id>`に加え、必要なら`ps -axo pid=,ppid=,pgid=,comm=`で親子関係を調べる。引数や環境変数は表示しない。
-3. `herdr workspace close <workspace_id>`の後、workspaceとagentの一覧から対象が消えたことを確認する。
+3. 閉鎖操作の後、workspaceとagentの一覧から対象が消えたことを確認する。
 4. 記録したPIDをOS上で照合する。Neovim由来のLSPやtflintが親を失って残ることがあるため、agent一覧だけで終了としない。残存していれば、閉鎖対象由来と特定できたPIDだけを終了して再確認する。別workspaceのプロセスは終了しない。
 
 sandboxでプロセス確認が拒否された場合は、通常の承認機能を使う。workspaceの閉鎖だけではworklogを停止しない。

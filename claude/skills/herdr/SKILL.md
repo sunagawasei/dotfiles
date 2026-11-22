@@ -207,6 +207,16 @@ Inspect the target prompt and preserve any existing draft. In Claude Code with V
 - Never kill the main Herdr process. Use named test sessions for experiments that need an isolated server.
 - CLI server errors are JSON on stderr with exit status 1. CLI syntax errors exit with status 2.
 
+## 作業完了時の worktree 削除
+
+- 担当タスクの作成元が、成果の受け入れ後に自分が管理する一時 worktree を片付ける。`idle` や `done` の表示だけでタスクの完了を判断しない。
+- 成果が採用先に取り込まれたか、再取得できる参照に保存されたかを確認する。未追跡ファイルを含む差分を確認し、必要な証跡やローカル設定を退避する。保留中・再開予定のタスクは worktree を保持する。
+- 既存の worktree を整理するときは、差分が残っていても修正の目的を調べ、後続PRや現在の実装が同じ問題を解決しているか確認する。置き換え済みの差分や検証ファイルは、必要に応じて元のコミットと一緒に復元できる形で退避する。
+- Herdr 管理下の worktree は、workspace が開いているうちに `herdr worktree remove --workspace <workspace_id>` を実行する。通常の `herdr workspace close` ではチェックアウトが残る。
+- `git worktree add` で作った一時 worktree は、対応する Herdr workspace があれば `herdr workspace close <workspace_id>` で閉じる。利用中のプロセスの終了を確認してから `git -C <repo> worktree remove <path>` を実行する。
+- Herdr または Git が削除を拒否した場合は `--force` を使わず、残った差分と理由を記録する。
+- workspace 一覧と `git worktree list` を再取得し、対象の消滅を確認する。最終報告に削除結果か保留理由を記載する。
+
 ## claude を spawn して委譲・検証するときの落とし穴
 
 長文プロンプトのペースト扱い、`❯`プロンプトの検知、agent_statusポーリングでの完了検知、権限プロンプトの扱いなど、`claude`をspawnして委譲・設定検証する際に踏みやすい非自明な事象は [`references/troubleshooting.md`](references/troubleshooting.md) にまとめてある。spawnした先が動かない・タイムアウトする・submitされない、といった事象に当たったら読む。

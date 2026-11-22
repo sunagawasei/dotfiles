@@ -75,12 +75,10 @@ while true; do st=$(herdr agent list | grep -o '"agent_status":"[a-z]*","[^}]*"p
 
 workspace(teammate)が「変更前後で失敗テスト名の集合が同一」と報告したテストは、受入れで再実行しない(同じ結果をなぞるだけで、長いファイルは10分超かかる。ユーザーが2回指摘した)。再実行するのは、報告と差分が食い違うとき、または時間依存のテスト(lock の競合、watcher の待ち合わせなど)が受入れ条件の中心にあるのに比較の報告が無いときだけ。1回流して落ちたら元の main で同じテストを1回流し、そちらでも落ちれば既存の問題として記録して進める。再実行のループはしない。差分が大きいファイルは、旧と新の行の多重集合を比べて「移動だけか」を確かめる(コメントだけが差になる)。
 
-統合したら、すぐに片付ける。teammate は `TaskStop` で止める(`references/teammate-mode.md`)。herdr 方式は加えて `herdr workspace close` を実行する。
+統合したら、中央セッションが片付ける。teammate は `TaskStop` で止める(`references/teammate-mode.md`)。Herdr 方式は `herdr` スキルの「作業完了時の worktree 削除」に従って workspace と worktree を片付ける。teammate 方式も、停止後に同じ手順の `git worktree add` で作った場合を適用する。
 
 ```bash
-git -C <repo> worktree remove <worktree>
 git -C <repo> merge-base --is-ancestor <branch> main && git -C <repo> branch -D <branch>
-herdr workspace close <workspace_id>
 ```
 
 `git branch -d` は今 checkout している branch と比べて判定するので、main に入っていても「未 merge」と出る。main の祖先であることを `merge-base --is-ancestor` で確かめてから `-D` で消す。各 workspace が作った一時 worktree も片付けさせる。
