@@ -12,14 +12,19 @@ func TestWorkflowLabel(t *testing.T) {
 		want   string
 	}{
 		{workflowStatus{}, 0, ""},
-		{workflowStatus{"sending", "owner", "codex-review"}, 0, "󰇮· Review"},
-		{workflowStatus{"sending", "codex-review", "finding-triage"}, 1, "Review ·󰇮 Triage"},
-		{workflowStatus{"waiting", "owner", "codex-review"}, 0, "󰇮· Review"},
-		{workflowStatus{"waiting", "codex-review", "finding-triage"}, 1, "Review ·󰇮 Triage"},
-		{workflowStatus{"working", "owner", "codex-review"}, 2, "◲ Review"},
-		{workflowStatus{"result", "finding-triage", "owner"}, 0, "✔ Triage"},
-		{workflowStatus{"interrupted", "owner", "codex-review"}, 0, "⊘ Review"},
-		{workflowStatus{"unknown", "owner", "codex-review"}, 0, "? Review"},
+		{workflowStatus{"sending", "owner", "codex-review", ""}, 0, "󰇮· Review"},
+		{workflowStatus{"sending", "codex-review", "finding-triage", ""}, 1, "Review ·󰇮 Triage"},
+		{workflowStatus{"waiting", "owner", "codex-review", ""}, 0, "󰇮· Review"},
+		{workflowStatus{"waiting", "codex-review", "finding-triage", ""}, 1, "Review ·󰇮 Triage"},
+		{workflowStatus{"working", "owner", "codex-review", ""}, 2, "◲ Review"},
+		{workflowStatus{"result", "finding-triage", "owner", ""}, 0, "✔ Triage"},
+		{workflowStatus{"interrupted", "owner", "codex-review", ""}, 0, "⊘ Review"},
+		{workflowStatus{"unknown", "owner", "codex-review", ""}, 0, "? Review"},
+		{workflowStatus{"waiting", "codex-review", "codex-research", "work-request"}, 1, "·󰇮 Research"},
+		{workflowStatus{"working", "owner", "codex-research", "work-request"}, 2, "◲ Research"},
+		{workflowStatus{"working", "owner", "another-role", "work-request"}, 2, "◲ another-role"},
+		{workflowStatus{"result", "codex-research", "owner", "work-result"}, 0, "✔ Research"},
+		{workflowStatus{"unknown", "another-role", "owner", "work-result"}, 0, "? another-role"},
 	} {
 		if got := tc.status.label(time.Unix(tc.second, 0)); got != tc.want {
 			t.Errorf("label for %+v = %q, want %q", tc.status, got, tc.want)

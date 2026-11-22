@@ -80,7 +80,7 @@ func (p *provider) respond(req rpcRequest) (object, *rpcError) {
 		return object{"tools": []object{{
 			"name":        "statusline",
 			"title":       "AGMSG statusline",
-			"description": "Displays AGMSG review activity in the local Codex footer.",
+			"description": "Displays AGMSG collaboration activity in the local Codex footer.",
 			"inputSchema": object{"type": "object", "properties": object{}},
 			"_meta": object{"openai/ui": object{"entrypoints": []object{{
 				"type": "statusline", "resourceUri": footerURI,

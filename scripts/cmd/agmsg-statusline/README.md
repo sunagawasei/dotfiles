@@ -1,6 +1,6 @@
 # AGMSG statusline
 
-Claude Code と Codex のフッターに、現在のセッションの査読状態を表示する。複数の査読が重なると、送信中の最新の査読、処理中と確認できた査読、最新の査読の順で表示する。
+Claude Code と Codex のフッターに、現在のセッションの AGMSG 協業状況を表示する。複数の依頼が重なると、送信中の最新の依頼、処理中と確認できた依頼、最新の依頼の順で表示する。
 
 | 表示例 | 意味 |
 | --- | --- |
@@ -10,10 +10,16 @@ Claude Code と Codex のフッターに、現在のセッションの査読状�
 | `✔ Triage` | Triage の最終結果がメインの受信箱に保存された |
 | `⊘ Review` | Review の該当メッセージの処理が中断した |
 | `? Review` | Review の該当メッセージの状態を確定できなかった |
+| `◰ Research` | `codex-research` が調査を処理中 |
+| `✔ Research` | 調査の最終結果が依頼元の受信箱に保存された |
 
 封筒は送信中と処理開始待ちの両方で同じように動く。処理開始と結果到着は次のフッター更新時に反映される。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。その他の状態は最終更新から1時間で消える。
 
 状態照会は `agmsg review-status` を使う。Codex は実行中のスレッド ID と `CODEX_HOME` の組み合わせで照合する。Claude Code は `s-<session_id>/claude` を対象とする。送受信の相関 ID は [査読の手順](../../../claude/skills/orchestrate-agents/SKILL.md) を参照。
+
+調査など一往復の依頼では、最初の2行以内に `[agmsg-work:<UUID>:request]` を付ける。依頼先が依頼元に最終結果を返すときは、同じ UUID の `[agmsg-work:<UUID>:result]` を付ける。ロール名は `codex-research` を `Research` と表示し、固有の表示名がないロールは AGMSG の登録名を表示する。
+
+Claude Code では、タグなしの AGMSG 依頼も、ワーカーの稼働を確認できる間はそのロールを下段に表示する。Claude Code 組み込みのサブエージェントは、実行中に `general-purpose` などのエージェント種別を表示する。
 
 ## 導入
 
@@ -42,6 +48,8 @@ env = { CODEX_HOME = "/absolute/path/to/codex-home" }
 status_line_provider = { server = "agmsg_statusline", tool = "statusline" }
 ```
 
-新しい対話セッションで `/statusline` を開き、**AGMSG statusline** が選ばれていることを確認する。MCP provider がフッターを描画するため、標準項目はスナップショットで取得できる項目と、ローカル Git から取得できるブランチ名を表示する。プルリクエスト番号は公開されたスナップショットに含まれない。標準表示へ戻すには `/statusline` で **Default** を選ぶ。
+新しい対話セッションで `/statusline` を開き、**AGMSG statusline** が選ばれていることを確認する。ヘルパーを更新した時点で開いていた Codex は、セッション起動時の MCP provider を使い続ける。更新後の表示は開き直したセッションで確認する。
+
+MCP provider がフッターを描画するため、標準項目はスナップショットで取得できる項目と、ローカル Git から取得できるブランチ名を表示する。プルリクエスト番号は公開されたスナップショットに含まれない。標準表示へ戻すには `/statusline` で **Default** を選ぶ。
 
 Herdr では `herdr/agent-detection/` の Claude Code 用と Codex 用のルールを反映し、`herdr server reload-agent-manifests` で読み直す。査読の処理中マーカーを `working` の根拠にする。Claude Code の別のバックグラウンド作業や、各クライアントの本体の状態も従来のルールで判定する。

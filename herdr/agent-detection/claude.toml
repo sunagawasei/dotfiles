@@ -37,7 +37,7 @@ visible_working = true
 any = [
   { contains = ["󰚩"] },
   { contains = ["󰜎"] },
-  { line_regex = ['(?:^|[ \t])[◰◳◲◱] (?:Review|Triage)[ \t]*$'] },
+  { line_regex = ['(?:^|[ \t])[◰◳◲◱] \S+(?: \S+)*[ \t]*$'] },
 ]
 
 [[rules]]

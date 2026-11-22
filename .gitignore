@@ -245,5 +245,4 @@ claude/skills/*
 !claude/skills/slack-draft/
 !claude/agents/
 claude/agents/*
-!claude/agents/impl-worker.md
 !claude/agents/scan.md

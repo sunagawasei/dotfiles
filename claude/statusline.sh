@@ -56,6 +56,8 @@ AGMSG_TEAM=""
 AGMSG_STATUS=""
 AGMSG_STATUSLINE_BIN="${AGMSG_STATUSLINE_BIN:-$HOME/.local/bin/agmsg-statusline}"
 CODEX_BUSY=0
+BUSY_BRIDGE_ROLE=""
+BUSY_SUBAGENT_ROLE=""
 CODEX_BRIDGE_PIDS=()
 CODEX_BRIDGE_NAMES=()
 CODEX_BRIDGE_LOGS=()
@@ -219,8 +221,10 @@ if [[ -n "$SESSION_ID" && "$SESSION_ID" =~ ^[0-9a-fA-F-]+$ ]]; then
       fi
     fi
 
-    marker_pid=""
-    IFS= read -r marker_pid < "$marker"
+    {
+      IFS= read -r marker_pid
+      IFS= read -r marker_role
+    } < "$marker" 2>/dev/null
     [[ "$marker_pid" =~ ^[0-9]+$ ]] || continue
 
     while read -r process_pid process_ppid process_command; do
@@ -228,10 +232,13 @@ if [[ -n "$SESSION_ID" && "$SESSION_ID" =~ ^[0-9a-fA-F-]+$ ]]; then
       command_token=${process_command%%[[:space:]]*}
       if [ "${command_token##*/}" = "claude" ]; then
         BG_BUSY=1
+        if [[ "$marker_role" =~ ^[A-Za-z0-9_-]+$ ]]; then
+          BUSY_SUBAGENT_ROLE="$marker_role"
+        fi
         break
       fi
     done <<< "$PROCESS_SNAPSHOT"
-    [ "$BG_BUSY" = "1" ] && break
+    [ -n "$BUSY_SUBAGENT_ROLE" ] && break
   done
 fi
 
@@ -290,6 +297,7 @@ for index in "${!CODEX_BRIDGE_PIDS[@]}"; do
     done <<< "$CURSOR_TURN_CANDIDATES"
     [ "$cursor_turn_live" = 1 ] || continue
     CODEX_BUSY=1
+    BUSY_BRIDGE_ROLE="$bridge_name"
     break
   fi
 
@@ -329,9 +337,20 @@ for index in "${!CODEX_BRIDGE_PIDS[@]}"; do
   ' 2>/dev/null) || lifecycle_state=0
   if [ "$lifecycle_state" = "1" ]; then
     CODEX_BUSY=1
+    BUSY_BRIDGE_ROLE="$bridge_name"
     break
   fi
 done
+
+if [ -z "$AGMSG_STATUS" ] && [[ "$BUSY_BRIDGE_ROLE" =~ ^[A-Za-z0-9_-]+$ ]]; then
+  case "$BUSY_BRIDGE_ROLE" in
+    codex-research) BUSY_BRIDGE_ROLE="Research" ;;
+    codex-review) BUSY_BRIDGE_ROLE="Review" ;;
+    finding-triage) BUSY_BRIDGE_ROLE="Triage" ;;
+  esac
+  collaboration_frames=(◰ ◳ ◲ ◱)
+  AGMSG_STATUS="${collaboration_frames[subagent_marker_now % 4]} $BUSY_BRIDGE_ROLE"
+fi
 
 RST='\e[0m'
 
@@ -520,7 +539,9 @@ row1+=("#1A2340|${C_DIR}${I_DIR} ${DIR_NAME}")
 row2=()
 # herdrが画面下の非空3行だけを走査するため、busyマーカーを下段先頭に置く
 [ "$CODEX_BUSY" = "1" ] && row2+=("#0C1226|${C_BUSY}󰚩")
-[ "$BG_BUSY" = "1" ] && row2+=("#141B34|${C_BUSY}󰜎")
+if [ "$BG_BUSY" = "1" ]; then
+  row2+=("#141B34|${C_BUSY}󰜎${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}")
+fi
 if [ -n "$rate_used_int" ]; then
   row2+=("#1A2340|${C_RATE}5h ${rate_bar_filled}${C_RATETRACK}${rate_bar_track}${C_RATE} ${rate_used_int}%${rate_remaining:+ ${rate_remaining}}")
 fi

@@ -33,6 +33,7 @@ type InputData struct {
 	HookEventName string `json:"hook_event_name"`
 	SessionID     string `json:"session_id"`
 	AgentID       string `json:"agent_id"`
+	AgentType     string `json:"agent_type"`
 }
 
 // reportError は hook の処理をブロックせず、診断情報だけを stderr へ出力します。
@@ -87,7 +88,7 @@ func findClaudePID() (int, error) {
 }
 
 // createMarker はサブエージェントのマーカーへメイン Claude プロセスの PID を保存します。
-func createMarker(sessionID, agentID string) {
+func createMarker(sessionID, agentID, agentType string) {
 	if err := os.MkdirAll(runDir, 0o755); err != nil {
 		reportError("create run directory: %v", err)
 		return
@@ -98,7 +99,10 @@ func createMarker(sessionID, agentID string) {
 	if err != nil {
 		reportError("find claude process: %v", err)
 	} else if claudePID > 0 {
-		contents = strconv.Itoa(claudePID)
+		contents = strconv.Itoa(claudePID) + "\n"
+		if validMarkerComponent(agentType) {
+			contents += agentType + "\n"
+		}
 	}
 	if err := os.WriteFile(markerPath(sessionID, agentID), []byte(contents), 0o644); err != nil {
 		reportError("write marker: %v", err)
@@ -174,7 +178,7 @@ func main() {
 		if !validMarkerComponent(input.SessionID) || !validMarkerComponent(input.AgentID) {
 			return
 		}
-		createMarker(input.SessionID, input.AgentID)
+		createMarker(input.SessionID, input.AgentID, input.AgentType)
 	case "SubagentStop":
 		if !validMarkerComponent(input.SessionID) || !validMarkerComponent(input.AgentID) {
 			return

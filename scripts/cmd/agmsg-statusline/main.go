@@ -1,4 +1,4 @@
-// Command agmsg-statusline renders AGMSG review activity for the two CLI footers.
+// Command agmsg-statusline renders AGMSG collaboration activity in CLI footers.
 package main
 
 import (

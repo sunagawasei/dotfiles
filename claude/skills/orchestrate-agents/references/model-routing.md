@@ -8,7 +8,7 @@ agmsg configのper-workerキー（`spawn.codex_model.<name>` / `spawn.codex_effo
 | 調査・大量列挙 | codex-research | gpt-5.6-sol / xhigh(遅いと感じたら `spawn.codex_effort.codex-research: high` へ下げる) |
 | 大規模・設計横断の節目レビュー | codex-deep(一時spawn→使い捨て) | gpt-5.6-sol / max |
 
-実装は組み込みsubagent(`claude/agents/impl-worker.md`・sonnet)が担うのでこの表の対象外。frontmatterの`model`/`effort`がそのまま実効値になる(2026-09-06実測)。
+実装のモデル指定は [段5の手順](../SKILL.md#段5-メインの分割とdispatch) に従う。
 
 
 codex以外のワーカーは別driverなのでこの表の対象外(`finding-triage`=claude-code・`haiku`(alias自動追従)。モデルは`spawn.claude_model.finding-triage`で決まる)。

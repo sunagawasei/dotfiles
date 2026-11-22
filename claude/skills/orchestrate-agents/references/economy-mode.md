@@ -1,6 +1,6 @@
 # 節約モード
 
-Anthropicプランの消費を抑える運用。通常モードとの違いは段5(実装)だけで、impl-worker(sonnet)からメインセッション自身へ担当を替える。段2・段3と段9の査読ループ(codex-review↔finding-triage)は通常モードでも同じ構成のため、モードで変わらない。委譲フローは段1〜11のまま1本で、担当者だけが入れ替わる。別フロー・別skillではない。
+Anthropicプランの消費を抑える運用。通常モードとの違いは段5(実装)だけで、組み込みの実装subagentからメインセッション自身へ担当を替える。段2・段3と段9の査読ループ(codex-review↔finding-triage)は通常モードでも同じ構成のため、モードで変わらない。委譲フローは段1〜11のまま1本で、担当者だけが入れ替わる。別フロー・別skillではない。
 
 **段5をメインが自分で実装するため、段6(受け入れ検査)・段8(author再分類)は成立しない** — 実装主体と検査主体が同一になり、最初からauthor:mainとして段9へ進む。段9の査読はcodex-reviewのままで、メインが書いたコードをcodex-reviewが査読する構図はvendorが異なる(Anthropic/ChatGPT)ため、通常モードと同じ独立性を保つ。
 
@@ -10,7 +10,7 @@ Anthropicプランの消費を抑える運用。通常モードとの違いは�
 |---|---|---|---|
 | 段2 プラン査読 | codex-review | codex-review(変更なし) | ChatGPT |
 | 段3 指摘の振り分け(ループ) | finding-triage (claude-code, haiku) | finding-triage(変更なし) | Anthropic(haiku) |
-| 段5 実装 | impl-worker (Agent tool, sonnet) | メインセッション自身(委譲しない) | メインの実行環境に準ずる |
+| 段5 実装 | general-purpose (Agent tool, sonnet) | メインセッション自身(委譲しない) | メインの実行環境に準ずる |
 | 段9 diff査読 | codex-review | codex-review(変更なし) | ChatGPT |
 | 段9 指摘の振り分け(ループ) | finding-triage (claude-code, haiku) | finding-triage(変更なし) | Anthropic(haiku) |
 | 段10 修正の担当 | メインが振り分け(3経路。段9のループで採用されたfindingが対象) | メインが直す(実装主体が単一のため`[design-level]`以外の宛先は常にメイン自身) | メインの実行環境に準ずる |
@@ -48,7 +48,7 @@ finding-triageが**採用**と判断した指摘は、メインが自分で直�
 
 ## 通常モードへ戻す
 
-段5の担当を戻すだけでよい(impl-workerへdispatchする)。finding-triageは通常モードでも使うので、despawnは不要。spawn済みのworkerを片付けるときだけ次を使う。
+段5の実装を組み込みsubagentへ委譲する。finding-triageは通常モードでも使うので、despawnは不要。spawn済みのworkerを片付けるときだけ次を使う。
 
 ```bash
 ~/.agents/skills/agmsg/scripts/despawn.sh <team> claude finding-triage(headless起動でplacement recordが無く失敗したら、`run/`配下の`finding-triage`のbridge pidをidle確認のうえkillする)

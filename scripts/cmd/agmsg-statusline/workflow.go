@@ -12,6 +12,7 @@ type workflowStatus struct {
 	State string `json:"state"`
 	From  string `json:"from"`
 	To    string `json:"to"`
+	Phase string `json:"phase"`
 }
 
 func readWorkflow(client, id, codexHome string) workflowStatus {
@@ -37,6 +38,12 @@ func readWorkflow(client, id, codexHome string) workflowStatus {
 func (s workflowStatus) label(now time.Time) string {
 	roles := map[string]string{"codex-review": "Review", "finding-triage": "Triage"}
 	from, to := roles[s.From], roles[s.To]
+	switch s.Phase {
+	case "work-request":
+		from, to = "", collaborationRole(s.To)
+	case "work-result":
+		from, to = collaborationRole(s.From), ""
+	}
 	frame := uint64(now.Unix())
 	var parts []string
 	switch s.State {
@@ -49,11 +56,27 @@ func (s workflowStatus) label(now time.Time) string {
 	case "interrupted":
 		parts = []string{"⊘", to}
 	case "unknown":
+		if s.Phase == "work-result" {
+			to = from
+		}
 		parts = []string{"?", to}
 	default:
 		return ""
 	}
 	return strings.Join(nonempty(parts), " ")
+}
+
+func collaborationRole(name string) string {
+	switch name {
+	case "codex-research":
+		return "Research"
+	case "codex-review":
+		return "Review"
+	case "finding-triage":
+		return "Triage"
+	default:
+		return safeText(strings.Join(strings.Fields(name), " "))
+	}
 }
 
 func nonempty(parts []string) []string {

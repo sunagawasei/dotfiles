@@ -87,7 +87,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 
 ### 段5 メインの分割とdispatch
 
-メインが承認済みプランをサブタスクへ分割し、実装subagent(`claude/agents/impl-worker.md`・sonnet)へdispatchする。
+メインが承認済みプランをサブタスクへ分割し、組み込みの実装subagentへdispatchする。Claude Code は Agent tool の `general-purpose` を `model: sonnet`、`effort: medium` で起動する。Codex から実装を委譲する場合は組み込みの `worker` を使う。どちらも「subtaskパケット」に沿って依頼する。
 
 **節約モードでは、この段をメイン自身が実装する**(dispatchしない)。段9の査読者はcodex-reviewのまま(同一vendor査読になる受容済みの例外)。**以下に出てくるAgent tool固有の記述は通常モードの話で、節約モードでは段6・段8が成立しない**。手順と切替条件は`references/economy-mode.md`が正本。
 
@@ -166,7 +166,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 **この環境ではteammateは別プロセスにならない**(2026-09-06実測。`~/.claude/teams/<team>/config.json`が`backendType: "in-process"`。別ペインで立てるにはtmuxかiTerm2が要り、WezTermは対象外)。「独立した文脈で並行に考えさせる」も「あとから呼び戻して継続させる」もsubagentで取れるので、上の2つに当たらないならsubagentを選ぶ。
 
 - 有効化は`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`(`claude/settings.json`、git管理外)
-- `claude/agents/impl-worker.md`の定義はsubagentとteammateの両方でそのまま使える。ただしteammateとして起動すると`skills`は定義側の指定が無視されproject設定から読まれる
+- teammateへの実装依頼にも「subtaskパケット」を渡す
 - 制約: 1セッションに1チームまで / teammateはさらにteammateを立てられない / `/resume`でteammateは復元されない / spawn時にteammateごとの権限モードを指定できない
 - 状態は`~/.claude/teams/<team>/config.json`、共有タスクは`~/.claude/tasks/<team>/`、受信箱は`teams/<team>/inboxes/<name>.json`
 - 停止は`TaskStop`にteammate名を渡す
@@ -177,7 +177,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 
 subagent・teammateとも、実効値は`claude/projects/<project-slug>/<session>/subagents/agent-<name>-<id>.jsonl`に残る。`"model"`と`"effort"`をgrepする。メインのtranscriptには`isSidechain`レコードとして現れないので、そちらを探しても見つからない(2026-09-06実測)。
 
-frontmatterの`model`/`effort`がそのまま実効値になる(`impl-worker`は`sonnet`・`effort: medium`。`medium`で足りない難しいsubtaskだけ`high`へ上げる)。`CLAUDE_CODE_SUBAGENT_MODEL`は既定値を決めるだけで、frontmatterの`model`が優先する(v2.1.251〜)。**frontmatterを変えた定義を追加・変更したら、初回dispatch後にこのファイルで実効値を必ず確認する**。
+Claude Code の組み込みsubagentは起動時にモデルとeffortを指定する。`medium`で足りない難しいsubtaskだけ`high`へ上げる。モデルやeffortを変更した場合は、初回のdispatch後に実効値を確認する。
 
 ## findingラベル
 
@@ -224,7 +224,7 @@ frontmatterの`model`/`effort`がそのまま実効値になる(`impl-worker`は
 
 ### subtaskパケット(メイン→実装subagent)
 
-自己完結が絶対条件(subagentはパケット本文とrepoしか見ない。メインの会話文脈は渡らない): `[task:<id>]`+`[subtask:<id>]` / ゴール / 制約 / **スコープのファイルセット** / 受入条件 / 検証コマンド / 報告書式。
+依頼はパケット本文とrepoで完結させる。メインの会話にしかない決定はパケットに含める。パケットには `[task:<id>]` と `[subtask:<id>]`、ゴール、制約、**編集を許可するファイルセット**、受入条件、検証コマンド、報告書式を記載する。
 
 DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止・無断の設計変更禁止・未検証の完了報告禁止・**外部write禁止(GitHub issue/PR/comment/reviewの作成・変更、gh POST/PATCH/DELETE、その他の対外mutation)**・**repo外read禁止と機密情報read禁止**。例外はユーザーの明示指示をパケットが引用している場合だけで、その場合も対象の操作を限定して書く。
 
@@ -242,6 +242,7 @@ DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止
 
 - codex-researchは調査専任(reviewer layout: repoはread、書けるのはagmsg配下のみ。**networkは全開**)。返すのはfile:line一覧や構造化データだけで、**パッチは作らせない**
 - 自己完結パケット = GOAL / CONSTRAINTS / SCOPE / SCHEMA(期待する出力の構造) / 検品観点 / DO NOT write files・DO NOT パッチ生成
+- フッターに調査状況を表示するため、依頼ごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作る。`[research]` の直後に `[agmsg-work:<ID>:request]` を置き、調査担当には最終返信の先頭に同じ ID の `[agmsg-work:<ID>:result]` を付けて依頼元へ返すよう伝える。他の AGMSG ロールへの一往復の依頼にも同じ形式を使う。
 - 返答は**検品**する。SCHEMA未充足・情報不足は「◯件中◯件で△△が不足」と対象を具体に指摘して差し戻す
 - **「バグ/異常を発見した」系の断定は再現条件まで確認してから採用する**(2026-07-27実例: `kustomize build <base>/api`単体での「既知バグ」報告が、親overlayからのビルドでは正しく解決され実機も正常だった)。SCHEMA充足の検品(形式)とは別に、断定の再現性の検品(内容)が必要
 - **インクリメンタル調査**: 1トピック=1パケット。各単位を検品してから次へ
