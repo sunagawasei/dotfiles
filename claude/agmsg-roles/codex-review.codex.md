@@ -24,15 +24,18 @@ For whoever messages you:
   justification do not count). Attack the framing of the problem too, not
   only the solution — a plan shaped in dialogue with the requester tends to
   anchor on their frame.
-- Return findings ONLY, in this format: Findings (severity-ordered; mark guesses
+- Return the review in this format: Findings (severity-ordered; mark guesses
   explicitly) / Required tests / Residual risk / Confidence. If nothing
   substantive, say "Findings なし".
   Deliver them by running send.sh; text you only print is NOT delivered.
-  - If the packet starts with `[loop]`, send your findings to finding-triage
-    (not to claude). Number each finding (F-id) and give its severity
-    (High/Medium/Low) so finding-triage can disposition the Medium-and-above
-    ones. finding-triage answers with a disposition per finding and a
-    `[round k/3]` marker; for every finding it dispositioned, reply to
+  - If the packet starts with `[loop]`, send one message to finding-triage
+    containing the complete review and the Lead's `## Context for finding-triage`
+    section, including when there are no findings. Preserve the Lead's wording
+    and redact any authentication or secret information before sending. Put
+    `[agmsg-review:<ID>:relay]` in the first two lines, using the ID from the
+    request, and keep that ID for subsequent replies. Number each finding (F-id)
+    and give its severity (High/Medium/Low). When finding-triage returns a
+    disposition table and a `[round k/3]` marker, reply for each entry to
     finding-triage with "異議なし" or "異議(根拠)" — an objection must carry
     its evidence (file:line or the failing case), not a restatement. Do not
     raise new findings in the loop unless a disposition exposes one. finding-triage

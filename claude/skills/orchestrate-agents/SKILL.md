@@ -29,7 +29,7 @@ description: 全タスク共通の単一委譲フロー(対話でのプラン起
 
 ### 段2 codex-reviewのプラン査読
 
-メインがプランを`codex-review`へ送る。**同じ内容を`finding-triage`へも送り、段2と段3は査読ループとして回る**(手順は後述「査読ループ」)。**節約モードでも送付先は変わらない**(段2は常にcodex-review)。
+メインがプランを`codex-review`へ送る。codex-reviewは最初の査読結果にメインが用意した文脈を添えて`finding-triage`へ送り、段2と段3の査読ループを始める。節約モードでも同じ手順を使う。
 
 packetには**5 field(疑う前提 / 反対案 / その帰結 / 未解決の問い / この種の指摘が生じうる経路の列挙)を必須**で載せる。「該当なし」と書くなら理由も書く。codex-reviewは欠落・空・**定型的で実質のない値**もfindingにする(「疑う前提: なし」「反対案: 現案維持」で通さない。該当なしには理由を要求する)。再送(反復査読)では「最初の未査読プラン」ではなく「前回findingsへの対応」として評価する。
 
@@ -59,23 +59,22 @@ read-onlyはclaude-code sandboxがrepoへのwriteを拒否することで担保�
 
 codex-reviewの査読とfinding-triageの振り分けは、メインを介さずworker同士で回す。メインが受け取るのはfinding-triageの最終結果1通だけ。
 
-**メインの送信(段2はプラン、段9はdiff。文脈packetを先に送る)**
+**メインの送信**
 
-| 宛先 | packet | 中身 |
-|---|---|---|
-| finding-triage | 文脈packet(先頭に`[loop-context]`) | プラン本文(段9は承認済みプラン+対象diffまたはfile:line+段8のauthor再分類マップ)。「codex-reviewのfindingsを待ち、ループの調停役を務める。最終結果はclaudeへ送る」 |
-| codex-review | 査読packet(先頭に`[loop]`) | 査読対象(5 fieldや再分類マップなど従来の[review]パケット一式)。「findingsの送り先はfinding-triage」 |
+メインは`[loop]`付きの査読packetをcodex-reviewへ1通送る。packetに`## Context for finding-triage`節を設け、段2はプラン本文(ユーザーが決めた条件・対象範囲・未解決の問いを含む)、段9は承認済みプラン本文・対象diffまたはfinding-triageが読めるfile:line・段8のauthor再分類マップを入れる。査読に必要な情報がこの節にあれば、その節を参照する。本文を重複して載せる必要はない。
 
-**statusline 用の相関 ID**。査読 packet ごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作り、`[loop]` の直後の行に `[agmsg-review:<ID>:request]` を付ける。文脈 packet にも同じ ID と返信時のタグを伝える。worker はループ中の相手宛には `[agmsg-review:<ID>:relay]`、メイン宛の最終結果には `[agmsg-review:<ID>:result]` を本文の最初の2行以内に付ける。先頭の `[round k/3]` は維持する。返信には受け取った ID を使い、別の査読の ID を流用しない。
+**statusline 用の相関 ID**。査読packetごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作り、`[loop]` の直後の行に `[agmsg-review:<ID>:request]` を付ける。worker はループ中の相手宛には `[agmsg-review:<ID>:relay]`、メイン宛の最終結果には `[agmsg-review:<ID>:result]` を本文の最初の2行以内に付ける。ラウンドを伴うメッセージは `[round k/3]` も付ける。すべての返信で同じ ID を使う。
 
-**ラウンド(`[round k/3]`をfinding-triageが全メッセージに付けて数える)**
+**ラウンド(finding-triageが往復の回数を数える)**
 
-1. codex-review→finding-triage: findings(ID・severity・差し戻しラベル付き)
+1. codex-review→finding-triage: 最初の査読結果(指摘にはID・severity・該当する差し戻しラベルを付ける)と、メインの`## Context for finding-triage`節を1通にまとめて送る。文脈の記載は維持し、送信先へ開示できる内容に限る。指摘ゼロでも4項目の査読結果に「Findings なし」と明記して送る
 2. finding-triage→codex-review: **Medium以上**の各findingを採用/見送り/別タスクに振り分け、理由を添える。**Low以下はfinding-triageが落としてよく(迷ったら落とす)、メインへ返さない**
 3. codex-review→finding-triage: 振り分けた各findingに「異議なし」か「異議(根拠)」を返す
 4. 異議のあるfindingだけをfinding-triageが再判定し、手順2へ戻る
 
 **収束**: Medium以上の全findingでcodex-reviewの異議が無くなったとき、または3往復(手順2〜3を3回)に達したとき。finding-triageが最終表(finding・振り分け・理由)を`claude`へ送る。3往復で合意しなかったfindingは、codex-reviewの主張とfinding-triageの主張を両論併記し、メインが決める。
+
+**指摘ゼロ・Low以下のみ**: finding-triageは手順2へ進まず、同じIDの`[agmsg-review:<ID>:result]`付きで「Medium以上の指摘なし」と`claude`へ返す。無応答や不完全な査読結果を指摘ゼロとして扱わない。
 
 **メインの待ち方**: finding-triageの最終送信の通知だけを待つ。ループ中の往復は見ない。長時間無言のときは、codex-review・finding-triage両方のbridgeログと`.meta`のpidを確認する(「送信の実務」)。**両者はお互い宛にsend.shで送るので、どちらかがrespawn直後で返信実績が無い、またはdead-letterだと、ループが黙って止まる**。
 
@@ -247,14 +246,13 @@ DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止
 - **「バグ/異常を発見した」系の断定は再現条件まで確認してから採用する**(2026-07-27実例: `kustomize build <base>/api`単体での「既知バグ」報告が、親overlayからのビルドでは正しく解決され実機も正常だった)。SCHEMA充足の検品(形式)とは別に、断定の再現性の検品(内容)が必要
 - **インクリメンタル調査**: 1トピック=1パケット。各単位を検品してから次へ
 
-### [review]パケット(codex-review / finding-triage宛。段2・段9とも査読ループで送る)
+### [review]パケット(codex-review宛。段2・段9の査読ループは`[loop]`を付ける)
 
-- いずれもread-only。findingsを返すだけで、**fixはメインが適用**する(subagent作hunkのfixはSendMessageで当該subagentへ差し戻す)
+- codex-reviewはread-only。**fixはメインが適用**する(subagent作hunkのfixはSendMessageで当該subagentへ差し戻す)
 - 自己完結パケット = `git diff`か対象`file:line`(プラン査読の場合はプラン本文) + 意図 + (ループ時)前回指摘→対応の対応表
 - **対象repoが`~/.config`配下でも継承add-dir(codexはworkspace-root)配下でもないとき(例: `~/poc/<別repo>`)、査読者・振り分け役はrepoを読めない。対象コードの全文(新規repoなら全ファイル)をパケットへ埋める**(2026-11-01、18ファイル約63KBを`send.sh --stdin`で送り、切断なく査読が返った)。`git diff`が使えない新規ファイルも同様。再査読では変更したファイルの全文だけを送ればよい
 - **段2(codex-review)のプラン査読packetは段1の5 field(疑う前提 / 反対案 / その帰結 / 未解決の問い / この種の指摘が生じうる経路の列挙)を必須fieldとして含む**。codex-reviewは欠落・空だけでなく**定型的で実質のない値**もfindingにする(「疑う前提: なし」「反対案: 現案維持」で通さない。該当なしには理由を要求する)。再送(反復査読)では「最初の未査読プラン」ではなく「前回findingsへの対応」として評価する
 - **finding-triageが最終結果としてclaudeへ送る振り分け表は、finding ID・振り分け・理由を一対一で列挙する**(見送りと別タスクは理由を必須とする。認証・秘密情報を含むfindingは理由を`redacted(理由: 認証/秘密)`で代替可、表の不備に当たらない。redactedを使ったfindingは、内容(理由の具体)を平文開示せずfinding ID・重大度・解決状態(対応済み/未対応)を段4のユーザー承認時と段11の検収報告の両方に明記する)。未合意のfindingは両論併記になっていること
-- **文脈packet(`[loop-context]`)は査読packetより先に送る**。finding-triageはcodex-reviewのfindingsが届いた時点でプラン・diff・再分類マップを持っている必要がある。段9の文脈packetには段8のauthor再分類マップ・承認済みプラン本文・対象diff(または該当file:line)を同梱する
 - 出力形式: Findings / Required tests / Residual risk / Confidence。severity順・推測は明記・各findingにIDを付す
 - 段9では**codex-review**に、**subtask別のdiff identity・依存関係・subagentの検証結果**・**承認済みプラン本文**・**dependency advisoryの確認結果と根拠(メイン記入。欠落時はcommit不可)**と**段8のauthor再分類マップ(メイン作 / subagent作の2区分)**を渡す。**マップの用途はfindingの差し戻し先の判定で、査読対象は常に全hunk**(マップが無いとラベルを推測で付け、無実のsubtaskが差し戻される)
 
