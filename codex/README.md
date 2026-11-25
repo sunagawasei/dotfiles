@@ -52,7 +52,7 @@ Claude Code と同じ `herdr-task-label` を、Codex の**ユーザー層**だ�
 
 | 層 | パス | 本リポジトリでの tile 追記 |
 | --- | --- | --- |
-| ユーザー | `$CODEX_HOME/hooks.json` | **する**（`SessionStart`、`Stop`、`UserPromptSubmit` に各 1 件） |
+| ユーザー | `$CODEX_HOME/hooks.json` | **する**（`SessionStart` と `Stop` に各 1 件、`UserPromptSubmit` に 2 件） |
 | プロジェクト | `<repo>/.codex/hooks.json` | **しない** |
 
 `herdr-title --workspace-only` は `UserPromptSubmit` で、名前が未設定でタブが1つの workspace に初回のタイトルを付ける。Herdr の `workspace rename-initial` に対応したサーバーが必要。
@@ -75,15 +75,19 @@ clone 後や `hooks.public.json` を更新したら、ローカルの `$CODEX_HO
 
 ```sh
 cd ~/.config/scripts
+mkdir -p ../codex/bin
+go build -o ../codex/bin/nvim-context ./cmd/codex-nvim-context
 go run ./cmd/install-codex-hooks
 go run ./cmd/verify-codex-hooks
 ```
 
-初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `SessionStart` と `Stop` にある `herdr-task-label` と `UserPromptSubmit` の `herdr-title --workspace-only` を確認して信頼する。
+初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `herdr-task-label`、`herdr-title --workspace-only`、`nvim-context` を確認して信頼する。
+
+`nvim-context` はプロンプトを送信する時点で、同じ Herdr workspace にいる Neovim の現在ファイルのパスを文脈に加える。エディタが閉じている場合は文脈を追加しない。自動連携はファイルのパスのみ。選択行やレビューコメントは Neovim から明示的に送る。
 
 ### Herdr 内での起動
 
-`~/.zshrc.local` に次の行を加える。Herdr の新しい対話 zsh で引数なしの `codex` を実行すると、フックがペインの環境で動くように `--no-daemon` が付く。引数付きの呼び出しは Codex にそのまま渡る。
+`~/.zshrc.local` に次の行を加える。Herdr の新しい対話 zsh で `codex`、`codex resume`、`codex fork` を実行すると、フックが pane の環境で動くように `--no-daemon` が付く。ほかの引数を使う対話起動では `--no-daemon` を明示する。
 
 ```zsh
 [[ -r "$HOME/.config/codex/herdr.zsh" ]] && source "$HOME/.config/codex/herdr.zsh"

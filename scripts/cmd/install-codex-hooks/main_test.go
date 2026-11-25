@@ -433,6 +433,8 @@ func publicHooksJSONWithTimeout(sec int) string {
     }],
     "UserPromptSubmit": [{
       "hooks": [{ "type": "command", "command": "~/.config/claude/hooks/herdr-title --workspace-only", "timeout": 5 }]
+    }, {
+      "hooks": [{ "type": "command", "command": "~/.config/codex/bin/nvim-context", "timeout": 2 }]
     }],
     "Stop": [{
       "matcher": "",

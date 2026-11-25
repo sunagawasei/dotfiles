@@ -8,6 +8,7 @@
   "catppuccin": { "branch": "main", "commit": "05e8787020dcfdb937bf2ff23855ea2415b4e072" },
   "claudecode.nvim": { "branch": "main", "commit": "a067325df0c34c56abd63fc697b1e84031e7e79a" },
   "code-review.nvim": { "branch": "main", "commit": "ed91462e20bd08c3be71efb11a4a7d00459f0b47" },
+  "codex.nvim": { "branch": "main", "commit": "ea699ace144d6db24ad0fbb1973fd8bb398665f5" },
   "conform.nvim": { "branch": "master", "commit": "016802de402556da54c36bd7359b441266b01cdd" },
   "copilot.lua": { "branch": "master", "commit": "20ffcd5f1c902ad4efddfbe694f4261607fa6dcb" },
   "csvview.nvim": { "branch": "main", "commit": "f190de76d2eca0380ddcb2425cd582d740699b55" },

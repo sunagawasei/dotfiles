@@ -21,6 +21,15 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.config/codex/bin/nvim-context",
+            "timeout": 2
+          }
+        ]
       }
     ],
     "Stop": [

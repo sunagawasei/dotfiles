@@ -16,6 +16,7 @@ import (
 const herdrTaskLabelCmd = "~/.config/claude/hooks/herdr-task-label"
 
 const herdrTitleCmd = "~/.config/claude/hooks/herdr-title --workspace-only"
+const nvimContextCmd = "~/.config/codex/bin/nvim-context"
 
 var managedHooks = []struct {
 	event   string
@@ -24,6 +25,7 @@ var managedHooks = []struct {
 	{"SessionStart", herdrTaskLabelCmd},
 	{"Stop", herdrTaskLabelCmd},
 	{"UserPromptSubmit", herdrTitleCmd},
+	{"UserPromptSubmit", nvimContextCmd},
 }
 
 func main() {
@@ -166,23 +168,27 @@ func syncHerdrFromTemplate(existing, incoming json.RawMessage, managedCommand st
 	if err := json.Unmarshal(incoming, &templateGroups); err != nil {
 		return nil, err
 	}
-	if len(templateGroups) != 1 {
-		return nil, errors.New("expected one template hook with an empty matcher")
+	var templateGroup, templateHook json.RawMessage
+	for _, raw := range templateGroups {
+		var group matcherGroup
+		if err := json.Unmarshal(raw, &group); err != nil {
+			return nil, err
+		}
+		if group.Matcher != "" || len(group.Hooks) != 1 || hookCommand(group.Hooks[0]) != managedCommand {
+			continue
+		}
+		var command struct {
+			Type string `json:"type"`
+		}
+		if err := json.Unmarshal(group.Hooks[0], &command); err != nil {
+			return nil, err
+		}
+		if command.Type != "command" || templateHook != nil {
+			return nil, fmt.Errorf("template must have one command hook for %q", managedCommand)
+		}
+		templateGroup, templateHook = raw, group.Hooks[0]
 	}
-	var template matcherGroup
-	if err := json.Unmarshal(templateGroups[0], &template); err != nil {
-		return nil, err
-	}
-	if template.Matcher != "" || len(template.Hooks) != 1 {
-		return nil, errors.New("expected one template hook with an empty matcher")
-	}
-	var command struct {
-		Type string `json:"type"`
-	}
-	if err := json.Unmarshal(template.Hooks[0], &command); err != nil {
-		return nil, err
-	}
-	if command.Type != "command" || hookCommand(template.Hooks[0]) != managedCommand {
+	if templateHook == nil {
 		return nil, fmt.Errorf("template must run %q", managedCommand)
 	}
 	var groups []json.RawMessage
@@ -217,7 +223,7 @@ func syncHerdrFromTemplate(existing, incoming json.RawMessage, managedCommand st
 		}
 		// Keep a mixed group's matcher so its other hooks run on the same events.
 		if !installed && (group.Matcher == "" || len(other) == 0) {
-			other = slices.Insert(other, firstManaged, template.Hooks[0])
+			other = slices.Insert(other, firstManaged, templateHook)
 			fields["matcher"] = json.RawMessage(`""`)
 			installed = true
 		}
@@ -234,7 +240,7 @@ func syncHerdrFromTemplate(existing, incoming json.RawMessage, managedCommand st
 	}
 	if !installed {
 		var fields map[string]json.RawMessage
-		if err := json.Unmarshal(templateGroups[0], &fields); err != nil {
+		if err := json.Unmarshal(templateGroup, &fields); err != nil {
 			return nil, err
 		}
 		fields["matcher"] = json.RawMessage(`""`)
