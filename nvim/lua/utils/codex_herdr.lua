@@ -1,14 +1,12 @@
 local M = {}
 
-function M.send(content)
+local function workspace_agents()
   local workspace = vim.env.HERDR_WORKSPACE_ID
   if not workspace or workspace == "" then
-    vim.notify("Codex へ送るには Herdr workspace 内で Neovim を開いてください", vim.log.levels.WARN)
-    return
+    return nil, "Codex へ送るには Herdr workspace 内で Neovim を開いてください"
   end
   if vim.fn.executable("herdr") ~= 1 then
-    vim.notify("herdr CLI が見つかりません", vim.log.levels.WARN)
-    return
+    return nil, "herdr CLI が見つかりません"
   end
   local result = vim.system({ "herdr", "agent", "list" }, { text = true, timeout = 2000 }):wait()
   local ok, response = pcall(vim.json.decode, result.stdout or "")
@@ -19,12 +17,22 @@ function M.send(content)
     or type(response.result) ~= "table"
     or type(response.result.agents) ~= "table"
   then
-    vim.notify("Herdr の Codex pane を取得できません", vim.log.levels.WARN)
+    return nil, "Herdr のエージェント一覧を取得できません"
+  end
+  return vim.tbl_filter(function(agent)
+    return agent.workspace_id == workspace
+  end, response.result.agents)
+end
+
+function M.send(content)
+  local agents, err = workspace_agents()
+  if not agents then
+    vim.notify(err, vim.log.levels.WARN)
     return
   end
   local candidates = vim.tbl_filter(function(agent)
-    return agent.workspace_id == workspace and agent.agent == "codex"
-  end, response.result.agents)
+    return agent.agent == "codex"
+  end, agents)
   if #candidates ~= 1 then
     vim.notify("この workspace の Codex pane を一つに特定できません", vim.log.levels.WARN)
     return
@@ -67,6 +75,66 @@ function M.send_range(first, last)
   end
   local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, true)
   M.send(string.format("%s:%d-%d\n%s\n", path, first, last, table.concat(lines, "\n")))
+end
+
+local function send_to_agent(visual)
+  local function send_to_claude()
+    vim.cmd(visual and "ClaudeCodeSend" or ".ClaudeCodeSend")
+  end
+  if (vim.env.HERDR_WORKSPACE_ID or "") == "" then
+    send_to_claude()
+    return
+  end
+
+  local agents, err = workspace_agents()
+  if not agents then
+    vim.notify(err, vim.log.levels.WARN)
+    return
+  end
+  local has_codex = vim.iter(agents):any(function(agent)
+    return agent.agent == "codex"
+  end)
+  if not has_codex then
+    send_to_claude()
+    return
+  end
+
+  local cursor = vim.fn.line(".")
+  local anchor = visual and vim.fn.line("v") or cursor
+  local first, last = math.min(cursor, anchor), math.max(cursor, anchor)
+  local has_claude = require("claudecode").is_claude_connected() or vim.iter(agents):any(function(agent)
+    return agent.agent == "claude"
+  end)
+  if not has_claude then
+    M.send_range(first, last)
+    return
+  end
+
+  local buffer = vim.api.nvim_get_current_buf()
+  local changedtick = vim.api.nvim_buf_get_changedtick(buffer)
+  vim.ui.select({ "Claude Code", "Codex" }, { prompt = "送信先" }, function(choice)
+    if not choice then
+      return
+    end
+    if vim.api.nvim_get_current_buf() ~= buffer or vim.api.nvim_buf_get_changedtick(buffer) ~= changedtick then
+      vim.notify("元のバッファが変わりました。もう一度選択してください", vim.log.levels.WARN)
+      return
+    end
+    if choice == "Codex" then
+      M.send_range(first, last)
+    else
+      vim.cmd.ClaudeCodeSend({ range = { first, last } })
+    end
+  end)
+end
+
+function M.setup_selection_keymaps()
+  vim.keymap.set("n", "<leader>as", function()
+    send_to_agent(false)
+  end, { desc = "Send current line to agent" })
+  vim.keymap.set("x", "<leader>as", function()
+    send_to_agent(true)
+  end, { desc = "Send selected lines to agent" })
 end
 
 return M
