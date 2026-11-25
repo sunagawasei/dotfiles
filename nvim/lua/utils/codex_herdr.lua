@@ -53,7 +53,7 @@ function M.send(content)
   end
 end
 
-function M.send_file()
+local function send_file()
   local path = vim.api.nvim_buf_get_name(0)
   if vim.bo.filetype == "oil" then
     local oil = require("oil")
@@ -77,10 +77,7 @@ function M.send_range(first, last)
   M.send(string.format("%s:%d-%d\n%s\n", path, first, last, table.concat(lines, "\n")))
 end
 
-local function send_to_agent(visual)
-  local function send_to_claude()
-    vim.cmd(visual and "ClaudeCodeSend" or ".ClaudeCodeSend")
-  end
+function M.route(send_to_claude, send_to_codex)
   if (vim.env.HERDR_WORKSPACE_ID or "") == "" then
     send_to_claude()
     return
@@ -99,14 +96,11 @@ local function send_to_agent(visual)
     return
   end
 
-  local cursor = vim.fn.line(".")
-  local anchor = visual and vim.fn.line("v") or cursor
-  local first, last = math.min(cursor, anchor), math.max(cursor, anchor)
   local has_claude = require("claudecode").is_claude_connected() or vim.iter(agents):any(function(agent)
     return agent.agent == "claude"
   end)
   if not has_claude then
-    M.send_range(first, last)
+    send_to_codex()
     return
   end
 
@@ -121,20 +115,62 @@ local function send_to_agent(visual)
       return
     end
     if choice == "Codex" then
-      M.send_range(first, last)
+      send_to_codex()
     else
-      vim.cmd.ClaudeCodeSend({ range = { first, last } })
+      send_to_claude(true)
     end
   end)
 end
 
-function M.setup_selection_keymaps()
+local function send_selection(visual)
+  local cursor = vim.fn.line(".")
+  local anchor = visual and vim.fn.line("v") or cursor
+  local first, last = math.min(cursor, anchor), math.max(cursor, anchor)
+  M.route(function(from_picker)
+    if from_picker then
+      vim.cmd.ClaudeCodeSend({ range = { first, last } })
+    else
+      vim.cmd(visual and "ClaudeCodeSend" or ".ClaudeCodeSend")
+    end
+  end, function()
+    M.send_range(first, last)
+  end)
+end
+
+local function map_oil(buf)
+  vim.keymap.set("n", "<leader>at", function()
+    M.route(function()
+      vim.cmd.ClaudeCodeTreeAdd()
+    end, send_file)
+  end, { buffer = buf, desc = "Send Oil entry to agent" })
+end
+
+function M.setup_keymaps()
   vim.keymap.set("n", "<leader>as", function()
-    send_to_agent(false)
+    send_selection(false)
   end, { desc = "Send current line to agent" })
   vim.keymap.set("x", "<leader>as", function()
-    send_to_agent(true)
+    send_selection(true)
   end, { desc = "Send selected lines to agent" })
+  vim.keymap.set("n", "<leader>ab", function()
+    M.route(function()
+      vim.cmd("ClaudeCodeAdd %")
+    end, send_file)
+  end, { desc = "Send current file to agent" })
+
+  local group = vim.api.nvim_create_augroup("AgentSendOil", { clear = true })
+  vim.api.nvim_create_autocmd("FileType", {
+    group = group,
+    pattern = "oil",
+    callback = function(event)
+      map_oil(event.buf)
+    end,
+  })
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.bo[buf].filetype == "oil" then
+      map_oil(buf)
+    end
+  end
 end
 
 return M

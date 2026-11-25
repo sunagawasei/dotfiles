@@ -83,7 +83,9 @@ go run ./cmd/verify-codex-hooks
 
 初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `herdr-task-label`、`herdr-title --workspace-only`、`nvim-context` を確認して信頼する。
 
-`nvim-context` はプロンプトを送信する時点で、同じ Herdr workspace にいる Neovim の現在ファイルのパスを文脈に加える。エディタが閉じている場合は文脈を追加しない。自動連携はファイルのパスのみ。Neovim の `<leader>as` でカーソル行や選択行を明示的に送る。Claude Code と Codex が両方いる場合は送信先を選ぶ。
+`nvim-context` はプロンプトを送信する時点で、同じ Herdr workspace にいる Neovim の現在ファイルのパスを文脈に加える。エディタが閉じている場合は文脈を追加しない。
+
+Neovim から明示的に送る共通キーは、カーソル行や選択行が `<leader>as`、現在のファイルが `<leader>ab`、Oil のファイルが `<leader>at`、レビューコメントが `<leader>ra`。Claude Code と Codex が両方いる場合は送信先を選ぶ。
 
 ### 対話 zsh での起動
 

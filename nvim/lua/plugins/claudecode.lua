@@ -133,19 +133,12 @@ return {
     { "<leader>a", nil, desc = "AI/Claude Code" },
 
     -- ファイル・コンテキスト管理
-    { "<leader>ab", "<cmd>ClaudeCodeAdd %<cr>", desc = "Add current buffer to Claude" },
     {
       "<leader>ah",
       function()
         require("utils.claudecode_hunk").send()
       end,
       desc = "Send Git hunk under cursor to Claude",
-    },
-    {
-      "<leader>at",
-      "<cmd>ClaudeCodeTreeAdd<cr>",
-      desc = "Add file from tree explorer",
-      ft = { "oil" },
     },
 
     -- Diff管理（v0.3.0新機能）

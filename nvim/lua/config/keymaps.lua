@@ -7,10 +7,7 @@ vim.keymap.set("n", "<leader>gA", "<cmd>Pipeline<cr>", { desc = "GitHub Actions"
 vim.api.nvim_create_user_command("CodexHerdrSend", function(opts)
   require("utils.codex_herdr").send_range(opts.line1, opts.line2)
 end, { range = true, desc = "Send lines to Codex in this Herdr workspace" })
-require("utils.codex_herdr").setup_selection_keymaps()
-vim.keymap.set("n", "<leader>aB", function()
-  require("utils.codex_herdr").send_file()
-end, { desc = "Send current file or Oil entry to Codex" })
+require("utils.codex_herdr").setup_keymaps()
 
 -- 診断表示用のキーマップ
 vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
