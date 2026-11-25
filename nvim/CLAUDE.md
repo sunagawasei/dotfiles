@@ -10,6 +10,8 @@ LazyVimベースのNeovim設定。個人用にカスタマイズされており�
 
 LazyVim extraは`lua/config/lazy.lua`の`{ import = "lazyvim.plugins.extras.*" }`で有効化する。`:LazyExtras`/lazyvim.json UIは未使用のため、UIから足しても反映されない。
 
+Claude Code と Codex に同じ種類の情報を送る操作は、既存のキーを共通で使う。宛先は Herdr workspace を基準に決め、両方いる場合は選択する。対応キーは [Codex の設定ガイド](../codex/README.md#配備ユーザー層) を参照する。
+
 ## 踏んだ罠
 
 - pipeline.nvimはローカルの`.github/workflows/`が無いとGitHub Actionsを認識しない。GitHub上に実行履歴があっても一覧は表示されない。
