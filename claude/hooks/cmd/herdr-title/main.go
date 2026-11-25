@@ -2425,6 +2425,14 @@ func truncateRunes(text string, limit int) string {
 }
 
 func main() {
+	tabID := os.Getenv("HERDR_TAB_ID")
+	workspaceID := os.Getenv("HERDR_WORKSPACE_ID")
+	if len(os.Args) == 2 && os.Args[1] == "--workspace-only" {
+		if workspaceID == "" {
+			return
+		}
+		tabID = ""
+	}
 	app, err := newApplication()
 	if err != nil {
 		return
@@ -2435,5 +2443,5 @@ func main() {
 		}
 		return
 	}
-	_ = app.runHook(os.Stdin, os.Getenv("HERDR_TAB_ID"), os.Getenv("HERDR_WORKSPACE_ID"))
+	_ = app.runHook(os.Stdin, tabID, workspaceID)
 }

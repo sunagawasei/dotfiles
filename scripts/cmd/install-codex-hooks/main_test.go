@@ -69,6 +69,9 @@ func TestMergePreservesAgmsgAndAddsHerdr(t *testing.T) {
 	if !eventHasHerdrTaskLabelFromFile(raw, "SessionStart") || !eventHasHerdrTaskLabelFromFile(raw, "Stop") {
 		t.Fatalf("herdr-task-label missing in output:\n%s", raw)
 	}
+	if !strings.Contains(string(raw), herdrTitleCmd) {
+		t.Fatal("workspace title hook is missing")
+	}
 }
 
 func TestMergeIdempotent(t *testing.T) {
@@ -285,19 +288,7 @@ func setCodexHomeTestEnv(t *testing.T, repoDir, codexHome string) {
 }
 
 func publicHooksJSON() string {
-	return `{
-  "hooks": {
-    "SessionStart": [{
-      "matcher": "",
-      "hooks": [{ "type": "command", "command": "` + herdrTaskLabelCmd + `", "timeout": 5 }]
-    }],
-    "Stop": [{
-      "matcher": "",
-      "hooks": [{ "type": "command", "command": "` + herdrTaskLabelCmd + `", "timeout": 5 }]
-    }]
-  }
-}
-`
+	return publicHooksJSONWithTimeout(5)
 }
 
 func TestMergeHooksNullDoesNotPanic(t *testing.T) {
@@ -419,7 +410,7 @@ func TestSyncPreservesMixedResumeGroup(t *testing.T) {
 	    {"type":"command","command":"/tmp/other-hook","hook_extension":true}
 	  ]
 	}]`)
-	got, err := syncHerdrFromTemplate(existing, template["SessionStart"])
+	got, err := syncHerdrFromTemplate(existing, template["SessionStart"], herdrTaskLabelCmd)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -427,7 +418,7 @@ func TestSyncPreservesMixedResumeGroup(t *testing.T) {
 	if string(got) != want {
 		t.Fatalf("got %s, want %s", got, want)
 	}
-	again, err := syncHerdrFromTemplate(got, template["SessionStart"])
+	again, err := syncHerdrFromTemplate(got, template["SessionStart"], herdrTaskLabelCmd)
 	if err != nil || string(again) != string(got) {
 		t.Fatalf("second merge: %s, %v", again, err)
 	}
@@ -439,6 +430,9 @@ func publicHooksJSONWithTimeout(sec int) string {
     "SessionStart": [{
       "matcher": "",
       "hooks": [{ "type": "command", "command": "` + herdrTaskLabelCmd + `", "timeout": ` + fmt.Sprintf("%d", sec) + ` }]
+    }],
+    "UserPromptSubmit": [{
+      "hooks": [{ "type": "command", "command": "~/.config/claude/hooks/herdr-title --workspace-only", "timeout": 5 }]
     }],
     "Stop": [{
       "matcher": "",

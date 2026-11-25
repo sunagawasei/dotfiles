@@ -15,7 +15,16 @@ import (
 
 const herdrTaskLabelCmd = "~/.config/claude/hooks/herdr-task-label"
 
-var mergeEvents = []string{"SessionStart", "Stop"}
+const herdrTitleCmd = "~/.config/claude/hooks/herdr-title --workspace-only"
+
+var managedHooks = []struct {
+	event   string
+	command string
+}{
+	{"SessionStart", herdrTaskLabelCmd},
+	{"Stop", herdrTaskLabelCmd},
+	{"UserPromptSubmit", herdrTitleCmd},
+}
 
 func main() {
 	if err := run(os.Args[1:]); err != nil {
@@ -117,12 +126,13 @@ func mergeHooks(existing json.RawMessage, pub map[string]json.RawMessage) (map[s
 	if merged == nil {
 		merged = map[string]json.RawMessage{}
 	}
-	for _, event := range mergeEvents {
+	for _, hook := range managedHooks {
+		event := hook.event
 		incoming, ok := pub[event]
 		if !ok {
 			return nil, fmt.Errorf("template is missing hooks.%s", event)
 		}
-		groups, err := syncHerdrFromTemplate(merged[event], incoming)
+		groups, err := syncHerdrFromTemplate(merged[event], incoming, hook.command)
 		if err != nil {
 			return nil, fmt.Errorf("hooks.%s: %w", event, err)
 		}
@@ -151,7 +161,7 @@ type matcherGroup struct {
 	Hooks   []json.RawMessage `json:"hooks"`
 }
 
-func syncHerdrFromTemplate(existing, incoming json.RawMessage) (json.RawMessage, error) {
+func syncHerdrFromTemplate(existing, incoming json.RawMessage, managedCommand string) (json.RawMessage, error) {
 	var templateGroups []json.RawMessage
 	if err := json.Unmarshal(incoming, &templateGroups); err != nil {
 		return nil, err
@@ -172,8 +182,8 @@ func syncHerdrFromTemplate(existing, incoming json.RawMessage) (json.RawMessage,
 	if err := json.Unmarshal(template.Hooks[0], &command); err != nil {
 		return nil, err
 	}
-	if command.Type != "command" || hookCommand(template.Hooks[0]) != herdrTaskLabelCmd {
-		return nil, errors.New("template must run herdr-task-label")
+	if command.Type != "command" || hookCommand(template.Hooks[0]) != managedCommand {
+		return nil, fmt.Errorf("template must run %q", managedCommand)
 	}
 	var groups []json.RawMessage
 	if len(existing) > 0 {
@@ -191,7 +201,7 @@ func syncHerdrFromTemplate(existing, incoming json.RawMessage) (json.RawMessage,
 		other := make([]json.RawMessage, 0, len(group.Hooks))
 		firstManaged := -1
 		for _, hook := range group.Hooks {
-			if hookCommand(hook) != herdrTaskLabelCmd {
+			if hookCommand(hook) != managedCommand {
 				other = append(other, hook)
 			} else if firstManaged == -1 {
 				firstManaged = len(other)

@@ -52,8 +52,10 @@ Claude Code と同じ `herdr-task-label` を、Codex の**ユーザー層**だ�
 
 | 層 | パス | 本リポジトリでの tile 追記 |
 | --- | --- | --- |
-| ユーザー | `$CODEX_HOME/hooks.json` | **する**（`SessionStart` と `Stop` に各 1 件） |
+| ユーザー | `$CODEX_HOME/hooks.json` | **する**（`SessionStart`、`Stop`、`UserPromptSubmit` に各 1 件） |
 | プロジェクト | `<repo>/.codex/hooks.json` | **しない** |
+
+`herdr-title --workspace-only` は `UserPromptSubmit` で、名前が未設定でタブが1つの workspace に初回のタイトルを付ける。Herdr の `workspace rename-initial` に対応したサーバーが必要。
 
 `herdr-task-label` は `Stop` で `$dir` を再報告する。`SessionEnd` には載せない（agmsg 用イベントと分離する）。
 
@@ -77,7 +79,7 @@ go run ./cmd/install-codex-hooks
 go run ./cmd/verify-codex-hooks
 ```
 
-初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `SessionStart` と `Stop` にある `herdr-task-label` を確認して信頼する。
+初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `SessionStart` と `Stop` にある `herdr-task-label` と `UserPromptSubmit` の `herdr-title --workspace-only` を確認して信頼する。
 
 ### Herdr 内での起動
 
