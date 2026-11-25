@@ -27,6 +27,12 @@ Claude Code と Codex に同じ種類の情報を送る操作は、既存のキ�
 
 ## トラブルシューティング
 
+`utils.codex_herdr` の変更を起動中の Neovim に反映するには、モジュールを読み直してキーマップを再登録する。既存のキーマップは読み込み時の関数を保持している。
+
+```vim
+:lua package.loaded["utils.codex_herdr"] = nil; require("utils.codex_herdr").setup_keymaps()
+```
+
 キーマップ競合確認は`:map`/`:nmap`/`:verbose map`。
 
 同じキーを複数のプラグインspecが`keys`で宣言すると、lazy.nvimは最初に登録されたspecのrhsだけを取り込んだloaderを1個作り、残りは`active[id]`に束ねる。どちらが先かは`pairs()`順に依存して起動ごとに変わるため、**衝突を放置すると起動ごとに動作が変わる**。実マッピングのdescがspec側のdescと違っていたらこれを疑う。
