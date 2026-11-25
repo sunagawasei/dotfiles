@@ -1,11 +1,15 @@
-if [[ -o interactive && ${HERDR_ENV:-} == 1 && -n ${HERDR_WORKSPACE_ID:-} ]]; then
+if [[ -o interactive ]]; then
   function codex {
-    if (( $# == 0 )); then
-      command codex --no-daemon
-    elif [[ $1 == resume || $1 == fork ]]; then
-      command codex --no-daemon "$@"
-    else
-      command codex "$@"
-    fi
+    local arg
+    for arg in "$@"; do
+      case "$arg" in
+        --) break ;;
+        --no-daemon|--remote|--remote=*|remote-control|app-server)
+          command codex "$@"
+          return $?
+          ;;
+      esac
+    done
+    command codex --no-daemon "$@"
   }
 fi

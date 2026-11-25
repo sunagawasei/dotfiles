@@ -85,9 +85,9 @@ go run ./cmd/verify-codex-hooks
 
 `nvim-context` はプロンプトを送信する時点で、同じ Herdr workspace にいる Neovim の現在ファイルのパスを文脈に加える。エディタが閉じている場合は文脈を追加しない。自動連携はファイルのパスのみ。選択行やレビューコメントは Neovim から明示的に送る。
 
-### Herdr 内での起動
+### 対話 zsh での起動
 
-`~/.zshrc.local` に次の行を加える。Herdr の新しい対話 zsh で `codex`、`codex resume`、`codex fork` を実行すると、フックが pane の環境で動くように `--no-daemon` が付く。ほかの引数を使う対話起動では `--no-daemon` を明示する。
+`~/.zshrc.local` に次の行を加える。対話 zsh で `codex` を起動すると、フックに Herdr pane の環境が届くように `--no-daemon` が付く。`codex resume` やオプション付きの起動でも同じ。明示的な `--remote`、`remote-control`、`app-server` は指定のまま実行する。
 
 ```zsh
 [[ -r "$HOME/.config/codex/herdr.zsh" ]] && source "$HOME/.config/codex/herdr.zsh"
