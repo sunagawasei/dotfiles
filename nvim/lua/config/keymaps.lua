@@ -4,6 +4,15 @@
 
 vim.keymap.set("n", "<leader>gA", "<cmd>Pipeline<cr>", { desc = "GitHub Actions" })
 
+vim.api.nvim_create_user_command("CodexHerdrSend", function(opts)
+  require("utils.codex_herdr").send_range(opts.line1, opts.line2)
+end, { range = true, desc = "Send lines to Codex in this Herdr workspace" })
+vim.keymap.set("n", "<leader>aS", "<cmd>CodexHerdrSend<cr>", { desc = "Send current line to Codex" })
+vim.keymap.set("x", "<leader>aS", ":CodexHerdrSend<cr>", { desc = "Send selected lines to Codex" })
+vim.keymap.set("n", "<leader>aB", function()
+  require("utils.codex_herdr").send_file()
+end, { desc = "Send current file or Oil entry to Codex" })
+
 -- 診断表示用のキーマップ
 vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 
