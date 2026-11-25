@@ -73,8 +73,11 @@ function M.send_range(first, last)
     vim.notify("ファイルの行を選んでください", vim.log.levels.WARN)
     return
   end
-  local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, true)
-  M.send(string.format("%s:%d-%d\n%s\n", path, first, last, table.concat(lines, "\n")))
+  local reference = string.format("%s:%d", path, first)
+  if first ~= last then
+    reference = reference .. "-" .. last
+  end
+  M.send(reference)
 end
 
 function M.route(send_to_claude, send_to_codex)
