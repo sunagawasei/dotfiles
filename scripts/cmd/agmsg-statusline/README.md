@@ -56,4 +56,6 @@ MCP provider がフッターを描画するため、標準項目はスナップ�
 
 AGMSG の協業状況と Git ブランチはバックグラウンドで取得する。取得結果は次のフッター更新で表示する。
 
+Codex の月次クレジット枠は、残りの割合を `Month 34% left` のように表示する。Codex App Server にバックグラウンドで問い合わせ、フッターの更新中は最大2分に1回取得する。月次枠が取得できない場合は表示を省く。
+
 Herdr では `herdr/agent-detection/` の Claude Code 用と Codex 用のルールを反映し、`herdr server reload-agent-manifests` で読み直す。査読の処理中マーカーを `working` の根拠にする。Claude Code の別のバックグラウンド作業や、各クライアントの本体の状態も従来のルールで判定する。

@@ -20,6 +20,7 @@ type provider struct {
 	home    string
 	latest  footerDetails
 	pending <-chan footerDetails
+	monthly monthlyLimitCache
 }
 
 type footerDetailsKey struct {
@@ -153,7 +154,8 @@ func (p *provider) respond(req rpcRequest) (object, *rpcError) {
 				snapshot = codexSnapshot{}
 			}
 		}
-		tree := render(snapshot, p.details(snapshot), time.Now())
+		now := time.Now()
+		tree := render(snapshot, p.details(snapshot), p.monthly.label(p.home, now), now)
 		body, err := json.Marshal(tree)
 		if err != nil {
 			return nil, &rpcError{-32603, "Could not encode statusline"}
@@ -202,7 +204,7 @@ type limitWindow struct {
 	Minutes int     `json:"window_minutes"`
 }
 
-func render(s codexSnapshot, details footerDetails, now time.Time) object {
+func render(s codexSnapshot, details footerDetails, monthlyLabel string, now time.Time) object {
 	parts := []object{}
 	if label := details.workflow.label(now); label != "" {
 		parts = append(parts, coloredText("status-state", label))
@@ -215,6 +217,9 @@ func render(s codexSnapshot, details footerDetails, now time.Time) object {
 		if value, color := s.item(item, details.branch); value != "" {
 			parts = append(parts, coloredText(color, value))
 		}
+	}
+	if monthlyLabel != "" {
+		parts = append(parts, coloredText("status-limit", monthlyLabel))
 	}
 	return object{"type": "row", "props": object{"gap": 2, "wrap": "wrap"}, "children": parts}
 }
