@@ -54,4 +54,6 @@ MCP provider がフッターを描画するため、標準項目はスナップ�
 
 `tui.status_line` に `fast-mode` を含めると、現在の会話の処理モードを表示する。`/fast` で切り替えた状態は次のフッター更新で反映される。
 
+AGMSG の協業状況と Git ブランチはバックグラウンドで取得する。取得結果は次のフッター更新で表示する。
+
 Herdr では `herdr/agent-detection/` の Claude Code 用と Codex 用のルールを反映し、`herdr server reload-agent-manifests` で読み直す。査読の処理中マーカーを `working` の根拠にする。Claude Code の別のバックグラウンド作業や、各クライアントの本体の状態も従来のルールで判定する。

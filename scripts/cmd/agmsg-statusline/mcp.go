@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 	"unicode"
@@ -16,7 +17,54 @@ const footerURI = "ui://agmsg-statusline/footer"
 const snapshotKey = "com.openai/codex-statusline-state"
 
 type provider struct {
-	home string
+	home    string
+	latest  footerDetails
+	pending <-chan footerDetails
+}
+
+type footerDetailsKey struct {
+	threadID string
+	gitDir   string
+}
+
+type footerDetails struct {
+	key      footerDetailsKey
+	workflow workflowStatus
+	branch   string
+}
+
+func (p *provider) details(snapshot codexSnapshot) footerDetails {
+	key := footerDetailsKey{threadID: snapshot.Thread.ID}
+	if cwd := snapshot.Thread.Workspace.CWD; filepath.IsAbs(cwd) && slices.Contains(snapshot.Config.Items, "git-branch") {
+		key.gitDir = cwd
+	}
+
+	// Codex stops polling after a timeout. Use the last completed lookup and
+	// keep at most one lookup in flight without delaying the MCP reply.
+	select {
+	case p.latest = <-p.pending:
+		p.pending = nil
+	default:
+	}
+	if p.pending == nil && key != (footerDetailsKey{}) {
+		result := make(chan footerDetails, 1)
+		p.pending = result
+		go func() {
+			details := footerDetails{
+				key:      key,
+				workflow: readWorkflow("codex", key.threadID, p.home),
+			}
+			if key.gitDir != "" {
+				branch := commandOutput(100*time.Millisecond, 1024, "/usr/bin/git", "-C", key.gitDir, "symbolic-ref", "--quiet", "--short", "HEAD")
+				details.branch = safeText(strings.TrimSpace(string(branch)))
+			}
+			result <- details
+		}()
+	}
+	if p.latest.key == key {
+		return p.latest
+	}
+	return footerDetails{}
 }
 
 type rpcRequest struct {
@@ -105,7 +153,7 @@ func (p *provider) respond(req rpcRequest) (object, *rpcError) {
 				snapshot = codexSnapshot{}
 			}
 		}
-		tree := render(snapshot, readWorkflow("codex", snapshot.Thread.ID, p.home), time.Now())
+		tree := render(snapshot, p.details(snapshot), time.Now())
 		body, err := json.Marshal(tree)
 		if err != nil {
 			return nil, &rpcError{-32603, "Could not encode statusline"}
@@ -154,9 +202,9 @@ type limitWindow struct {
 	Minutes int     `json:"window_minutes"`
 }
 
-func render(s codexSnapshot, status workflowStatus, now time.Time) object {
+func render(s codexSnapshot, details footerDetails, now time.Time) object {
 	parts := []object{}
-	if label := status.label(now); label != "" {
+	if label := details.workflow.label(now); label != "" {
 		parts = append(parts, coloredText("status-state", label))
 	}
 	items := s.Config.Items
@@ -164,7 +212,7 @@ func render(s codexSnapshot, status workflowStatus, now time.Time) object {
 		items = []string{"model-with-reasoning", "current-dir", "thread-name"}
 	}
 	for _, item := range items {
-		if value, color := s.item(item); value != "" {
+		if value, color := s.item(item, details.branch); value != "" {
 			parts = append(parts, coloredText(color, value))
 		}
 	}
@@ -175,7 +223,7 @@ func coloredText(color, value string) object {
 	return object{"type": "text", "props": object{"color": color}, "children": []string{value}}
 }
 
-func (s codexSnapshot) item(item string) (string, string) {
+func (s codexSnapshot) item(item, branch string) (string, string) {
 	thread := s.Thread
 	switch item {
 	case "model":
@@ -198,10 +246,7 @@ func (s codexSnapshot) item(item string) (string, string) {
 		home, _ := os.UserHomeDir()
 		return safeText(displayDirectory(thread.Workspace.CWD, home)), "status-path"
 	case "git-branch":
-		if filepath.IsAbs(thread.Workspace.CWD) {
-			branch := commandOutput(100*time.Millisecond, 1024, "/usr/bin/git", "-C", thread.Workspace.CWD, "symbolic-ref", "--quiet", "--short", "HEAD")
-			return safeText(strings.TrimSpace(string(branch))), "status-branch"
-		}
+		return branch, "status-branch"
 	case "thread-name", "thread-title":
 		return safeText(thread.Name), "status-thread"
 	case "context-used":
