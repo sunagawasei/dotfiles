@@ -38,8 +38,9 @@ function M.send(content)
     return
   end
   local target = candidates[1]
-  if target.agent_status ~= "idle" and target.agent_status ~= "done" then
-    vim.notify("Codex が入力待ちになってから送ってください", vim.log.levels.WARN)
+  local status = target.agent_status
+  if status ~= "idle" and status ~= "done" and status ~= "working" then
+    vim.notify("Codex の通常の入力欄が使える状態になってから送ってください", vim.log.levels.WARN)
     return
   end
   content = content:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("[%z\1-\8\11-\31\127]", "")
