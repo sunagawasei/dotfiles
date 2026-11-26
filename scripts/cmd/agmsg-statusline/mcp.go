@@ -126,8 +126,10 @@ type codexSnapshot struct {
 		ID    string `json:"id"`
 		Name  string `json:"name"`
 		Model struct {
-			Name   string `json:"display_name"`
-			Effort string `json:"reasoning_level"`
+			Name                   string `json:"display_name"`
+			Effort                 string `json:"reasoning_level"`
+			ServiceTier            string `json:"service_tier"`
+			ServiceTierDisplayName string `json:"service_tier_display_name"`
 		} `json:"model"`
 		Workspace struct {
 			CWD string `json:"cwd"`
@@ -182,6 +184,16 @@ func (s codexSnapshot) item(item string) (string, string) {
 		return safeText(strings.TrimSpace(thread.Model.Name + " " + thread.Model.Effort)), "status-model"
 	case "reasoning":
 		return safeText(thread.Model.Effort), "status-model"
+	case "fast-mode":
+		if name := thread.Model.ServiceTierDisplayName; name != "" {
+			return safeText(name), "status-model"
+		}
+		switch thread.Model.ServiceTier {
+		case "fast":
+			return "Fast", "status-model"
+		case "normal":
+			return "Standard", "status-model"
+		}
 	case "current-dir":
 		home, _ := os.UserHomeDir()
 		return safeText(displayDirectory(thread.Workspace.CWD, home)), "status-path"

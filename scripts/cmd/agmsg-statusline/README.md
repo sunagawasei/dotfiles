@@ -52,4 +52,6 @@ status_line_provider = { server = "agmsg_statusline", tool = "statusline" }
 
 MCP provider がフッターを描画するため、標準項目はスナップショットで取得できる項目と、ローカル Git から取得できるブランチ名を表示する。プルリクエスト番号は公開されたスナップショットに含まれない。標準表示へ戻すには `/statusline` で **Default** を選ぶ。
 
+`tui.status_line` に `fast-mode` を含めると、現在の会話の処理モードを表示する。`/fast` で切り替えた状態は次のフッター更新で反映される。
+
 Herdr では `herdr/agent-detection/` の Claude Code 用と Codex 用のルールを反映し、`herdr server reload-agent-manifests` で読み直す。査読の処理中マーカーを `working` の根拠にする。Claude Code の別のバックグラウンド作業や、各クライアントの本体の状態も従来のルールで判定する。
