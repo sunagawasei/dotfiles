@@ -7073,24 +7073,6 @@ var generatedPairs = []PairSpec{
 	{
 		ConsumerID: "statusline.busy.background",
 		Foreground: "purples.bright_purple",
-		Background: TokenBackground("core.sunken_bg"),
-		Class:      "enforced",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2409",
-	},
-	{
-		ConsumerID: "statusline.busy.background.surface",
-		Foreground: "core.sunken_bg",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2409",
-	},
-	{
-		ConsumerID: "statusline.busy.codex",
-		Foreground: "purples.bright_purple",
 		Background: TokenBackground("core.darkest_bg"),
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
@@ -7098,7 +7080,7 @@ var generatedPairs = []PairSpec{
 		Source:     "scripts/cmd/generate-colors/main.go:2408",
 	},
 	{
-		ConsumerID: "statusline.busy.codex.surface",
+		ConsumerID: "statusline.busy.background.surface",
 		Foreground: "core.darkest_bg",
 		Background: AmbientBackground(),
 		Class:      "report-only",
@@ -7203,7 +7185,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2411",
+		Source:     "scripts/cmd/generate-colors/main.go:2410",
 	},
 	{
 		ConsumerID: "statusline.rate.safe",
@@ -7212,7 +7194,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2411",
+		Source:     "scripts/cmd/generate-colors/main.go:2410",
 	},
 	{
 		ConsumerID: "statusline.rate.surface",
@@ -7221,7 +7203,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2411",
+		Source:     "scripts/cmd/generate-colors/main.go:2410",
 	},
 	{
 		ConsumerID: "statusline.rate.track",
@@ -7230,7 +7212,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2411",
+		Source:     "scripts/cmd/generate-colors/main.go:2410",
 	},
 	{
 		ConsumerID: "statusline.rate.warning",
@@ -7239,7 +7221,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2411",
+		Source:     "scripts/cmd/generate-colors/main.go:2410",
 	},
 	{
 		ConsumerID: "statusline.spend.critical",
@@ -7293,7 +7275,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2414",
+		Source:     "scripts/cmd/generate-colors/main.go:2413",
 	},
 	{
 		ConsumerID: "statusline.week.safe",
@@ -7302,7 +7284,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2414",
+		Source:     "scripts/cmd/generate-colors/main.go:2413",
 	},
 	{
 		ConsumerID: "statusline.week.surface",
@@ -7311,7 +7293,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2414",
+		Source:     "scripts/cmd/generate-colors/main.go:2413",
 	},
 	{
 		ConsumerID: "statusline.week.track",
@@ -7320,7 +7302,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2414",
+		Source:     "scripts/cmd/generate-colors/main.go:2413",
 	},
 	{
 		ConsumerID: "statusline.week.warning",
@@ -7329,7 +7311,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2414",
+		Source:     "scripts/cmd/generate-colors/main.go:2413",
 	},
 	{
 		ConsumerID: "vim.highlight.Boolean",

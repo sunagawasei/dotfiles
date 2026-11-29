@@ -1,11 +1,11 @@
 # Local override of remote claude manifest 2026.08.13.1
-# 追加: external_busy_marker (statuslineのbusyマーカーでworking表示)
+# 追加: external_busy_marker (statuslineの AGMSG 協業表示で working 判定)
 # 追加: permission系blockedルールの970/969複製 (external_busy_marker 960に負けないため)
 # legacy_no_prompt_blocker は複製しない (地の文で誤発火しlive_prompt_box 950の保護を外すため)
 id = "claude"
-version = "2026.08.14.2"
+version = "2026.08.14.3"
 min_engine_version = 2
-updated_at = "2026-08-14T00:00:00Z"
+updated_at = "2026-11-24T00:00:00Z"
 aliases = ["claude-code"]
 
 [[rules]]
@@ -35,7 +35,6 @@ priority = 960
 region = "after_last_horizontal_rule"
 visible_working = true
 any = [
-  { contains = ["󰚩"] },
   { contains = ["󰜎"] },
   { line_regex = ['(?:^|[ \t])[◰◳◲◱] \S+(?: \S+)*[ \t]*$'] },
 ]

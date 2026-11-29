@@ -535,13 +535,10 @@ row1+=("#1A2340|${C_DIR}${I_DIR} ${DIR_NAME}")
 [ -n "$GIT_BRANCH" ] && row1+=("#0C1226|${C_GIT}${I_GIT} ${GIT_BRANCH}")
 [ -n "$spend_used_int" ] && row1+=("#141B34|${C_SPEND}${I_SPEND} ${spend_bar_filled}${C_SPENDTRACK}${spend_bar_track}${C_SPEND} ${spend_used_int}%")
 
-# --- 2段目: busyマーカー / 5時間リミット / 週次リミット ---
+# --- 2段目: runnerマーカー / 5時間リミット / 週次リミット（AGMSG協業は AGMSG_STATUS テキスト） ---
 row2=()
-# herdrが画面下の非空3行だけを走査するため、busyマーカーを下段先頭に置く
-[ "$CODEX_BUSY" = "1" ] && row2+=("#0C1226|${C_BUSY}󰚩")
-if [ "$BG_BUSY" = "1" ]; then
-  row2+=("#141B34|${C_BUSY}󰜎${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}")
-fi
+# herdrが画面下の非空3行だけを走査するため、runnerマーカーを下段先頭に置く
+[ "$BG_BUSY" = "1" ] && row2+=("#0C1226|${C_BUSY}󰜎${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}")
 if [ -n "$rate_used_int" ]; then
   row2+=("#1A2340|${C_RATE}5h ${rate_bar_filled}${C_RATETRACK}${rate_bar_track}${C_RATE} ${rate_used_int}%${rate_remaining:+ ${rate_remaining}}")
 fi
@@ -550,7 +547,6 @@ if [ -n "$week_used_int" ]; then
 fi
 
 # END GENERATED COLORS: SEGMENTS
-
 build_bar row1
 if ((${#row2[@]} > 0)) || [ -n "$AGMSG_STATUS" ]; then
   printf '\n'
