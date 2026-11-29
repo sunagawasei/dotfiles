@@ -47,7 +47,7 @@ in
     hyper = "Ctrl + Alt"
     hyper_shift = "Ctrl + Alt + Shift"
 
-    # Main=ブラウザ・読み物・AIチャット / Development=WezTermだけ / Communication=Slack・Zoom・カレンダー・メール / Utilities=設定・VPN・ツール類
+    # Main=既定 / Development=WezTerm / Communication=Slack / Utilities=設定・VPN・ツール類
     [[virtual_workspaces.app_rules]]
     app_id = "com.google.Chrome"
     workspace = "Main"
@@ -74,10 +74,6 @@ in
 
     [[virtual_workspaces.app_rules]]
     app_id = "com.tinyspeck.slackmacgap"
-    workspace = "Communication"
-
-    [[virtual_workspaces.app_rules]]
-    app_id = "us.zoom.xos"
     workspace = "Communication"
 
     [[virtual_workspaces.app_rules]]
@@ -136,18 +132,15 @@ in
     app_id = "com.apple.iBooksX"
     workspace = "Main"
 
-    [[virtual_workspaces.app_rules]]
-    app_id = "com.apple.iCal"
-    workspace = "Communication"
-
-    [[virtual_workspaces.app_rules]]
-    app_id = "com.apple.mail"
-    workspace = "Communication"
-
     # Prompt Line は全面に出すオーバーレイなので、Rift の配置対象から外す
     [[virtual_workspaces.app_rules]]
     app_id = "com.sunagawasei.prompt-line"
     manage = false
+
+    # 未登録のアプリが開いているワークスペースに入ると Slack と混在するため、Main に送る
+    [[virtual_workspaces.app_rules]]
+    title_regex = ".*"
+    workspace = "Main"
 
     [keys]
     "hyper + H" = { move_focus = "left" }
@@ -168,7 +161,6 @@ in
 
     "hyper_shift + U" = { move_window_to_workspace = 0 }
     "hyper_shift + I" = { move_window_to_workspace = 1 }
-    "hyper_shift + O" = { move_window_to_workspace = 2 }
     "hyper_shift + P" = { move_window_to_workspace = 3 }
 
     "hyper + Period" = "next_window"
