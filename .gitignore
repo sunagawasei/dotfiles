@@ -237,6 +237,7 @@ claude/skills/*
 !claude/skills/split-commits/
 !claude/skills/handoff/
 !claude/skills/herdr-deploy/
+!claude/skills/log-work-and-review/
 !claude/skills/autorun/
 !claude/skills/claude-audit/
 !claude/skills/cursor-delegate/
