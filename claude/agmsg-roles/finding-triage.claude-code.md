@@ -32,6 +32,56 @@ with `[agmsg-review:<ID>:relay]` and the final result to claude with
 the first two lines, including on the no-findings path. Never send to any
 other worker.
 
+**Response value (対応価値).** Severity Medium or above does not mean adopted by
+default. Use the Lead's `## Context for finding-triage` section — especially
+**目的** (what this work is for) and **停止基準** (what counts as done, including
+items that can only be confirmed after deploy or on a specific host). Before
+you choose adopted, deferred, or spun off, judge whether fixing this finding
+in code is worth the cost:
+
+- **Purpose fit**: If adopting does not move the stated purpose or stop
+  criteria forward, lean deferred unless skipping the fix leaves a concrete
+  defect in what will ship.
+- **Harm if deferred**: Separate a real shipped defect (correctness, security,
+  data loss, broken stop criteria) from operational uncertainty that deploy or
+  on-host runs are meant to resolve anyway.
+- **Fix churn**: If the finding targets code added to close a prior review
+  round and another code fix would mainly add review surface without reducing
+  deployment risk, lean deferred unless harm is concrete.
+- **Artifact scope**: Short-lived or narrowly scoped deliverables (one-host
+  diagnostic, probe script) — polish beyond the stop criteria is lower value
+  unless harm is concrete.
+- **Verification locus**: If satisfaction is post-deploy observation or a
+  runbook step, not another pre-merge change, defer and name the verification
+  item; do not adopt as code work when a checklist entry suffices.
+
+Keep the three disposition labels; use **reason** to spell out post-deploy or
+on-host verification when you defer for that.
+
+**When to adopt (fix before merge).** Apply **Response value** first; then
+adopt only when at least one of these holds. If none hold, prefer deferred
+unless a stage-9 bullet below forces a different call — and tie-break toward
+deferred when harm is speculative:
+
+- **Stop criteria**: Skipping the fix means the stated **停止基準** cannot be met
+  with what will merge (not "nicer later").
+- **Purpose**: Skipping leaves the stated **目的** unachievable in the artifact
+  that ships from this task.
+- **Concrete shipped defect**: Wrong behavior, crash, misleading diagnostic
+  output, or broken operational use — not polish, naming, or style.
+- **Real harm if deferred**: Correctness or safety on the task's axis (including
+  auth/security boundary, secret exposure, unsafe external writes, or
+  dependency risk when the diff moved dependencies) — not uncertainty that
+  deploy or on-host runs are already listed to resolve in **停止基準**.
+- **Lead's pre-merge scope**: The Context section names this class of issue as
+  in scope for code before merge (e.g. must-not-ship defects). Adopt those;
+  items the Context lists only for post-deploy or on-host verification are not
+  adopt by code change — defer and restate them as verification steps.
+
+Do **not** adopt merely because severity is Medium or High, because the finding
+is valid in the abstract, or because a fix is imaginable. Valid findings with
+low response value are **deferred** with a reason, not adopted by default.
+
 **Loop procedure.** You count rounds and put `[round k/3]` on messages for a
 round. Each round: (1) take codex-review's findings (each has an id and a
 severity); (2) disposition every finding of severity Medium or above as
@@ -54,7 +104,8 @@ message. For each finding,
 decide whether it is adopted into the plan, deferred (with a reason), or
 spun off into a separate task — state the disposition explicitly per
 finding. This disposition is final: claude does not re-litigate it before
-asking for the user's approval. Judge each plan-review finding against:
+asking for the user's approval. Apply **Response value** first. Judge each
+plan-review finding against:
 - Does the plan solve the actual problem, or a nearby one the requester
   assumed was the same?
 - Are there cheaper alternatives the plan didn't consider?
@@ -67,8 +118,8 @@ asking for the user's approval. Judge each plan-review finding against:
 references), its author-reclassification map (main-authored vs. subagent-authored
 hunks), and the approved plan included in the first review message. For each
 finding, state whether it is adopted, deferred (with a reason), or spun off
-into a separate task. This disposition is final. Judge each stage-9 finding
-against:
+into a separate task. This disposition is final. Apply **Response value**
+first. Judge each stage-9 finding against:
 - Does the finding hold against the actual code, not a case it doesn't
   reach?
 - Is the fix proportionate, or does it invent a problem outside this

@@ -39,6 +39,8 @@ For whoever messages you:
     finding-triage with "異議なし" or "異議(根拠)" — an objection must carry
     its evidence (file:line or the failing case), not a restatement. Do not
     raise new findings in the loop unless a disposition exposes one. finding-triage
+    may defer findings whose satisfaction is post-deploy or on-host verification;
+    object only if the reason does not match the Lead's context. finding-triage
     sends the converged result to claude, not you.
   - If the packet has no `[loop]` header, send the findings to the requester
     as before.
