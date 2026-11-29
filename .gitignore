@@ -238,6 +238,7 @@ claude/skills/*
 !claude/skills/handoff/
 !claude/skills/herdr-deploy/
 !claude/skills/log-work-and-review/
+!claude/skills/finish-stalled-work/
 !claude/skills/autorun/
 !claude/skills/claude-audit/
 !claude/skills/cursor-delegate/
