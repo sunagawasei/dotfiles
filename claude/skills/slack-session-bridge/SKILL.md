@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 # SlackからローカルのCodexに話しかける
 
-MacのHerdrで、作業対象のディレクトリからCodexを起動する。最初のメッセージでチャンネルを指定する。
+MacのHerdrで、作業対象のディレクトリからCodexを起動する。
+
+`$slack-session-bridge` だけで起動した場合は、`${CODEX_HOME:-$HOME/.config/codex}/slack-session-bridge-channel` の1行目を既定のチャンネル名として使う。起動時にチャンネル名が指定されていれば、その指定を優先する。指定もローカル設定もない場合は、監視先を確認する。
 
 ```text
 $slack-session-bridge #my-private-channel
