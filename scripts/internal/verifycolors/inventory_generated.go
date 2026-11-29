@@ -797,7 +797,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:59",
+		Source:     "home-manager/git.nix:69",
 	},
 	{
 		ConsumerID: "delta.style.hunk-header-decoration-style",
@@ -806,7 +806,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
-		Source:     "home-manager/git.nix:58",
+		Source:     "home-manager/git.nix:68",
 	},
 	{
 		ConsumerID: "delta.style.hunk-header-line-number-style",
@@ -815,7 +815,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:57",
+		Source:     "home-manager/git.nix:67",
 	},
 	{
 		ConsumerID: "delta.style.line-numbers-left-style",
@@ -824,7 +824,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:55",
+		Source:     "home-manager/git.nix:65",
 	},
 	{
 		ConsumerID: "delta.style.line-numbers-minus-style",
@@ -833,7 +833,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:53",
+		Source:     "home-manager/git.nix:63",
 	},
 	{
 		ConsumerID: "delta.style.line-numbers-plus-style",
@@ -842,7 +842,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:52",
+		Source:     "home-manager/git.nix:62",
 	},
 	{
 		ConsumerID: "delta.style.line-numbers-right-style",
@@ -851,7 +851,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:56",
+		Source:     "home-manager/git.nix:66",
 	},
 	{
 		ConsumerID: "delta.style.line-numbers-zero-style",
@@ -860,7 +860,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:54",
+		Source:     "home-manager/git.nix:64",
 	},
 	{
 		ConsumerID: "delta.style.minus-emph-style",
@@ -869,7 +869,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:50",
+		Source:     "home-manager/git.nix:60",
 	},
 	{
 		ConsumerID: "delta.style.minus-style",
@@ -878,7 +878,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "home-manager/git.nix:48",
+		Source:     "home-manager/git.nix:58",
 	},
 	{
 		ConsumerID: "delta.style.plus-emph-style",
@@ -887,7 +887,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:49",
+		Source:     "home-manager/git.nix:59",
 	},
 	{
 		ConsumerID: "delta.style.plus-style",
@@ -896,7 +896,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "home-manager/git.nix:47",
+		Source:     "home-manager/git.nix:57",
 	},
 	{
 		ConsumerID: "delta.style.whitespace-error-style",
@@ -905,7 +905,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/git.nix:60",
+		Source:     "home-manager/git.nix:70",
 	},
 	{
 		ConsumerID: "eza.theme.blocks",
@@ -6835,7 +6835,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:17",
+		Source:     "nvim/lua/plugins/scrollbar.lua:19",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.GitChange",
@@ -6845,7 +6845,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:18",
+		Source:     "nvim/lua/plugins/scrollbar.lua:20",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.GitDelete",
@@ -6855,7 +6855,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:19",
+		Source:     "nvim/lua/plugins/scrollbar.lua:21",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.error",
@@ -6865,7 +6865,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:12",
+		Source:     "nvim/lua/plugins/scrollbar.lua:14",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.handle",
@@ -6874,7 +6874,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/scrollbar.lua:10",
+		Source:     "nvim/lua/plugins/scrollbar.lua:12",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.hint",
@@ -6884,7 +6884,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:15",
+		Source:     "nvim/lua/plugins/scrollbar.lua:17",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.info",
@@ -6894,7 +6894,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:14",
+		Source:     "nvim/lua/plugins/scrollbar.lua:16",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.misc",
@@ -6904,7 +6904,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:16",
+		Source:     "nvim/lua/plugins/scrollbar.lua:18",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.search",
@@ -6914,7 +6914,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:11",
+		Source:     "nvim/lua/plugins/scrollbar.lua:13",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.warn",
@@ -6924,7 +6924,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:13",
+		Source:     "nvim/lua/plugins/scrollbar.lua:15",
 	},
 	{
 		ConsumerID: "nvim.terminal.color0",
@@ -8808,7 +8808,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/zsh.nix:375",
+		Source:     "home-manager/zsh.nix:381",
 	},
 	{
 		ConsumerID: "zsh.fzf.spinner",
@@ -8817,7 +8817,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/zsh.nix:375",
+		Source:     "home-manager/zsh.nix:381",
 	},
 }
 
