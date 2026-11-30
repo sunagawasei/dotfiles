@@ -137,7 +137,7 @@ in
     app_id = "com.sunagawasei.prompt-line"
     manage = false
 
-    # 未登録のアプリが開いているワークスペースに入ると Slack と混在するため、Main に送る
+    # 未登録のアプリは WezTerm や Slack のワークスペースに混ざらないよう Main に送る
     [[virtual_workspaces.app_rules]]
     title_regex = ".*"
     workspace = "Main"
@@ -160,7 +160,6 @@ in
     "hyper + N" = "switch_to_last_workspace"
 
     "hyper_shift + U" = { move_window_to_workspace = 0 }
-    "hyper_shift + I" = { move_window_to_workspace = 1 }
     "hyper_shift + P" = { move_window_to_workspace = 3 }
 
     "hyper + Period" = "next_window"
