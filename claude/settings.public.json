@@ -199,6 +199,11 @@
             "command": "~/.config/claude/hooks/herdr-title",
             "timeout": 5,
             "type": "command"
+          },
+          {
+            "command": "~/.config/codex/bin/nvim-context",
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
