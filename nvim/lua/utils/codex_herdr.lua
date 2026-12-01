@@ -24,23 +24,27 @@ local function workspace_agents()
   end, response.result.agents)
 end
 
-function M.send(content)
+local labels = { codex = "Codex", claude = "Claude Code" }
+
+-- Herdr の pane へ貼り付けて送る。agent は "codex" か "claude"。
+function M.send_to(agent_kind, content)
+  local label = labels[agent_kind]
   local agents, err = workspace_agents()
   if not agents then
     vim.notify(err, vim.log.levels.WARN)
     return
   end
   local candidates = vim.tbl_filter(function(agent)
-    return agent.agent == "codex"
+    return agent.agent == agent_kind
   end, agents)
   if #candidates ~= 1 then
-    vim.notify("この workspace の Codex pane を一つに特定できません", vim.log.levels.WARN)
+    vim.notify("この workspace の " .. label .. " pane を一つに特定できません", vim.log.levels.WARN)
     return
   end
   local target = candidates[1]
   local status = target.agent_status
   if status ~= "idle" and status ~= "done" and status ~= "working" then
-    vim.notify("Codex の通常の入力欄が使える状態になってから送ってください", vim.log.levels.WARN)
+    vim.notify(label .. " の通常の入力欄が使える状態になってから送ってください", vim.log.levels.WARN)
     return
   end
   content = content:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("[%z\1-\8\11-\31\127]", "")
@@ -48,13 +52,37 @@ function M.send(content)
   local paste = "\27[200~" .. content .. "\27[201~"
   local sent = vim.system({ "herdr", "pane", "send-text", target.pane_id, paste }, { timeout = 2000 }):wait()
   if sent.code ~= 0 then
-    vim.notify("Codex pane への貼り付けに失敗しました", vim.log.levels.WARN)
+    vim.notify(label .. " pane への貼り付けに失敗しました", vim.log.levels.WARN)
   else
-    vim.api.nvim_echo({ { "Codex の入力欄に追加しました" } }, false, {})
+    vim.api.nvim_echo({ { label .. " の入力欄に追加しました" } }, false, {})
   end
 end
 
-local function send_file()
+function M.send(content)
+  M.send_to("codex", content)
+end
+
+-- IDE 接続(WebSocket)があればそれで送る。無く、同じ workspace に Claude Code が
+-- いれば Herdr の pane へ貼り付ける。どちらも無いときは WebSocket 側の保留動作に任せる。
+function M.via_claude(send_ws, send_pane)
+  local ok, claudecode = pcall(require, "claudecode")
+  if ok and claudecode.is_claude_connected() then
+    send_ws()
+    return
+  end
+  local agents = workspace_agents()
+  local has_claude = agents
+    and vim.iter(agents):any(function(agent)
+      return agent.agent == "claude"
+    end)
+  if has_claude then
+    send_pane()
+  else
+    send_ws()
+  end
+end
+
+local function send_file(agent_kind)
   local path = vim.api.nvim_buf_get_name(0)
   if vim.bo.filetype == "oil" then
     local oil = require("oil")
@@ -65,20 +93,29 @@ local function send_file()
     vim.notify("送信できるファイルがありません", vim.log.levels.WARN)
     return
   end
-  M.send("@" .. path .. " ")
+  M.send_to(agent_kind or "codex", "@" .. path .. " ")
 end
 
-function M.send_range(first, last)
+function M.send_range(first, last, agent_kind)
   local path = vim.api.nvim_buf_get_name(0)
   if path == "" or vim.bo.buftype ~= "" then
     vim.notify("ファイルの行を選んでください", vim.log.levels.WARN)
     return
   end
-  local reference = string.format("%s:%d", path, first)
-  if first ~= last then
-    reference = reference .. "-" .. last
+  local reference
+  if agent_kind == "claude" then
+    reference = "@" .. path .. "#L" .. first
+    if first ~= last then
+      reference = reference .. "-" .. last
+    end
+    reference = reference .. " "
+  else
+    reference = string.format("%s:%d", path, first)
+    if first ~= last then
+      reference = reference .. "-" .. last
+    end
   end
-  M.send(reference)
+  M.send_to(agent_kind or "codex", reference)
 end
 
 function M.route(send_to_claude, send_to_codex)
@@ -131,11 +168,15 @@ local function send_selection(visual)
   local anchor = visual and vim.fn.line("v") or cursor
   local first, last = math.min(cursor, anchor), math.max(cursor, anchor)
   M.route(function(from_picker)
-    if from_picker then
-      vim.cmd.ClaudeCodeSend({ range = { first, last } })
-    else
-      vim.cmd(visual and "ClaudeCodeSend" or ".ClaudeCodeSend")
-    end
+    M.via_claude(function()
+      if from_picker then
+        vim.cmd.ClaudeCodeSend({ range = { first, last } })
+      else
+        vim.cmd(visual and "ClaudeCodeSend" or ".ClaudeCodeSend")
+      end
+    end, function()
+      M.send_range(first, last, "claude")
+    end)
   end, function()
     M.send_range(first, last)
   end)
@@ -144,7 +185,11 @@ end
 local function map_oil(buf)
   vim.keymap.set("n", "<leader>at", function()
     M.route(function()
-      vim.cmd.ClaudeCodeTreeAdd()
+      M.via_claude(function()
+        vim.cmd.ClaudeCodeTreeAdd()
+      end, function()
+        send_file("claude")
+      end)
     end, send_file)
   end, { buffer = buf, desc = "Send Oil entry to agent" })
 end
@@ -158,7 +203,11 @@ function M.setup_keymaps()
   end, { desc = "Send selected lines to agent" })
   vim.keymap.set("n", "<leader>ab", function()
     M.route(function()
-      vim.cmd("ClaudeCodeAdd %")
+      M.via_claude(function()
+        vim.cmd("ClaudeCodeAdd %")
+      end, function()
+        send_file("claude")
+      end)
     end, send_file)
   end, { desc = "Send current file to agent" })
 

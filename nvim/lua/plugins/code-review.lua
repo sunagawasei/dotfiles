@@ -29,13 +29,18 @@ local function send_to_claude(content, count)
     return
   end
 
-  local success, err = require("utils.claudecode_send").send(tmpfile, {
-    context = "code-review",
-    label = string.format("レビューコメント %d件", count),
-  })
-  if not success then
-    vim.notify("Failed: " .. (err or "unknown"), vim.log.levels.ERROR)
-  end
+  local herdr = require("utils.codex_herdr")
+  herdr.via_claude(function()
+    local success, err = require("utils.claudecode_send").send(tmpfile, {
+      context = "code-review",
+      label = string.format("レビューコメント %d件", count),
+    })
+    if not success then
+      vim.notify("Failed: " .. (err or "unknown"), vim.log.levels.ERROR)
+    end
+  end, function()
+    herdr.send_to("claude", "@" .. tmpfile .. " ")
+  end)
 end
 
 return {
