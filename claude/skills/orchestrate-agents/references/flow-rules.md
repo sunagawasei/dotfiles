@@ -40,7 +40,7 @@ Anthropicプランの消費を抑える節約モード(段5をメイン自身の
 ### 検収・レビュー運用
 
 - **段9のdiff査読はcodex-reviewが全hunkを担当する**: 意図一致・正しさと脆弱性4観点(認証/認可境界・secret出力・外部write・dependency advisory)の両方。実装がAnthropic側(メイン・実装subagent)に寄ったため、cross-vendorの査読はcodex-review1本になる。**同一vendorが自分の系列の成果を一次査読する配置を作らない**の原則は、これで満たす。**codex-review応答不能時は段9をブロックしてユーザーへ報告する**(詳細はSKILL.md「段9査読者が応答不能のとき」節)。高リスク変更で第2の目が要るときはユーザーに確認する。**依存を変えるdiffのadvisory確認はメインの明示責務**とし、段9パケットの必須fieldに確認結果と根拠を含める(欠落時はcommit不可)。**findingsの振り分けは査読ループ(codex-review↔finding-triage)で収束させ、finding-triageの最終結果をメインが受け取る**(振り分け後の差し戻しはメインが行う。詳細は`claude/skills/orchestrate-agents/SKILL.md`「査読ループ」節)
-- 多様性の判定はタスク開始時とゲート通過時の2回、author agent/model/vendor/pool/primary reviewer/riskを記録して照合する。**課金プールの違いはvendor多様性に数えない**。alias指定のclaude-code driverのロール(finding-triage=`haiku`等)は解決先が実行時に決まるため、**記録は静的設定値に留め、動的な実効modelの機械照合はできないことを残存リスクとして扱う**(claude-code driverにはmodel-audit機構が無い)
+- 多様性の判定はタスク開始時とゲート通過時の2回、author agent/model/vendor/pool/primary reviewer/riskを記録して照合する。**課金プールの違いはvendor多様性に数えない**。alias指定のclaude-code driverのロール(finding-triage=`opus`等)は解決先が実行時に決まるため、**記録は静的設定値に留め、動的な実効modelの機械照合はできないことを残存リスクとして扱う**(claude-code driverにはmodel-audit機構が無い)
 - 査読は検収の代替ではない。メインが実物(`git status`/`git diff`/`git log`/test)を確認して完了とcommitを決める
 - 段9の査読も検収の代替ではない。findingが全て解消したらメインが最終diffを固定し、必須検証を自分で再実行してから検収する(差し戻しで変わった後のdiffが査読を通したdiffと同一であることを確認する)
 - **GitHub Issue・PR・commentの作成/変更は、ユーザーの明示指示があるときだけ**。メインの承認だけでは行わない。既定の台帳はagmsg DBと`[task:<id>]`

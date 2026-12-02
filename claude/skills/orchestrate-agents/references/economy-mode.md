@@ -9,10 +9,10 @@ Anthropicプランの消費を抑える運用。通常モードとの違いは�
 | 段 | 通常モード | 節約モード | 課金プール(節約モード時) |
 |---|---|---|---|
 | 段2 プラン査読 | codex-review | codex-review(変更なし) | ChatGPT |
-| 段3 指摘の振り分け(ループ) | finding-triage (claude-code, haiku) | finding-triage(変更なし) | Anthropic(haiku) |
+| 段3 指摘の振り分け(ループ) | finding-triage (claude-code, opus・effort medium) | finding-triage(変更なし) | Anthropic(opus) |
 | 段5 実装 | general-purpose (Agent tool, sonnet) | メインセッション自身(委譲しない) | メインの実行環境に準ずる |
 | 段9 diff査読 | codex-review | codex-review(変更なし) | ChatGPT |
-| 段9 指摘の振り分け(ループ) | finding-triage (claude-code, haiku) | finding-triage(変更なし) | Anthropic(haiku) |
+| 段9 指摘の振り分け(ループ) | finding-triage (claude-code, opus・effort medium) | finding-triage(変更なし) | Anthropic(opus) |
 | 段10 修正の担当 | メインが振り分け(3経路。段9のループで採用されたfindingが対象) | メインが直す(実装主体が単一のため`[design-level]`以外の宛先は常にメイン自身) | メインの実行環境に準ずる |
 | メイン | Opus | 変更なし(実行環境は起動時にユーザーが選ぶ。固定しない) | 不定 |
 
@@ -32,7 +32,7 @@ Anthropicプランの消費を抑える運用。通常モードとの違いは�
 ~/.agents/skills/agmsg/scripts/ensure-headless.sh claude-code <project> finding-triage
 ```
 
-config設定済み: `spawn.claude_model.finding-triage: haiku` / `spawn.claude_turn_timeout.finding-triage: 1800`。read-onlyはsandboxのrepo write拒否で担保する(SKILL.md段3節)。
+config設定済み: `spawn.claude_model.finding-triage: opus` / `spawn.claude_effort.finding-triage: medium` / `spawn.claude_turn_timeout.finding-triage: 1800`。read-onlyはsandboxのrepo write拒否で担保する(SKILL.md段3節)。
 
 ### readiness照合
 
@@ -61,5 +61,5 @@ despawn前にin-flight dispatchを棚卸しする(同名workerを後から再spa
 - finding-triageが段2・段3と段9の振り分けの両方を兼ねる。同じ観点の見落としがある場合、両方の判断に影響しうる
 - メインが実装も検査も兼ねるため、通常モードの段6が想定する「申告外ファイルの突き合わせ」のような第三者チェックが働かない。段9のcodex-review査読が唯一の外部チェックになる
 - codex経由がAnthropicプランを消費しないという前提は未測定の推論
-- 査読ループの調停役のfinding-triageはAnthropicのclaude-code枠をhaikuで消費する(通常モードでも同じ)
+- 査読ループの調停役のfinding-triageはAnthropicのclaude-code枠をopus(effort medium)で消費する(通常モードでも同じ)
 - ループはcodex-reviewとfinding-triageが互いに送信し合うため、片方が止まるとメインには最終結果が届かないまま黙って止まる(SKILL.md「査読ループ」のメインの待ち方)

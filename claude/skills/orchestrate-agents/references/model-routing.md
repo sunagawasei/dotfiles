@@ -11,7 +11,7 @@ agmsg configのper-workerキー（`spawn.codex_model.<name>` / `spawn.codex_effo
 実装のモデル指定は [段5の手順](../SKILL.md#段5-メインの分割とdispatch) に従う。
 
 
-codex以外のワーカーは別driverなのでこの表の対象外(`finding-triage`=claude-code・`haiku`(alias自動追従)。モデルは`spawn.claude_model.finding-triage`で決まる)。
+codex以外のワーカーは別driverなのでこの表の対象外(`finding-triage`=claude-code・`opus`・effort `medium`(alias自動追従)。モデルは`spawn.claude_model.finding-triage`、effortは`spawn.claude_effort.finding-triage`で決まる)。
 
 codex-deepは常駐させず、必要時にspawnし終わったらdespawnする:
 
