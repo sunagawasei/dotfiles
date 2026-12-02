@@ -72,7 +72,7 @@
 
 モデル指定はalias自動追従を正とし、固定model IDは書かない。tier序列: fable > opus > sonnet > haiku。alias解決先・優先仕様: `claude/skills/orchestrate-agents/references/delegation-policy.md`
 
-- ロール(メイン / codex-review(プラン・コードの査読) / finding-triage(claude-code・haiku。codex-reviewとの査読ループの調停役) / codex-research(調査) / 組み込みの実装subagent)ごとの権限境界とモデル指定は `claude/skills/orchestrate-agents/references/roles.md`。委譲を始める前にそこも読む
+- ロール(メイン / codex-review(プラン・コードの査読) / finding-triage(claude-code・opus・effort medium。codex-reviewとの査読ループの調停役) / codex-research(調査) / 組み込みの実装subagent)ごとの権限境界とモデル指定は `claude/skills/orchestrate-agents/references/roles.md`。委譲を始める前にそこも読む
 
 ### フロー(全タスク共通・これ1本)
 

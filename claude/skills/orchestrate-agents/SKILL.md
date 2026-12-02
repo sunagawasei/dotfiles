@@ -41,7 +41,7 @@ packetには**5 field(疑う前提 / 反対案 / その帰結 / 未解決の問�
 
 ### 段3 finding-triage(査読ループの調停役)
 
-`finding-triage`(claude-code, `haiku`)は、codex-reviewのfindingsを採用/見送り/別タスクに振り分け、codex-reviewとのループを収束させて最終結果だけをメインへ返す。振り分けは重大度だけでなく、Context節の目的・停止基準に対する**対応価値**(修正コストと見送り時の実害・配備後確認で足りるか)も見る。**この判断を最終とする**。**ユーザー承認の代替にしない**。節約モードでも同じ(節約モードで替わるのは段5だけ)。
+`finding-triage`(claude-code, `opus`・effort `medium`)は、codex-reviewのfindingsを採用/見送り/別タスクに振り分け、codex-reviewとのループを収束させて最終結果だけをメインへ返す。振り分けは重大度だけでなく、Context節の目的・停止基準に対する**対応価値**(修正コストと見送り時の実害・配備後確認で足りるか)も見る。**この判断を最終とする**。**ユーザー承認の代替にしない**。節約モードでも同じ(節約モードで替わるのは段5だけ)。
 
 認証・秘密情報を含むプランは送信前に該当部分をredactする。**redactすると振り分けが成立しない場合は段3を省き**、`[loop]`ヘッダ無しでcodex-reviewだけへ送って、メインが直接振り分ける(段2への送信そのものは省略できない。段2は必須ゲート)。
 
@@ -49,7 +49,7 @@ packetには**5 field(疑う前提 / 反対案 / その帰結 / 未解決の問�
 ~/.agents/skills/agmsg/scripts/ensure-headless.sh claude-code <path> finding-triage
 ```
 
-driverはclaude-code。モデルは`spawn.claude_model.finding-triage: haiku`(alias自動追従。固定model IDは書かない)、turn timeoutは`spawn.claude_turn_timeout.finding-triage: 1800`で延ばす(既定では査読が切れる)。Anthropicのclaude-code枠をhaikuで消費する。
+driverはclaude-code。モデルは`spawn.claude_model.finding-triage: opus`・`spawn.claude_effort.finding-triage: medium`(alias自動追従。固定model IDは書かない)、turn timeoutは`spawn.claude_turn_timeout.finding-triage: 1800`で延ばす(既定では査読が切れる)。Anthropicのclaude-code枠をopus(effort medium)で消費する。
 
 read-onlyはclaude-code sandboxがrepoへのwriteを拒否することで担保する。readはproject(`~/.config`)と継承add-dirに開き、credential pathのreadと外部状態変更の禁止、agmsg message storeへの直接書き込み禁止はrole file規約でのみ抑止する(sandboxは強制しない)。
 
