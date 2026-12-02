@@ -1,9 +1,9 @@
 # Local override of the remote Codex manifest 2026.10.11.1.
 # Keep built-in lifecycle detection and recognize the AGMSG collaboration footer.
 id = "codex"
-version = "2026.10.11.1"
+version = "2026.10.11.2"
 min_engine_version = 3
-updated_at = "2026-10-11T00:00:00Z"
+updated_at = "2026-12-02T00:00:00Z"
 
 [[rules]]
 id = "osc_title_blocked"
@@ -96,7 +96,11 @@ state = "working"
 priority = 700
 region = "after_last_prompt_marker"
 visible_working = true
-line_regex = ['^\s*[◰◳◲◱] \S+(?: \S+)*(?:[ \t]{2,}|$)']
+any = [
+  { line_regex = ['^\s*[◰◳◲◱] \S+(?: \S+)*(?:[ \t]{2,}|$)'] },
+  # 査読ループ(Review/Triage)の送信中・処理中の封筒表示
+  { line_regex = ['^\s*(?:Review )?(?:󰇮·|·󰇮) (?:Review|Triage)(?:[ \t]{2,}|$)'] },
+]
 
 [[rules]]
 id = "weak_blocker"

@@ -343,13 +343,18 @@ for index in "${!CODEX_BRIDGE_PIDS[@]}"; do
 done
 
 if [ -z "$AGMSG_STATUS" ] && [[ "$BUSY_BRIDGE_ROLE" =~ ^[A-Za-z0-9_-]+$ ]]; then
+  collaboration_frames=(◰ ◳ ◲ ◱)
+  collaboration_marker="${collaboration_frames[subagent_marker_now % 4]}"
   case "$BUSY_BRIDGE_ROLE" in
     codex-research) BUSY_BRIDGE_ROLE="Research" ;;
-    codex-review) BUSY_BRIDGE_ROLE="Review" ;;
-    finding-triage) BUSY_BRIDGE_ROLE="Triage" ;;
+    # 査読ループは agmsg-statusline と同じく、処理中も送信中の封筒で表示する
+    codex-review | finding-triage)
+      [ "$BUSY_BRIDGE_ROLE" = "codex-review" ] && BUSY_BRIDGE_ROLE="Review" || BUSY_BRIDGE_ROLE="Triage"
+      collaboration_envelopes=(󰇮· ·󰇮)
+      collaboration_marker="${collaboration_envelopes[subagent_marker_now % 2]}"
+      ;;
   esac
-  collaboration_frames=(◰ ◳ ◲ ◱)
-  AGMSG_STATUS="${collaboration_frames[subagent_marker_now % 4]} $BUSY_BRIDGE_ROLE"
+  AGMSG_STATUS="$collaboration_marker $BUSY_BRIDGE_ROLE"
 fi
 
 RST='\e[0m'

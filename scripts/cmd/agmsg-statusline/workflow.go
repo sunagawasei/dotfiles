@@ -45,11 +45,16 @@ func (s workflowStatus) label(now time.Time) string {
 		from, to = collaborationRole(s.From), ""
 	}
 	frame := uint64(now.Unix())
+	envelope := []string{from, [...]string{"󰇮·", "·󰇮"}[frame%2], to}
 	var parts []string
 	switch s.State {
 	case "sending", "waiting":
-		parts = []string{from, [...]string{"󰇮·", "·󰇮"}[frame%2], to}
+		parts = envelope
 	case "working":
+		if isReviewLoop(s) {
+			parts = envelope
+			break
+		}
 		parts = []string{[...]string{"◰", "◳", "◲", "◱"}[frame%4], to}
 	case "result":
 		parts = []string{"✔", from}
@@ -64,6 +69,11 @@ func (s workflowStatus) label(now time.Time) string {
 		return ""
 	}
 	return strings.Join(nonempty(parts), " ")
+}
+
+// 査読ループ(Review・Triage)は処理中も送信中と同じ封筒で表示する。
+func isReviewLoop(s workflowStatus) bool {
+	return s.Phase == "" && (s.To == "codex-review" || s.To == "finding-triage")
 }
 
 func collaborationRole(name string) string {

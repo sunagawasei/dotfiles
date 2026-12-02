@@ -3,9 +3,9 @@
 # 追加: permission系blockedルールの970/969複製 (external_busy_marker 960に負けないため)
 # legacy_no_prompt_blocker は複製しない (地の文で誤発火しlive_prompt_box 950の保護を外すため)
 id = "claude"
-version = "2026.08.14.3"
+version = "2026.08.14.4"
 min_engine_version = 2
-updated_at = "2026-11-24T00:00:00Z"
+updated_at = "2026-12-02T00:00:00Z"
 aliases = ["claude-code"]
 
 [[rules]]
@@ -37,6 +37,8 @@ visible_working = true
 any = [
   { contains = ["󰜎"] },
   { line_regex = ['(?:^|[ \t])[◰◳◲◱] \S+(?: \S+)*[ \t]*$'] },
+  # 査読ループ(Review/Triage)の送信中・処理中の封筒表示
+  { line_regex = ['(?:^|[ \t])(?:󰇮·|·󰇮) (?:Review|Triage)[ \t]*$'] },
 ]
 
 [[rules]]
