@@ -37,8 +37,8 @@ visible_working = true
 any = [
   { contains = ["󰜎"] },
   { line_regex = ['(?:^|[ \t])[◰◳◲◱] \S+(?: \S+)*[ \t]*$'] },
-  # 査読ループ(Review/Triage)の送信中・処理中の封筒表示
-  { line_regex = ['(?:^|[ \t])(?:󰇮·|·󰇮) (?:Review|Triage)[ \t]*$'] },
+  # Review/Triage/Researchの送信中・処理中の封筒表示
+  { line_regex = ['(?:^|[ \t])(?:󰇮·|·󰇮) (?:Review|Triage|Research)[ \t]*$'] },
 ]
 
 [[rules]]

@@ -51,7 +51,7 @@ func (s workflowStatus) label(now time.Time) string {
 	case "sending", "waiting":
 		parts = envelope
 	case "working":
-		if isReviewLoop(s) {
+		if usesEnvelope(s.To) {
 			parts = envelope
 			break
 		}
@@ -71,9 +71,9 @@ func (s workflowStatus) label(now time.Time) string {
 	return strings.Join(nonempty(parts), " ")
 }
 
-// 査読ループ(Review・Triage)は処理中も送信中と同じ封筒で表示する。
-func isReviewLoop(s workflowStatus) bool {
-	return s.Phase == "" && (s.To == "codex-review" || s.To == "finding-triage")
+// Review・Triage・Research は処理中も送信中と同じ封筒で表示する。
+func usesEnvelope(role string) bool {
+	return role == "codex-review" || role == "finding-triage" || role == "codex-research"
 }
 
 func collaborationRole(name string) string {

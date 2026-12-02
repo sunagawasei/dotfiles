@@ -347,9 +347,12 @@ if [ -z "$AGMSG_STATUS" ] && [[ "$BUSY_BRIDGE_ROLE" =~ ^[A-Za-z0-9_-]+$ ]]; then
   collaboration_marker="${collaboration_frames[subagent_marker_now % 4]}"
   case "$BUSY_BRIDGE_ROLE" in
     codex-research) BUSY_BRIDGE_ROLE="Research" ;;
-    # 査読ループは agmsg-statusline と同じく、処理中も送信中の封筒で表示する
-    codex-review | finding-triage)
-      [ "$BUSY_BRIDGE_ROLE" = "codex-review" ] && BUSY_BRIDGE_ROLE="Review" || BUSY_BRIDGE_ROLE="Triage"
+    codex-review) BUSY_BRIDGE_ROLE="Review" ;;
+    finding-triage) BUSY_BRIDGE_ROLE="Triage" ;;
+  esac
+  # agmsg-statusline と同じく、Review・Triage・Research は処理中も送信中の封筒で表示する
+  case "$BUSY_BRIDGE_ROLE" in
+    Review | Triage | Research)
       collaboration_envelopes=(󰇮· ·󰇮)
       collaboration_marker="${collaboration_envelopes[subagent_marker_now % 2]}"
       ;;

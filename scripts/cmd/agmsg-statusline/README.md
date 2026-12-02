@@ -9,10 +9,10 @@ Claude Code と Codex のフッターに、現在のセッションの AGMSG 協
 | `✔ Triage` | Triage の最終結果がメインの受信箱に保存された |
 | `⊘ Review` | Review の該当メッセージの処理が中断した |
 | `? Review` | Review の該当メッセージの状態を確定できなかった |
-| `◰ Research` | `codex-research` が調査を処理中 |
+| `󰇮· Research` | `codex-research` への送信から調査の処理完了まで(処理中も同じ表示) |
 | `✔ Research` | 調査の最終結果が依頼元の受信箱に保存された |
 
-封筒は Review・Triage の送信中、処理開始待ち、処理中のすべてで同じように動く。Research など他のロールだけ、処理中は `◰ Research` の回転表示になる。処理開始と結果到着は次のフッター更新時に反映される。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。その他の状態は最終更新から1時間で消える。
+封筒は Review・Triage・Research の送信中、処理開始待ち、処理中のすべてで同じように動く。固有の表示名がないロールだけ、処理中は `◰ <登録名>` の回転表示になる。処理開始と結果到着は次のフッター更新時に反映される。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。その他の状態は最終更新から1時間で消える。
 
 状態照会は `agmsg review-status` を使う。Codex は実行中のスレッド ID と `CODEX_HOME` の組み合わせで照合する。Claude Code は `s-<session_id>/claude` を対象とする。送受信の相関 ID は [査読の手順](../../../claude/skills/orchestrate-agents/SKILL.md) を参照。
 
@@ -57,4 +57,4 @@ AGMSG の協業状況と Git ブランチはバックグラウンドで取得す
 
 Codex の月次クレジット枠は、残りの割合を `Month 34% left` のように表示する。Codex App Server にバックグラウンドで問い合わせ、フッターの更新中は最大2分に1回取得する。月次枠が取得できない場合は表示を省く。
 
-Herdr では `herdr/agent-detection/` の Claude Code 用と Codex 用のルールを反映し、`herdr server reload-agent-manifests` で読み直す。査読の封筒表示(`󰇮· Review`・`·󰇮 Triage` など)と他ロールの処理中マーカーを `working` の根拠にする。封筒表示は送信中・処理開始待ちも `working` になる。Claude Code の別のバックグラウンド作業や、各クライアントの本体の状態も従来のルールで判定する。
+Herdr では `herdr/agent-detection/` の Claude Code 用と Codex 用のルールを反映し、`herdr server reload-agent-manifests` で読み直す。査読の封筒表示(`󰇮· Review`・`·󰇮 Research` など)と、固有の表示名がないロールの処理中マーカーを `working` の根拠にする。封筒表示は送信中・処理開始待ちも `working` になる。Claude Code の別のバックグラウンド作業や、各クライアントの本体の状態も従来のルールで判定する。

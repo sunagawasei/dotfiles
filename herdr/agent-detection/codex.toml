@@ -98,8 +98,8 @@ region = "after_last_prompt_marker"
 visible_working = true
 any = [
   { line_regex = ['^\s*[◰◳◲◱] \S+(?: \S+)*(?:[ \t]{2,}|$)'] },
-  # 査読ループ(Review/Triage)の送信中・処理中の封筒表示
-  { line_regex = ['^\s*(?:Review )?(?:󰇮·|·󰇮) (?:Review|Triage)(?:[ \t]{2,}|$)'] },
+  # Review/Triage/Researchの送信中・処理中の封筒表示
+  { line_regex = ['^\s*(?:Review )?(?:󰇮·|·󰇮) (?:Review|Triage|Research)(?:[ \t]{2,}|$)'] },
 ]
 
 [[rules]]
