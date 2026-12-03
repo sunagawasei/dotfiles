@@ -145,7 +145,7 @@ local enabled = {
   "ruff",
   "terraformls",
   "tflint",
-  "vtsls",
+  "ts_ls",
   "vue_ls",
   "yamlls",
 }
