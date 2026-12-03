@@ -13,9 +13,9 @@ description: usage-tracker.jsonの実測でnvimの未使用キー・プラグイ
 
 ## ワークフロー
 
-### 1. 解決済みowner表を取る
+### 1. 実マッピング表を取る
 
-`references/audit.lua` を使う。**`Config.plugins[*].keys` を直接読んではいけない** — これはマージ前のfragmentで、snacks.nvimはraw 2件・resolved 58件になる。`plugin._.handlers.keys` を読むと、継承マージと `{ lhs, false }` 削除まで適用済みの表が得られる。
+`references/audit.lua` を使う。起動済みのnvimが持つ全modeのマッピングと、開いたバッファのローカルマッピングを書き出し、トラッカーのカウントと並べる。プラグインは起動時にすべて読み込むので（`nvim/CLAUDE.md`）、読み込み待ちのための操作は要らない。
 
 ```bash
 DUMP_OUT=/tmp/audit.json TRACKER=~/.local/share/nvim/usage-tracker.json \
@@ -23,31 +23,31 @@ DUMP_OUT=/tmp/audit.json TRACKER=~/.local/share/nvim/usage-tracker.json \
   <実ファイル> -c 'luafile <path>/references/audit.lua' -c 'qa!'
 ```
 
-`references/nonspec.lua` は逆に「spec由来でない実マッピング」を洗い出す（LazyVim `config/keymaps.lua` 由来やプラグインが直接 `vim.keymap.set` するもの）。手順4の後半で使う。
-
-**実ファイルを1つ開くこと。** 未オープンだと `LazyFile` イベントのプラグイン（mini.indentscope, gitsigns等）が載らず、実使用のあるキーを「到達不能」に誤分類する。
+**実ファイルを1つ開くこと。** ファイルタイプ別のバッファローカルのキー（markdownのキー等）は、そのファイルを開かないと載らない。ファイルタイプごとに開いて回す。
 
 ### 2. lhsraw基準で突き合わせる
 
-トラッカーは `mode:display` で数え、owner表は lazy のIDを持つ。**表記文字列で突き合わせると誤判定する** — `<S-h>` と `H` は同一キー（`nvim_replace_termcodes` で確認できる）。必ず `lhsraw` をhex化して結合キーにする。
+トラッカーは `mode:display` で数える。**表記文字列で突き合わせると誤判定する** — `<S-h>` と `H` は同一キー（`nvim_replace_termcodes` で確認できる）。必ず `lhsraw` をhex化して結合キーにする。
 
 同様に `<C-/>` は0回に見えるが、端末はCtrl+/を `<C-_>` として送るため実体は使われている。**別名ペアは0回でも撤去してはいけない。**
 
 ### 3. 曖昧なキーは自動判定から外す
 
-同一 `(mode, lhsraw)` に複数ownerがある、またはft限定のキーは、どの定義が実行されたか帰属できない。未使用リストから外して別枠で人間が判断する。
+同一 `(mode, lhsraw)` に複数の定義がある、またはバッファローカルのキーは、どの定義が実行されたか帰属できない。未使用リストから外して別枠で人間が判断する。
 
-### 4. 撤去する
+### 4. 定義元を探して撤去する
 
-- **spec宣言キー** → `nvim/lua/plugins/zz-disabled-keys.lua` に `{ lhs, false }` を足す
-- **spec由来でないキー**（LazyVim `config/keymaps.lua` 由来、プラグインが直接 `vim.keymap.set` するもの）→ `vim.keymap.del` が要る。specの `false` では消せない
-- **自前定義** → 該当ファイルを直接編集
+`require` 経由で読み込んだLuaの定義は、定義元がすべて `init.lua` に潰れる（`nvim_get_keymap` の `sid`）。定義元は `rg -n --fixed-strings '<lhs>' nvim/lua` か desc で探す。
+
+- **自前定義**（`lua/plugins/<name>.lua`、`lua/config/keymaps.lua`） → 該当行を直接消す
+- **プラグインが自分で張るキー**（`vim.keymap.set` をプラグイン側が呼ぶもの） → 消したい読み込み側のファイル（`lua/plugins/<name>.lua`）の setup の後に `vim.keymap.del` を書く。設定で止められるプラグインは設定で止める
+- **Neovim本体・同梱ftplugin由来のキー** → `vim.keymap.del` かftpluginの無効化が要る。まず本当に消したいかを本人に確認する
 
 ### 5. 検証は「消えたか」ではなく「遷移したか」で見る
 
-自前定義を消すとLazyVim版が同じキーで復活する（`[e`/`]e`/`<leader>uh` が実例）。spec の false を足しても `config/keymaps.lua` 由来の定義は残る（`[b`/`]b` が実例）。**キーの有無ではなく、期待するowner・rhs・descへ遷移したかを合格条件にする。**
+同じキーを別の定義が持っていると、消した後にそちらが生きる（プラグイン側の既定のキー、ftpluginのキー）。**キーの有無ではなく、期待するrhs・descへ遷移したかを合格条件にする。**
 
-適用前後で owner表を取り、期待した削除件数とちょうど一致すること・想定外の増減がないことを確認する。
+適用前後で手順1の表を取り、期待した削除件数とちょうど一致すること・想定外の増減がないことを確認する。
 
 ### 6. 削除台帳をコミットメッセージに残す
 
@@ -55,14 +55,12 @@ DUMP_OUT=/tmp/audit.json TRACKER=~/.local/share/nvim/usage-tracker.json \
 
 ## 落とし穴
 
-- **headlessではVeryLazyが自然発火しない**。lazy.nvimの `very_lazy()` は `UIEnter` 待ちのため。`script -q /dev/null` でptyを与えれば自然発火する。手動で `nvim_exec_autocmds("User", {pattern="VeryLazy"})` しても実測ではキー482件が完全一致したので代替可
 - **`--startuptime` は `--headless` より前に置く**。後ろだとログが書かれない
 - **検証で起動するnvimには必ず `--cmd 'let g:usage_tracker_disable = 1'`**。付け忘れると計測データを汚染する
-- **`vim.keymap.set` のラップで出自を取ろうとしない**。lazy.nvimの `core/handler/keys.lua` が `vim.keymap.set` を呼ぶ側なので、得られるsourceはspecファイルではなくハンドラになる
+- **`vim.keymap.set` のラップで出自を取ろうとしない**。ラップを呼ぶ側のファイルが記録されるだけで、定義元の特定にならない
 - 現行トラッカーの `build_registry` は全modeを1エントリに併合しdesc/scopeを持たない。レジストリを永続化する拡張をするなら、この構造から作り直しが要る
 
 ## 関連
 
 - 経緯と残課題: メモリ `project_nvim_usage_tracker.md`
-- lazy.nvimの罠: `nvim/CLAUDE.md` の「踏んだ罠」
-- 無効化済みキー一覧: `nvim/lua/plugins/zz-disabled-keys.lua`
+- vim.packの運用と罠: `nvim/CLAUDE.md`

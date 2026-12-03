@@ -1,29 +1,33 @@
-vim.wait(8000, function() return vim.g.did_very_lazy == true end, 100)
-if not vim.g.did_very_lazy then
-  pcall(vim.api.nvim_exec_autocmds, "User", { pattern = "VeryLazy", modeline = false })
-  vim.wait(1500, function() return false end, 100)
-end
+-- 実マッピング(全mode+開いているバッファのローカル)を書き出し、トラッカーのカウントと並べる。
+-- sourceは.vim/ftplugin/プラグイン同梱のマッピングでだけ定義元を指す。require経由のLua定義はinit.luaに潰れる
 local hex = function(s) return (s:gsub(".", function(c) return string.format("%02x", c:byte()) end)) end
 local norm = function(m) return (m == "x" or m == "s" or m == "v") and "v" or m end
 
--- 1) spec由来のowner表（解決済み）
-local Config = require("lazy.core.config")
+local function source(sid)
+  if not sid or sid <= 0 then return "" end
+  local info = vim.fn.getscriptinfo({ sid = sid })[1]
+  return info and info.name or ""
+end
+
+-- 1) 実マッピングのowner表(定義元つき)
 local owners = {}
-for name, p in pairs(Config.plugins) do
-  local h = p._ and p._.handlers and p._.handlers.keys
-  if h then
-    for _, k in pairs(h) do
-      local lhs = k.lhs or ""
-      if lhs ~= "" then
-        local key = norm(k.mode or "n") .. ":" .. hex(vim.api.nvim_replace_termcodes(lhs, true, true, true))
-        owners[key] = owners[key] or { lhs = lhs, entries = {} }
-        table.insert(owners[key].entries, {
-          plugin = name, mode = k.mode or "n", desc = k.desc or "",
-          ft = type(k.ft) == "table" and table.concat(k.ft, ",") or (k.ft or ""),
-        })
-      end
-    end
-  end
+local seen = {}
+local function add(mode, mp, buffer)
+  local lhs = mp.lhs or ""
+  if lhs == "" or lhs:sub(1, 6) == "<Plug>" or lhs:find("<SNR>", 1, true) then return end
+  local key = norm(mode) .. ":" .. hex(mp.lhsraw or vim.api.nvim_replace_termcodes(lhs, true, true, true))
+  local src = source(mp.sid)
+  local dedupe = key .. "|" .. src .. "|" .. (mp.desc or "") .. "|" .. tostring(buffer)
+  if seen[dedupe] then return end
+  seen[dedupe] = true
+  owners[key] = owners[key] or { lhs = lhs, entries = {} }
+  table.insert(owners[key].entries, {
+    mode = mode, desc = mp.desc or "", source = src, buffer = buffer,
+  })
+end
+for _, mode in ipairs({ "n", "x", "s", "o", "i", "t", "c" }) do
+  for _, mp in ipairs(vim.api.nvim_get_keymap(mode)) do add(mode, mp, false) end
+  for _, mp in ipairs(vim.api.nvim_buf_get_keymap(0, mode)) do add(mode, mp, true) end
 end
 
 -- 2) トラッカーのカウントをlhsrawへ変換
@@ -38,6 +42,6 @@ for k, v in pairs(tracker.keys) do
   end
 end
 
-local out = { owners = {}, usage = usage }
-for key, o in pairs(owners) do out.owners[key] = o end
-local f = io.open(vim.env.DUMP_OUT, "w"); f:write(vim.json.encode(out)); f:close()
+local f = io.open(vim.env.DUMP_OUT, "w")
+f:write(vim.json.encode({ owners = owners, usage = usage }))
+f:close()
