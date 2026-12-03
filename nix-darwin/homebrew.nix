@@ -82,7 +82,6 @@ in
       "font-hackgen-nerd"
       "font-ibm-plex"
       "font-plemol-jp-nf"
-      "font-udev-gothic"
     ];
 
     # nix-darwin の taps オプションに trusted 属性が無いため Brewfile へ直接書く。
