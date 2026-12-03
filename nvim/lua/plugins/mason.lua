@@ -5,7 +5,7 @@ local ensure_installed = {
   "gopls",
   "lua-language-server",
   "marksman", -- <leader>mo のアウトラインピッカーに必要
-  "typescript-language-server",
+  "vtsls",
   "vue-language-server",
   "pyright",
   "ruff",
