@@ -123,6 +123,20 @@ local servers = {
     end,
   },
 
+  -- vue_ls は .vue 内の TypeScript を ts_ls へ中継する。ts_ls に Vue プラグインと vue の ft を足さないと中継先が無い
+  ts_ls = {
+    filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue" },
+    init_options = {
+      plugins = {
+        {
+          name = "@vue/typescript-plugin",
+          location = vim.fn.stdpath("data") .. "/mason/packages/vue-language-server/node_modules/@vue/language-server",
+          languages = { "vue" },
+        },
+      },
+    },
+  },
+
   jsonls = {
     settings = { json = { format = { enable = true }, validate = { enable = true } } },
     before_init = function(_, new_config)
