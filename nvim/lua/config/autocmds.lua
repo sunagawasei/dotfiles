@@ -106,6 +106,17 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- Markdownの折り返し記号は左端の欄に出す。showbreakは本文の外に描かれ、コードブロックの背景が届かない
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("markdown_wrap_marker", { clear = true }),
+  pattern = "markdown",
+  callback = function()
+    vim.opt_local.showbreak = "NONE"
+    vim.opt_local.breakindent = false
+    vim.opt_local.statuscolumn = "%C%s%{%v:virtnum > 0 ? '%=> ' : '%l '%}"
+  end,
+})
+
 -- json と markdown では conceal を使わない
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "json", "jsonc", "json5", "markdown" },
