@@ -115,12 +115,58 @@ return {
         enabled = false,
       }
 
-      -- <leader>ss はLazyVimのsnacks_picker extraがLspAttach時にbuffer-localで張る
-      -- キーマップなので、zz-disabled-keys.luaのsnacksブロックへfalseを書いても外れない。
-      -- Telescope版を試用するため末尾に追加し、後勝ちで無効化する
+      -- snacks_picker extraがLspAttach時にbuffer-localで張るキーは、zz-disabled-keys.luaの
+      -- snacksブロックへfalseを書いても外れない。servers["*"].keysの後勝ちで外す/差し替える
       opts.servers["*"] = opts.servers["*"] or {}
       opts.servers["*"].keys = opts.servers["*"].keys or {}
-      table.insert(opts.servers["*"].keys, { "<leader>ss", false })
+      vim.list_extend(opts.servers["*"].keys, {
+        { "<leader>ss", false },
+        { "<leader>cl", false },
+        { "<leader>cR", false },
+        { "gai", false },
+        { "gao", false },
+        { "]]", false },
+        { "[[", false },
+        {
+          "gd",
+          function()
+            require("telescope.builtin").lsp_definitions()
+          end,
+          desc = "Goto Definition (Telescope)",
+          has = "definition",
+        },
+        {
+          "gr",
+          function()
+            require("telescope.builtin").lsp_references()
+          end,
+          nowait = true,
+          desc = "References (Telescope)",
+        },
+        {
+          "gI",
+          function()
+            require("telescope.builtin").lsp_implementations()
+          end,
+          desc = "Goto Implementation (Telescope)",
+        },
+        {
+          "gy",
+          function()
+            require("telescope.builtin").lsp_type_definitions()
+          end,
+          desc = "Goto T[y]pe Definition (Telescope)",
+          has = "typeDefinition",
+        },
+        {
+          "<leader>sS",
+          function()
+            require("telescope.builtin").lsp_dynamic_workspace_symbols()
+          end,
+          desc = "LSP Workspace Symbols (Telescope)",
+          has = "workspace/symbol",
+        },
+      })
 
       return opts
     end,

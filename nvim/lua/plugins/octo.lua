@@ -1,12 +1,80 @@
+-- Octoの一覧pickerが張る<C-r>(gh pr merge)と<C-y>(URLコピー)を外す。
+-- <C-r>は確認なしで即マージされ、repoも渡さないため。<C-y>は廃止した操作。
+-- OctoのmappingはConfigでは無効にできない(lhsが空だとtelescopeが拒否する)ので、
+-- Octoが張った後に呼ばれるattach_mappingsでbuffer-localのキーを消す
+local function drop_octo_keys(prompt_bufnr)
+  for _, mode in ipairs({ "i", "n" }) do
+    for _, lhs in ipairs({ "<C-r>", "<C-y>" }) do
+      pcall(vim.keymap.del, mode, lhs, { buffer = prompt_bufnr })
+    end
+  end
+end
+
+local function issue_mappings(prompt_bufnr)
+  drop_octo_keys(prompt_bufnr)
+  return true
+end
+
+-- PR一覧でhunkにdiffを開く。<C-g>はTelescopeの既定とOctoの一覧のキー
+-- (<C-b>/<C-o>/<C-e>)のどれとも重ならない。Enterの既定(PRバッファを開く)は変わらない
+local function pr_mappings(prompt_bufnr, map)
+  drop_octo_keys(prompt_bufnr)
+  local function open_diff(bufnr)
+    local entry = require("telescope.actions.state").get_selected_entry()
+    if not entry then
+      return
+    end
+    require("telescope.actions").close(bufnr)
+    require("utils.gh_hunk").open_pr_diff(entry.obj.repository.nameWithOwner, entry.obj.number)
+  end
+  map("i", "<C-g>", open_diff)
+  map("n", "<C-g>", open_diff)
+  return true
+end
+
 return {
   "pwntester/octo.nvim",
   cmd = "Octo",
   dependencies = {
     "nvim-lua/plenary.nvim",
     "nvim-tree/nvim-web-devicons",
+    "nvim-telescope/telescope.nvim",
+  },
+  keys = {
+    {
+      "<leader>gp",
+      function()
+        require("octo.picker").prs({ attach_mappings = pr_mappings })
+      end,
+      desc = "GitHub Pull Requests (open)",
+    },
+    {
+      "<leader>gP",
+      function()
+        require("octo.picker").prs({
+          states = { "OPEN", "MERGED", "CLOSED" },
+          attach_mappings = pr_mappings,
+        })
+      end,
+      desc = "GitHub Pull Requests (all)",
+    },
+    {
+      "<leader>gI",
+      function()
+        require("octo.picker").issues({ states = { "OPEN", "CLOSED" }, attach_mappings = issue_mappings })
+      end,
+      desc = "GitHub Issues (all)",
+    },
+    {
+      "<leader>gi",
+      function()
+        require("octo.picker").issues({ attach_mappings = issue_mappings })
+      end,
+      desc = "GitHub Issues (open)",
+    },
   },
   opts = {
-    picker = "snacks",
+    picker = "telescope",
   },
   config = function(_, opts)
     require("octo").setup(opts)

@@ -247,11 +247,6 @@ vim.keymap.set({ "n", "v" }, "<leader>yl", function()
   vim.notify("Copied GitHub line URL: " .. link, vim.log.levels.INFO)
 end, { desc = "Yank GitHub line URL" })
 
--- ウィンドウZoom（全画面化トグル）
-vim.keymap.set({ "n", "t" }, "<C-w>z", function()
-  Snacks.zen.zoom()
-end, { desc = "Toggle Zoom" })
-
 -- LazyVim標準のうち1ヶ月の実測で未使用だったものを削除する。
 -- 上流の定義が変わったら気づけるよう、不在時は黙って通らず警告する。
 local unused_lazyvim_keys = {
@@ -282,6 +277,22 @@ for _, spec in ipairs(unused_lazyvim_keys) do
     end
   end
 end
+
+-- 置き換えなしで廃止する(使用は月1〜4回)。上流がspecでなく直接張るキーなのでzz-disabled-keysのfalseでは消せない
+for _, spec in ipairs({
+  { "n", "<leader>bi" },
+  { "n", "<leader>us" },
+}) do
+  pcall(vim.keymap.del, spec[1], spec[2])
+end
+
+-- カーソル行のgit blame
+vim.keymap.set("n", "<leader>gb", function()
+  require("gitsigns").blame_line({ full = true })
+end, { desc = "Git Blame Line" })
+
+-- カーソル下の単語の次/前の出現位置へ飛ぶ(LSP documentHighlight)
+require("util.words").setup_keymaps()
 
 -- 誤爆で全バッファを閉じて終了しないよう、LazyVim標準の Quit All を外す。
 pcall(vim.keymap.del, "n", "<leader>qq")

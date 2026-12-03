@@ -28,14 +28,6 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = { "json", "jsonc", "markdown" },
   callback = function()
     vim.wo.conceallevel = 0
-    if vim.bo.filetype == "markdown" then
-      vim.keymap.set("n", "<leader>mo", function()
-        Snacks.picker.lsp_symbols()
-      end, {
-        desc = "Markdown outline",
-        buffer = true,
-      })
-    end
   end,
 })
 
@@ -121,31 +113,19 @@ vim.api.nvim_create_autocmd("TermOpen", {
 -- ターミナルモード（tモード）でもleader keyマッピングを使えるようにする
 -- 背景: terminal_mappings=trueはtogglterm固有のマッピングのみ有効にするため、
 -- LazyVimのグローバルleader keyマッピングはtモードでは動作しない。
--- ここでstopinsertしてからSnacksを呼び出すことで、ターミナルモードのままでも動作する。
+-- ここでstopinsertしてから呼び出すことで、ターミナルモードのままでも動作する。
 vim.api.nvim_create_autocmd("TermOpen", {
   pattern = "term://*toggleterm#*",
   callback = function()
     local opts = { buffer = 0, silent = true }
-    vim.keymap.set("t", "<leader>ff", function()
-      vim.cmd("stopinsert")
-      Snacks.picker.files()
-    end, vim.tbl_extend("force", opts, { desc = "Find Files (from terminal)" }))
     vim.keymap.set("t", "<leader><space>", function()
       vim.cmd("stopinsert")
       require("fff").find_files({ cwd = LazyVim.root.git() })
     end, vim.tbl_extend("force", opts, { desc = "Find Files (from terminal)" }))
-    vim.keymap.set("t", "<leader>fg", function()
-      vim.cmd("stopinsert")
-      Snacks.picker.grep()
-    end, vim.tbl_extend("force", opts, { desc = "Grep (from terminal)" }))
-    vim.keymap.set("t", "<leader>fb", function()
-      vim.cmd("stopinsert")
-      Snacks.picker.buffers()
-    end, vim.tbl_extend("force", opts, { desc = "Buffers (from terminal)" }))
     vim.keymap.set("t", "<leader>e", function()
       vim.cmd("stopinsert")
-      Snacks.picker.explorer()
-    end, vim.tbl_extend("force", opts, { desc = "Explorer (from terminal)" }))
+      require("oil").open_float()
+    end, vim.tbl_extend("force", opts, { desc = "Oil float (from terminal)" }))
 
     vim.keymap.set("t", "<leader>tc", function()
       local sb = vim.bo.scrollback
