@@ -4,9 +4,6 @@ local.lua
 .env
 *.local.lua
 
-# LazyVim specific
-.lazy.lua
-
 # IDE and editor files
 .idea/
 .vscode/

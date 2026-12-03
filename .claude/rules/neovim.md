@@ -1,47 +1,27 @@
----
-paths:
-  - "**/nvim/**/*.lua"
-  - "**/nvim/init.lua"
----
-
 # Neovim設定規約
 
 ## アーキテクチャ
 
-このNeovim設定はLazyVimベースのモジュラー構造です。
+Neovim 0.12の`vim.pack`で動く自前の設定。プラグインの一覧・読み込み順は`lua/config/pack.lua`にだけある。
 
 詳細なドキュメントは`nvim/CLAUDE.md`を参照してください。
 
 ## プラグイン追加規約
 
-### 新しいプラグインの追加
-
-`lua/plugins/`ディレクトリに個別のLuaファイルを作成：
+1. `lua/config/pack.lua`の`plugins`に`{ "owner/repo" }`を足す(`https://github.com/`は自動で付くのでフルURLは入れない。版を固定するときは`version`)
+2. `lua/plugins/plugin-name.lua`を作り、設定とキーを直接書く(specは返さない)
 
 ```lua
 -- lua/plugins/plugin-name.lua
-return {
-  "author/plugin-name",
-  event = "VeryLazy", -- 遅延読み込み推奨
-  opts = {
-    -- プラグイン設定
-  },
-}
+require("plugin-name").setup({
+  -- プラグイン設定
+})
 ```
 
-### 既存プラグインの設定変更
+3. `pack.lua`の`modules`にモジュール名を足す。他のプラグインが前提になるなら、その後ろに置く
+4. `NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動し、`nvim-pack-lock.json`の差分をcommitする
 
-同名のspecでオーバーライド：
-
-```lua
--- lua/plugins/existing-plugin.lua
-return {
-  "existing/plugin",
-  opts = {
-    -- カスタム設定
-  },
-}
-```
+削除は`plugins`と`modules`から外し、同じ環境変数で1度起動してから`:lua vim.pack.del({ "<name>" })`を実行する。
 
 ## フォーマッター追加
 
@@ -57,7 +37,7 @@ formatters_by_ft = {
 
 ## キーマップ追加
 
-`lua/config/keymaps.lua`に記述する：
+`lua/config/keymaps.lua`(プラグイン固有のキーは`lua/plugins/<name>.lua`)に記述する：
 
 ```lua
 vim.keymap.set("n", "<leader>xx", function()
@@ -70,12 +50,10 @@ end, { desc = "機能の説明" })
 - 1プラグイン = 1ファイル（明確さのため）
 - 複雑な設定はサブディレクトリにファイル分割可能
 - 設定の再利用性を重視
-- LazyVimのデフォルトを尊重（オーバーライドは最小限に）
 
 ## キーマップ追加時の衝突確認
 
-追加前に既存の割り当てをgrepで確認する。特にプラグインspecの`keys`で宣言する場合、
-LazyVimや他プラグインが同じキーを宣言していると起動ごとに勝者が変わる（詳細は`nvim/CLAUDE.md`）。
+追加前に既存の割り当てをgrepで確認する。同じモード・同じスコープのキーは、`pack.lua`の`modules`で後に読む方が勝つ。バッファローカルのキーはグローバルより優先する。
 
 ## トラブルシューティング
 
@@ -83,8 +61,10 @@ LazyVimや他プラグインが同じキーを宣言していると起動ごと�
 
 ```vim
 :checkhealth          # 全体のヘルスチェック
-:Lazy log             # プラグイン更新ログ
+:lua vim.pack.update() # 通常起動での更新(適用前に差分を見られる)
 :messages             # エラーメッセージ履歴
 ```
+
+`pack.lua`が「lock と一覧の不一致」や「checkout と lock の不一致」を通知して止まったセッションでは、`vim.pack.update()`を呼ばない。先に lock と一覧を直して再起動する(復旧手順は`nvim/CLAUDE.md`)。
 
 詳細なトラブルシューティングは`nvim/CLAUDE.md`を参照してください。

@@ -4,23 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## リポジトリ概要
 
-LazyVimベースのNeovim設定。個人用にカスタマイズされており、日本語コメントを含む。
+Neovim 0.12の組み込みプラグイン管理`vim.pack`で動く自前の設定。個人用で、日本語コメントを含む。
 
-## 標準と違う慣習
+## プラグインの管理
 
-LazyVim extraは`lua/config/lazy.lua`の`{ import = "lazyvim.plugins.extras.*" }`で有効化する。`:LazyExtras`/lazyvim.json UIは未使用のため、UIから足しても反映されない。
+- プラグインの一覧・読み込み順・build hookは`lua/config/pack.lua`にだけある。`lua/plugins/<name>.lua`は設定とキーを書く副作用だけのモジュールで、specを返さない
+- 版は`nvim-pack-lock.json`で固定する(git管理)。初回起動で lock の commit から全プラグインを入れる
+- プラグインは起動時にすべて読み込む。例外はpipeline.nvimで、setupが起動を約220ms遅らせるため最初の`:Pipeline`まで読まない
+- 追加: `pack.lua`の`plugins`に`{ "owner/repo" }`を足し(`https://github.com/`は自動で付く。フルURLは入れない)、`modules`に`lua/plugins/<name>.lua`の名前を足す(順序が依存関係になる)。`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動すると lock に入る。`nvim-pack-lock.json`の差分をcommitする
+- 削除: `plugins`と`modules`から外し、`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動してから`:lua vim.pack.del({ "<name>" })`を実行する。lockの削除差分をcommitする(`del`を省くと lock と checkout が残り、通常起動で余分な lock 項目として全モジュールが止まる)
+- 更新: 通常起動で`:lua vim.pack.update()`を実行し、差分を確認して適用する。自動更新はしない。止まったセッション(下記)では呼ばない(lock 側の取得元から同期が始まる)
+- 止まったときの復旧は2種類ある。どちらも直したあと再起動する
+  - `plugins`の一覧と lock が食い違う: 全モジュールと`:PackBuild`が止まる。一覧を直すか、`git restore nvim/nvim-pack-lock.json`で lock を戻す
+  - checkout の commit と lock の rev が食い違う: 該当プラグインのモジュールの setup と、そのセッション中の自動 build がすべて止まる。checkout を lock の rev に戻す(`git -C ~/.local/share/nvim/site/pack/core/opt/<name> checkout <rev>`)。再起動しても飛ばされた build は再実行されないので、`:PackBuild fff.nvim`・`:PackBuild markdown-preview.nvim`・`:PackBuild nvim-treesitter`を必要なものだけ手で実行する(引数はこの登録名どおり)
+- fffのbinaryが無い間は`FFF*`コマンドが通知だけの代役になり、binaryができると本物に替わる
 
 Claude Code と Codex に同じ種類の情報を送る操作は、既存のキーを共通で使う。宛先は Herdr workspace を基準に決め、両方いる場合は選択する。Claude Code へは IDE 接続(WebSocket)があればそれで、無ければ同じ workspace の Claude pane へ Herdr で貼り付ける(Codex と同じ経路)。対応キーは [Codex の設定ガイド](../codex/README.md#配備ユーザー層) を参照する。
 
 ## 踏んだ罠
 
 - pipeline.nvimはローカルの`.github/workflows/`が無いとGitHub Actionsを認識しない。GitHub上に実行履歴があっても一覧は表示されない。
-- Terraform lint(terraform_validate)は`lua/plugins/terraform.lua`で無効化してある
+- Terraform lint(terraform_validate)は`lua/plugins/lint.lua`で配線しない(tflintは`lua/plugins/lsp.lua`のLSPとして動く)
 - k8s manifestのスキーマ補完は未対応。SchemaStoreはfileMatchベースで素のmanifestを拾わないため、per-bufferでのスキーマ切替が要る
-- **spec の `keys` に `{ lhs, "" }` (rhs空文字) を書くとプラグインがロードできなくなる**。lazy.nvimはこれを`M.is_nop`と判定してloader callbackを張らないため、そのキーはただのnopマッピングになる。グループラベル目的で書くのは構わないが、それが唯一のトリガーだと`:Lazy load`以外に起動経路が無くなる
-- **`{ lhs, false }` による無効化はファイル名順に負ける**。lazy.nvimは`plugins/`をモジュール名順に読み、`false`は以降の再追加を禁止しない。無効化を集約するファイルは`zz-`始まりにして最後に評価させる（`lua/plugins/zz-disabled-keys.lua`）
-- **`{ lhs, false }` のmode省略はnモードだけを消す**。lazy側が`mode = {"n","x"}`等で宣言しているキーは、同じmodeを明示しないと片方が残る
-- LazyVimの`config/keymaps.lua`が直接張るキー（`[b`/`]b`等）はspecの`false`では消せない。`vim.keymap.del`が要る
 - **Nixの`wrapNeovim`は起動時に`--cmd "lua vim.g.loaded_..._provider=0;..."`を`$@`の前に固定注入する**。`vim.v.argv`をargv[2]から素朴に走査してフラグ判定するロジックは、この`--cmd`を常にユーザーのフラグと誤検知する。`--cmd`はNixラッパーの固定payload文字列と厳密一致する場合だけpayloadとともにスキップし、不一致なら出現順に依存せずその場でnestする。未知の`--cmd`をhostへfail-openさせない設計である（`nvim/lua/util/flatten_classify.lua`参照）
 - **Neovim 0.12は対話的TUI起動時にTUI（親）とembed core（子）の2プロセス構成になる**。子プロセスのLuaから見える`vim.v.argv`には常に`--embed`が入る。headlessは単一プロセス構成でこの形にならないため、argv形状に依存する検証はTUI起動でしか意味を持たない
 - **flatten.nvim(nvim-remote系プラグイン全般)のhookは種別ごとに実行プロセスが違う**。`should_nest`はguest(新規起動したnvim)側、`pre_open`/`post_open`はhost(親neovim)側でRPC経由で実行される。別プロセスのLua VMなので`_G`グローバル変数でこれらの間の状態共有はできない（常にnilになる）。ウィンドウ特定等の状態は、host側フック同士(`pre_open`↔`post_open`)でのみ`_G`共有する
@@ -35,4 +40,4 @@ Claude Code と Codex に同じ種類の情報を送る操作は、既存のキ�
 
 キーマップ競合確認は`:map`/`:nmap`/`:verbose map`。
 
-同じキーを複数のプラグインspecが`keys`で宣言すると、lazy.nvimは最初に登録されたspecのrhsだけを取り込んだloaderを1個作り、残りは`active[id]`に束ねる。どちらが先かは`pairs()`順に依存して起動ごとに変わるため、**衝突を放置すると起動ごとに動作が変わる**。実マッピングのdescがspec側のdescと違っていたらこれを疑う。
+同じモード・同じスコープのキーは、後に定義した方が勝つ。モジュールの読み込み順は`pack.lua`の`modules`で決まり、`config/keymaps.lua`は`pack`の後に読む。バッファローカルのキー(FileType等で登録するもの)はグローバルより優先し、登録の発火順も関係する。実マッピングが期待と違うときは`:verbose map <lhs>`で定義元を見る。

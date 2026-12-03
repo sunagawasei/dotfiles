@@ -31,7 +31,7 @@ nvim colors/ghost-visor.toml
 #### Neovim
 
 ```vim
-:Lazy sync          # プラグインの同期
+:lua vim.pack.update()  # プラグインの更新(通常起動で)
 :source %           # 現在のファイルを再読み込み
 :checkhealth        # ヘルスチェック
 ```
@@ -134,7 +134,7 @@ git push origin main
 ### Neovim
 
 ```vim
-:Lazy sync              # プラグイン同期
+:lua vim.pack.update()    # プラグインの更新(通常起動で)
 :ConformInfo            # フォーマッター情報
 :checkhealth            # 全体のヘルスチェック
 :checkhealth treesitter # Treesitter確認
@@ -174,7 +174,7 @@ npm run build
 ### プラグインが読み込まれない
 
 ```vim
-:Lazy log    # エラーログを確認
+:PackBuild    # build hook(fff・markdown-preview・nvim-treesitter)のやり直し
 :messages    # エラーメッセージを確認
 ```
 

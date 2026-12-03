@@ -18,9 +18,9 @@ This repository contains my personal dotfiles for macOS development tools. The c
 
 ### Text Editors
 
-#### Neovim (LazyVim)
+#### Neovim
 - **Config**: `nvim/init.lua` and `nvim/lua/`
-- **Framework**: LazyVim (pre-configured Neovim setup)
+- **Plugin manager**: built-in `vim.pack` (versions pinned in `nvim/nvim-pack-lock.json`)
 - **Formatter**: Stylua configured in `nvim/stylua.toml`
 - **Features**: Japanese IME support, performance optimizations, AI integration (Copilot)
 - **Documentation**: `nvim/CLAUDE.md` for detailed configuration
@@ -100,7 +100,7 @@ As this is a manually managed dotfiles repository:
 
 ```
 dotfiles/
-├── nvim/               # Neovim configuration (LazyVim)
+├── nvim/               # Neovim configuration
 ├── wezterm/            # WezTerm terminal configuration
 ├── vim/                # Vim configuration (legacy)
 ├── zsh/                # Zsh shell configuration

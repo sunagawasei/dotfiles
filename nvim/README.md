@@ -1,4 +1,3 @@
-# 💤 LazyVim
+# Neovim設定
 
-A starter template for [LazyVim](https://github.com/LazyVim/LazyVim).
-Refer to the [documentation](https://lazyvim.github.io/installation) to get started.
+Neovim 0.12の`vim.pack`で動く個人用設定。構成・プラグインの追加と更新・既知の罠は[CLAUDE.md](CLAUDE.md)を参照する。
