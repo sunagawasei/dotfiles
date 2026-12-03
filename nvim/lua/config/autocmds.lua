@@ -119,8 +119,9 @@ vim.api.nvim_create_autocmd("FileType", {
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = vim.api.nvim_create_augroup("FormatOnSave", { clear = true }),
   callback = function(args)
+    -- plugins.conform が未読込(lock 不一致で省いたセッション)のときは保存を止めない
     -- グローバル設定とバッファローカル設定の両方をチェック
-    if vim.g.autoformat then
+    if package.loaded.conform and vim.g.autoformat then
       -- vim.b.autoformat が明示的に false でない場合のみフォーマット
       if vim.b.autoformat ~= false then
         require("conform").format({
@@ -202,7 +203,12 @@ vim.api.nvim_create_autocmd("TermOpen", {
     local opts = { buffer = 0, silent = true }
     vim.keymap.set("t", "<leader><space>", function()
       vim.cmd("stopinsert")
-      require("fff").find_files({ cwd = vim.fs.root(0, ".git") })
+      -- plugins.fff が binary の有無を確かめる。pack.lua が設定を省いたときは読まない
+      local fff = package.loaded["plugins.fff"]
+      local f = fff and fff.get()
+      if f then
+        f.find_files({ cwd = vim.fs.root(0, ".git") })
+      end
     end, vim.tbl_extend("force", opts, { desc = "Find Files (from terminal)" }))
     vim.keymap.set("t", "<leader>e", function()
       vim.cmd("stopinsert")

@@ -31,10 +31,6 @@ var pairOverrides = map[string]pairOverride{
 		Class:  ClassWaived,
 		Reason: "concealed text is intentionally dimmed",
 	},
-	"nvim.highlight.LazyDimmed": {
-		Class:  ClassWaived,
-		Reason: "Lazy UI marks this content as intentionally dimmed",
-	},
 	"vim.highlight.Conceal": {
 		Class:  ClassWaived,
 		Reason: "concealed text is intentionally dimmed",

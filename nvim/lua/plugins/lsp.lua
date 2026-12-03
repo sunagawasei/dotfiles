@@ -183,71 +183,65 @@ local function set_keys(client, buf)
   end
 end
 
-return {
-  "neovim/nvim-lspconfig",
-  dependencies = { "mason-org/mason.nvim" },
-  config = function()
-    vim.diagnostic.config({
-      underline = false, -- 赤い波線を完全に無効化
-      virtual_text = false, -- インライン診断テキストも無効化
-      signs = true, -- 左側のサインカラムは表示
-      float = {
-        border = "rounded",
-        source = "always",
-      },
-      severity_sort = true,
-      update_in_insert = false,
-    })
+vim.diagnostic.config({
+  underline = false, -- 赤い波線を完全に無効化
+  virtual_text = false, -- インライン診断テキストも無効化
+  signs = true, -- 左側のサインカラムは表示
+  float = {
+    border = "rounded",
+    source = "always",
+  },
+  severity_sort = true,
+  update_in_insert = false,
+})
 
-    vim.lsp.config("*", {
-      capabilities = {
-        workspace = { fileOperations = { didRename = true, willRename = true } },
-      },
-    })
-    for name, config in pairs(servers) do
-      vim.lsp.config(name, config)
+vim.lsp.config("*", {
+  capabilities = {
+    workspace = { fileOperations = { didRename = true, willRename = true } },
+  },
+})
+for name, config in pairs(servers) do
+  vim.lsp.config(name, config)
+end
+vim.lsp.enable(enabled)
+
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("lsp_attach_setup", { clear = true }),
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if not client then
+      return
     end
-    vim.lsp.enable(enabled)
+    local buf = args.buf
+    set_keys(client, buf)
 
-    vim.api.nvim_create_autocmd("LspAttach", {
-      group = vim.api.nvim_create_augroup("lsp_attach_setup", { clear = true }),
-      callback = function(args)
-        local client = vim.lsp.get_client_by_id(args.data.client_id)
-        if not client then
-          return
-        end
-        local buf = args.buf
-        set_keys(client, buf)
+    -- LSP の折りたたみを使えるサーバーは treesitter の折りたたみより優先する
+    if client:supports_method("textDocument/foldingRange", buf) and ts.set_default("foldmethod", "expr") then
+      ts.set_default("foldexpr", "v:lua.vim.lsp.foldexpr()")
+    end
 
-        -- LSP の折りたたみを使えるサーバーは treesitter の折りたたみより優先する
-        if client:supports_method("textDocument/foldingRange", buf) and ts.set_default("foldmethod", "expr") then
-          ts.set_default("foldexpr", "v:lua.vim.lsp.foldexpr()")
-        end
-
-        if client.name == "ruff" then
-          -- hover は pyright に任せる
-          client.server_capabilities.hoverProvider = false
-        elseif client.name == "terraformls" then
-          -- heredoc内のテンプレート補間で負のdeltaStartを返し、nvimのsemantic tokens行跨ぎループが
-          -- 約43億回空回りしてUIが固まる
-          client.server_capabilities.semanticTokensProvider = nil
-        elseif client.name == "gopls" then
-          -- gopls は semanticTokensProvider を返さないので、クライアント側の legend で補う
-          -- https://github.com/golang/go/issues/54531#issuecomment-1464982242
-          local semantic = client.config.capabilities.textDocument.semanticTokens
-          if
-            client.config.init_options
-            and client.config.init_options.semanticTokens
-            and not client.server_capabilities.semanticTokensProvider
-          then
-            client.server_capabilities.semanticTokensProvider = {
-              full = true,
-              legend = { tokenTypes = semantic.tokenTypes, tokenModifiers = semantic.tokenModifiers },
-              range = true,
-            }
-          end
-        end
-      end,
-    })
+    if client.name == "ruff" then
+      -- hover は pyright に任せる
+      client.server_capabilities.hoverProvider = false
+    elseif client.name == "terraformls" then
+      -- heredoc内のテンプレート補間で負のdeltaStartを返し、nvimのsemantic tokens行跨ぎループが
+      -- 約43億回空回りしてUIが固まる
+      client.server_capabilities.semanticTokensProvider = nil
+    elseif client.name == "gopls" then
+      -- gopls は semanticTokensProvider を返さないので、クライアント側の legend で補う
+      -- https://github.com/golang/go/issues/54531#issuecomment-1464982242
+      local semantic = client.config.capabilities.textDocument.semanticTokens
+      if
+        client.config.init_options
+        and client.config.init_options.semanticTokens
+        and not client.server_capabilities.semanticTokensProvider
+      then
+        client.server_capabilities.semanticTokensProvider = {
+          full = true,
+          legend = { tokenTypes = semantic.tokenTypes, tokenModifiers = semantic.tokenModifiers },
+          range = true,
+        }
+      end
+    end
   end,
-}
+})

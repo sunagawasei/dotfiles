@@ -46,8 +46,6 @@ map("i", ";", ";<c-g>u")
 map("x", "<", "<gv")
 map("x", ">", ">gv")
 
-map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
-
 -- ウィンドウ分割
 map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below", remap = true })
 map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right", remap = true })

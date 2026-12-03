@@ -117,9 +117,10 @@ local function ensure_cli(cb)
   end)
 end
 
---- 前提(tree-sitter CLI・C compiler・tar・curl)が揃ったら cb を呼ぶ。揃わなければ通知する
+--- 前提(tree-sitter CLI・C compiler・tar・curl)が揃ったら cb を呼ぶ。揃わなければ fail(なければ通知)へメッセージを渡す
 ---@param cb fun()
-function M.build(cb)
+---@param fail? fun(msg: string) 通知の代わりに呼ぶ。通知を見る人がいない子 nvim の hook 用
+function M.build(cb, fail)
   ensure_cli(function(_, err)
     local ok, health = check()
     if ok then
@@ -134,7 +135,11 @@ function M.build(cb)
     if err then
       lines[#lines + 1] = err
     end
-    vim.notify(table.concat(lines, "\n"), vim.log.levels.ERROR, { title = "nvim-treesitter" })
+    local msg = table.concat(lines, "\n")
+    if fail then
+      return fail(msg)
+    end
+    vim.notify(msg, vim.log.levels.ERROR, { title = "nvim-treesitter" })
   end)
 end
 

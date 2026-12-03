@@ -43,33 +43,22 @@ local function send_to_claude(content, count)
   end)
 end
 
-return {
-  "choplin/code-review.nvim",
-  event = "VeryLazy", -- デフォルトキーマップ(<leader>rc等)を早期に有効化
-  config = function()
-    require("code-review").setup({
-      output = {
-        format = "minimal", -- AI向け簡潔形式
-      },
-    })
-  end,
-  keys = {
-    {
-      "<leader>ra",
-      function()
-        local content, count = format_comments()
-        if not content then
-          return
-        end
-
-        local codex = require("utils.codex_herdr")
-        codex.route(function()
-          send_to_claude(content, count)
-        end, function()
-          codex.send(content)
-        end)
-      end,
-      desc = "Send review to agent",
-    },
+require("code-review").setup({
+  output = {
+    format = "minimal", -- AI向け簡潔形式
   },
-}
+})
+
+vim.keymap.set("n", "<leader>ra", function()
+  local content, count = format_comments()
+  if not content then
+    return
+  end
+
+  local codex = require("utils.codex_herdr")
+  codex.route(function()
+    send_to_claude(content, count)
+  end, function()
+    codex.send(content)
+  end)
+end, { desc = "Send review to agent" })

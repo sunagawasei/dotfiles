@@ -150,7 +150,7 @@ function M.setup_keymaps()
     end,
     desc = "Reference jump keymaps (]] / [[)",
   })
-  -- VeryLazy より前に attach 済みの buffer
+  -- setup 前に attach 済みの buffer
   for _, client in ipairs(vim.lsp.get_clients()) do
     if client:supports_method("textDocument/documentHighlight") then
       for bufnr in pairs(client.attached_buffers) do

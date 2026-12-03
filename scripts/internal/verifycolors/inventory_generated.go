@@ -2671,7 +2671,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:49",
+		Source:     "nvim/lua/plugins/bufferline.lua:40",
 	},
 	{
 		ConsumerID: "nvim.bufferline.buffer_selected",
@@ -2680,7 +2680,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:55",
+		Source:     "nvim/lua/plugins/bufferline.lua:46",
 	},
 	{
 		ConsumerID: "nvim.bufferline.buffer_visible",
@@ -2689,7 +2689,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:54",
+		Source:     "nvim/lua/plugins/bufferline.lua:45",
 	},
 	{
 		ConsumerID: "nvim.bufferline.close_button",
@@ -2698,7 +2698,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:63",
+		Source:     "nvim/lua/plugins/bufferline.lua:54",
 	},
 	{
 		ConsumerID: "nvim.bufferline.close_button_selected",
@@ -2707,7 +2707,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:65",
+		Source:     "nvim/lua/plugins/bufferline.lua:56",
 	},
 	{
 		ConsumerID: "nvim.bufferline.close_button_visible",
@@ -2716,7 +2716,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:64",
+		Source:     "nvim/lua/plugins/bufferline.lua:55",
 	},
 	{
 		ConsumerID: "nvim.bufferline.error",
@@ -2725,7 +2725,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:69",
+		Source:     "nvim/lua/plugins/bufferline.lua:60",
 	},
 	{
 		ConsumerID: "nvim.bufferline.error_selected",
@@ -2734,7 +2734,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:71",
+		Source:     "nvim/lua/plugins/bufferline.lua:62",
 	},
 	{
 		ConsumerID: "nvim.bufferline.error_visible",
@@ -2743,7 +2743,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:70",
+		Source:     "nvim/lua/plugins/bufferline.lua:61",
 	},
 	{
 		ConsumerID: "nvim.bufferline.hint",
@@ -2752,7 +2752,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:75",
+		Source:     "nvim/lua/plugins/bufferline.lua:66",
 	},
 	{
 		ConsumerID: "nvim.bufferline.hint_selected",
@@ -2761,7 +2761,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:77",
+		Source:     "nvim/lua/plugins/bufferline.lua:68",
 	},
 	{
 		ConsumerID: "nvim.bufferline.hint_visible",
@@ -2770,7 +2770,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:76",
+		Source:     "nvim/lua/plugins/bufferline.lua:67",
 	},
 	{
 		ConsumerID: "nvim.bufferline.indicator_selected",
@@ -2779,7 +2779,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:59",
+		Source:     "nvim/lua/plugins/bufferline.lua:50",
 	},
 	{
 		ConsumerID: "nvim.bufferline.info",
@@ -2788,7 +2788,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:78",
+		Source:     "nvim/lua/plugins/bufferline.lua:69",
 	},
 	{
 		ConsumerID: "nvim.bufferline.info_selected",
@@ -2797,7 +2797,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:80",
+		Source:     "nvim/lua/plugins/bufferline.lua:71",
 	},
 	{
 		ConsumerID: "nvim.bufferline.info_visible",
@@ -2806,7 +2806,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:79",
+		Source:     "nvim/lua/plugins/bufferline.lua:70",
 	},
 	{
 		ConsumerID: "nvim.bufferline.modified",
@@ -2815,7 +2815,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:60",
+		Source:     "nvim/lua/plugins/bufferline.lua:51",
 	},
 	{
 		ConsumerID: "nvim.bufferline.modified_selected",
@@ -2824,7 +2824,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:62",
+		Source:     "nvim/lua/plugins/bufferline.lua:53",
 	},
 	{
 		ConsumerID: "nvim.bufferline.modified_visible",
@@ -2833,7 +2833,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:61",
+		Source:     "nvim/lua/plugins/bufferline.lua:52",
 	},
 	{
 		ConsumerID: "nvim.bufferline.numbers",
@@ -2842,7 +2842,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:66",
+		Source:     "nvim/lua/plugins/bufferline.lua:57",
 	},
 	{
 		ConsumerID: "nvim.bufferline.numbers_selected",
@@ -2851,7 +2851,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:68",
+		Source:     "nvim/lua/plugins/bufferline.lua:59",
 	},
 	{
 		ConsumerID: "nvim.bufferline.numbers_visible",
@@ -2860,7 +2860,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:67",
+		Source:     "nvim/lua/plugins/bufferline.lua:58",
 	},
 	{
 		ConsumerID: "nvim.bufferline.offset_separator",
@@ -2869,7 +2869,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:84",
+		Source:     "nvim/lua/plugins/bufferline.lua:75",
 	},
 	{
 		ConsumerID: "nvim.bufferline.pick",
@@ -2878,7 +2878,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:81",
+		Source:     "nvim/lua/plugins/bufferline.lua:72",
 	},
 	{
 		ConsumerID: "nvim.bufferline.pick_selected",
@@ -2887,7 +2887,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:83",
+		Source:     "nvim/lua/plugins/bufferline.lua:74",
 	},
 	{
 		ConsumerID: "nvim.bufferline.pick_visible",
@@ -2896,7 +2896,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:82",
+		Source:     "nvim/lua/plugins/bufferline.lua:73",
 	},
 	{
 		ConsumerID: "nvim.bufferline.separator",
@@ -2905,7 +2905,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:56",
+		Source:     "nvim/lua/plugins/bufferline.lua:47",
 	},
 	{
 		ConsumerID: "nvim.bufferline.separator_selected",
@@ -2914,7 +2914,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:58",
+		Source:     "nvim/lua/plugins/bufferline.lua:49",
 	},
 	{
 		ConsumerID: "nvim.bufferline.separator_visible",
@@ -2923,7 +2923,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:57",
+		Source:     "nvim/lua/plugins/bufferline.lua:48",
 	},
 	{
 		ConsumerID: "nvim.bufferline.tab",
@@ -2932,7 +2932,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:50",
+		Source:     "nvim/lua/plugins/bufferline.lua:41",
 	},
 	{
 		ConsumerID: "nvim.bufferline.tab_selected",
@@ -2941,7 +2941,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:51",
+		Source:     "nvim/lua/plugins/bufferline.lua:42",
 	},
 	{
 		ConsumerID: "nvim.bufferline.tab_separator",
@@ -2950,7 +2950,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:52",
+		Source:     "nvim/lua/plugins/bufferline.lua:43",
 	},
 	{
 		ConsumerID: "nvim.bufferline.tab_separator_selected",
@@ -2959,7 +2959,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:53",
+		Source:     "nvim/lua/plugins/bufferline.lua:44",
 	},
 	{
 		ConsumerID: "nvim.bufferline.trunc_marker",
@@ -2968,7 +2968,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:85",
+		Source:     "nvim/lua/plugins/bufferline.lua:76",
 	},
 	{
 		ConsumerID: "nvim.bufferline.warning",
@@ -2977,7 +2977,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:72",
+		Source:     "nvim/lua/plugins/bufferline.lua:63",
 	},
 	{
 		ConsumerID: "nvim.bufferline.warning_selected",
@@ -2986,7 +2986,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:74",
+		Source:     "nvim/lua/plugins/bufferline.lua:65",
 	},
 	{
 		ConsumerID: "nvim.bufferline.warning_visible",
@@ -2995,7 +2995,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/bufferline.lua:73",
+		Source:     "nvim/lua/plugins/bufferline.lua:64",
 	},
 	{
 		ConsumerID: "nvim.highlight.@boolean",
@@ -3004,7 +3004,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:101",
+		Source:     "nvim/lua/plugins/colorscheme.lua:94",
 	},
 	{
 		ConsumerID: "nvim.highlight.@boolean.yaml",
@@ -3013,7 +3013,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:128",
+		Source:     "nvim/lua/plugins/colorscheme.lua:121",
 	},
 	{
 		ConsumerID: "nvim.highlight.@comment",
@@ -3022,7 +3022,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:102",
+		Source:     "nvim/lua/plugins/colorscheme.lua:95",
 	},
 	{
 		ConsumerID: "nvim.highlight.@constant",
@@ -3031,7 +3031,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:119",
+		Source:     "nvim/lua/plugins/colorscheme.lua:112",
 	},
 	{
 		ConsumerID: "nvim.highlight.@constant.builtin",
@@ -3040,7 +3040,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:120",
+		Source:     "nvim/lua/plugins/colorscheme.lua:113",
 	},
 	{
 		ConsumerID: "nvim.highlight.@constant.builtin.yaml",
@@ -3049,7 +3049,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:130",
+		Source:     "nvim/lua/plugins/colorscheme.lua:123",
 	},
 	{
 		ConsumerID: "nvim.highlight.@field",
@@ -3058,7 +3058,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:118",
+		Source:     "nvim/lua/plugins/colorscheme.lua:111",
 	},
 	{
 		ConsumerID: "nvim.highlight.@function",
@@ -3067,7 +3067,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:103",
+		Source:     "nvim/lua/plugins/colorscheme.lua:96",
 	},
 	{
 		ConsumerID: "nvim.highlight.@function.builtin",
@@ -3076,7 +3076,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:107",
+		Source:     "nvim/lua/plugins/colorscheme.lua:100",
 	},
 	{
 		ConsumerID: "nvim.highlight.@function.call",
@@ -3085,7 +3085,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:104",
+		Source:     "nvim/lua/plugins/colorscheme.lua:97",
 	},
 	{
 		ConsumerID: "nvim.highlight.@function.macro",
@@ -3094,7 +3094,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:108",
+		Source:     "nvim/lua/plugins/colorscheme.lua:101",
 	},
 	{
 		ConsumerID: "nvim.highlight.@function.method",
@@ -3103,7 +3103,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:105",
+		Source:     "nvim/lua/plugins/colorscheme.lua:98",
 	},
 	{
 		ConsumerID: "nvim.highlight.@function.method.call",
@@ -3112,7 +3112,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:106",
+		Source:     "nvim/lua/plugins/colorscheme.lua:99",
 	},
 	{
 		ConsumerID: "nvim.highlight.@keyword",
@@ -3121,7 +3121,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:94",
+		Source:     "nvim/lua/plugins/colorscheme.lua:87",
 	},
 	{
 		ConsumerID: "nvim.highlight.@keyword.function",
@@ -3130,7 +3130,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:95",
+		Source:     "nvim/lua/plugins/colorscheme.lua:88",
 	},
 	{
 		ConsumerID: "nvim.highlight.@keyword.import",
@@ -3139,7 +3139,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:98",
+		Source:     "nvim/lua/plugins/colorscheme.lua:91",
 	},
 	{
 		ConsumerID: "nvim.highlight.@keyword.operator",
@@ -3148,7 +3148,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:96",
+		Source:     "nvim/lua/plugins/colorscheme.lua:89",
 	},
 	{
 		ConsumerID: "nvim.highlight.@keyword.return",
@@ -3157,7 +3157,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:97",
+		Source:     "nvim/lua/plugins/colorscheme.lua:90",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading",
@@ -3166,7 +3166,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:138",
+		Source:     "nvim/lua/plugins/colorscheme.lua:131",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.1",
@@ -3175,7 +3175,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:139",
+		Source:     "nvim/lua/plugins/colorscheme.lua:132",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.1.markdown",
@@ -3184,7 +3184,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:146",
+		Source:     "nvim/lua/plugins/colorscheme.lua:139",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.1.markdown.surface",
@@ -3193,7 +3193,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:146",
+		Source:     "nvim/lua/plugins/colorscheme.lua:139",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.2",
@@ -3202,7 +3202,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:140",
+		Source:     "nvim/lua/plugins/colorscheme.lua:133",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.2.markdown",
@@ -3211,7 +3211,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:147",
+		Source:     "nvim/lua/plugins/colorscheme.lua:140",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.2.markdown.surface",
@@ -3220,7 +3220,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:147",
+		Source:     "nvim/lua/plugins/colorscheme.lua:140",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.3",
@@ -3229,7 +3229,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:141",
+		Source:     "nvim/lua/plugins/colorscheme.lua:134",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.3.markdown",
@@ -3238,7 +3238,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:148",
+		Source:     "nvim/lua/plugins/colorscheme.lua:141",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.3.markdown.surface",
@@ -3247,7 +3247,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:148",
+		Source:     "nvim/lua/plugins/colorscheme.lua:141",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.4",
@@ -3256,7 +3256,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:142",
+		Source:     "nvim/lua/plugins/colorscheme.lua:135",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.4.markdown",
@@ -3265,7 +3265,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:149",
+		Source:     "nvim/lua/plugins/colorscheme.lua:142",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.4.markdown.surface",
@@ -3274,7 +3274,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:149",
+		Source:     "nvim/lua/plugins/colorscheme.lua:142",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.5",
@@ -3283,7 +3283,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:143",
+		Source:     "nvim/lua/plugins/colorscheme.lua:136",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.5.markdown",
@@ -3292,7 +3292,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:150",
+		Source:     "nvim/lua/plugins/colorscheme.lua:143",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.5.markdown.surface",
@@ -3301,7 +3301,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:150",
+		Source:     "nvim/lua/plugins/colorscheme.lua:143",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.6",
@@ -3310,7 +3310,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:144",
+		Source:     "nvim/lua/plugins/colorscheme.lua:137",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.6.markdown",
@@ -3319,7 +3319,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:151",
+		Source:     "nvim/lua/plugins/colorscheme.lua:144",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.heading.6.markdown.surface",
@@ -3328,7 +3328,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:151",
+		Source:     "nvim/lua/plugins/colorscheme.lua:144",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.italic",
@@ -3337,7 +3337,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:198",
+		Source:     "nvim/lua/plugins/colorscheme.lua:191",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.link",
@@ -3346,7 +3346,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:191",
+		Source:     "nvim/lua/plugins/colorscheme.lua:184",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.link.label",
@@ -3355,7 +3355,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:192",
+		Source:     "nvim/lua/plugins/colorscheme.lua:185",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.link.url",
@@ -3364,7 +3364,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:193",
+		Source:     "nvim/lua/plugins/colorscheme.lua:186",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.list",
@@ -3373,7 +3373,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:187",
+		Source:     "nvim/lua/plugins/colorscheme.lua:180",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.list.checked",
@@ -3382,7 +3382,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:189",
+		Source:     "nvim/lua/plugins/colorscheme.lua:182",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.list.markdown",
@@ -3391,7 +3391,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:188",
+		Source:     "nvim/lua/plugins/colorscheme.lua:181",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.list.unchecked",
@@ -3400,7 +3400,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:190",
+		Source:     "nvim/lua/plugins/colorscheme.lua:183",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.quote",
@@ -3409,7 +3409,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:200",
+		Source:     "nvim/lua/plugins/colorscheme.lua:193",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.raw",
@@ -3418,7 +3418,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:194",
+		Source:     "nvim/lua/plugins/colorscheme.lua:187",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.raw.block",
@@ -3427,7 +3427,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:196",
+		Source:     "nvim/lua/plugins/colorscheme.lua:189",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.raw.markdown_inline",
@@ -3436,7 +3436,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:195",
+		Source:     "nvim/lua/plugins/colorscheme.lua:188",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.raw.markdown_inline.surface",
@@ -3445,7 +3445,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:195",
+		Source:     "nvim/lua/plugins/colorscheme.lua:188",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.strikethrough",
@@ -3454,7 +3454,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:199",
+		Source:     "nvim/lua/plugins/colorscheme.lua:192",
 	},
 	{
 		ConsumerID: "nvim.highlight.@markup.strong",
@@ -3463,7 +3463,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:197",
+		Source:     "nvim/lua/plugins/colorscheme.lua:190",
 	},
 	{
 		ConsumerID: "nvim.highlight.@module",
@@ -3472,7 +3472,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:132",
+		Source:     "nvim/lua/plugins/colorscheme.lua:125",
 	},
 	{
 		ConsumerID: "nvim.highlight.@namespace",
@@ -3481,7 +3481,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:131",
+		Source:     "nvim/lua/plugins/colorscheme.lua:124",
 	},
 	{
 		ConsumerID: "nvim.highlight.@number",
@@ -3490,7 +3490,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:100",
+		Source:     "nvim/lua/plugins/colorscheme.lua:93",
 	},
 	{
 		ConsumerID: "nvim.highlight.@number.yaml",
@@ -3499,7 +3499,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:129",
+		Source:     "nvim/lua/plugins/colorscheme.lua:122",
 	},
 	{
 		ConsumerID: "nvim.highlight.@operator",
@@ -3508,7 +3508,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:121",
+		Source:     "nvim/lua/plugins/colorscheme.lua:114",
 	},
 	{
 		ConsumerID: "nvim.highlight.@parameter",
@@ -3517,7 +3517,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:114",
+		Source:     "nvim/lua/plugins/colorscheme.lua:107",
 	},
 	{
 		ConsumerID: "nvim.highlight.@property",
@@ -3526,7 +3526,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:117",
+		Source:     "nvim/lua/plugins/colorscheme.lua:110",
 	},
 	{
 		ConsumerID: "nvim.highlight.@property.yaml",
@@ -3535,7 +3535,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:127",
+		Source:     "nvim/lua/plugins/colorscheme.lua:120",
 	},
 	{
 		ConsumerID: "nvim.highlight.@punctuation",
@@ -3544,7 +3544,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:122",
+		Source:     "nvim/lua/plugins/colorscheme.lua:115",
 	},
 	{
 		ConsumerID: "nvim.highlight.@punctuation.bracket",
@@ -3553,7 +3553,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:123",
+		Source:     "nvim/lua/plugins/colorscheme.lua:116",
 	},
 	{
 		ConsumerID: "nvim.highlight.@punctuation.delimiter",
@@ -3562,7 +3562,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:124",
+		Source:     "nvim/lua/plugins/colorscheme.lua:117",
 	},
 	{
 		ConsumerID: "nvim.highlight.@punctuation.delimiter.yaml",
@@ -3571,7 +3571,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:125",
+		Source:     "nvim/lua/plugins/colorscheme.lua:118",
 	},
 	{
 		ConsumerID: "nvim.highlight.@punctuation.special.markdown",
@@ -3580,7 +3580,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:201",
+		Source:     "nvim/lua/plugins/colorscheme.lua:194",
 	},
 	{
 		ConsumerID: "nvim.highlight.@string",
@@ -3589,7 +3589,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:99",
+		Source:     "nvim/lua/plugins/colorscheme.lua:92",
 	},
 	{
 		ConsumerID: "nvim.highlight.@tag",
@@ -3598,7 +3598,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:133",
+		Source:     "nvim/lua/plugins/colorscheme.lua:126",
 	},
 	{
 		ConsumerID: "nvim.highlight.@tag.attribute",
@@ -3607,7 +3607,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:134",
+		Source:     "nvim/lua/plugins/colorscheme.lua:127",
 	},
 	{
 		ConsumerID: "nvim.highlight.@tag.delimiter",
@@ -3616,7 +3616,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:135",
+		Source:     "nvim/lua/plugins/colorscheme.lua:128",
 	},
 	{
 		ConsumerID: "nvim.highlight.@type",
@@ -3625,7 +3625,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:115",
+		Source:     "nvim/lua/plugins/colorscheme.lua:108",
 	},
 	{
 		ConsumerID: "nvim.highlight.@type.builtin",
@@ -3634,7 +3634,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:116",
+		Source:     "nvim/lua/plugins/colorscheme.lua:109",
 	},
 	{
 		ConsumerID: "nvim.highlight.@variable",
@@ -3643,7 +3643,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:109",
+		Source:     "nvim/lua/plugins/colorscheme.lua:102",
 	},
 	{
 		ConsumerID: "nvim.highlight.@variable.builtin",
@@ -3652,7 +3652,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:110",
+		Source:     "nvim/lua/plugins/colorscheme.lua:103",
 	},
 	{
 		ConsumerID: "nvim.highlight.@variable.member",
@@ -3661,7 +3661,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:111",
+		Source:     "nvim/lua/plugins/colorscheme.lua:104",
 	},
 	{
 		ConsumerID: "nvim.highlight.@variable.parameter",
@@ -3670,7 +3670,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:112",
+		Source:     "nvim/lua/plugins/colorscheme.lua:105",
 	},
 	{
 		ConsumerID: "nvim.highlight.@variable.parameter.builtin",
@@ -3679,7 +3679,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:113",
+		Source:     "nvim/lua/plugins/colorscheme.lua:106",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpDoc",
@@ -3688,7 +3688,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:51",
+		Source:     "nvim/lua/plugins/colorscheme.lua:44",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpDoc.surface",
@@ -3697,7 +3697,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:51",
+		Source:     "nvim/lua/plugins/colorscheme.lua:44",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpDocBorder",
@@ -3706,7 +3706,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:52",
+		Source:     "nvim/lua/plugins/colorscheme.lua:45",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpDocBorder.surface",
@@ -3715,7 +3715,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:52",
+		Source:     "nvim/lua/plugins/colorscheme.lua:45",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpKind",
@@ -3724,7 +3724,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:55",
+		Source:     "nvim/lua/plugins/colorscheme.lua:48",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpKind.surface",
@@ -3733,7 +3733,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:55",
+		Source:     "nvim/lua/plugins/colorscheme.lua:48",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpLabel",
@@ -3742,7 +3742,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:53",
+		Source:     "nvim/lua/plugins/colorscheme.lua:46",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpLabel.surface",
@@ -3751,7 +3751,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:53",
+		Source:     "nvim/lua/plugins/colorscheme.lua:46",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpLabelMatch",
@@ -3760,7 +3760,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:54",
+		Source:     "nvim/lua/plugins/colorscheme.lua:47",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpLabelMatch.surface",
@@ -3769,7 +3769,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:54",
+		Source:     "nvim/lua/plugins/colorscheme.lua:47",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpMenu",
@@ -3778,7 +3778,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:48",
+		Source:     "nvim/lua/plugins/colorscheme.lua:41",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpMenu.surface",
@@ -3787,7 +3787,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:48",
+		Source:     "nvim/lua/plugins/colorscheme.lua:41",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpMenuBorder",
@@ -3796,7 +3796,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:49",
+		Source:     "nvim/lua/plugins/colorscheme.lua:42",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpMenuBorder.surface",
@@ -3805,7 +3805,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:49",
+		Source:     "nvim/lua/plugins/colorscheme.lua:42",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpMenuSelection",
@@ -3814,7 +3814,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:50",
+		Source:     "nvim/lua/plugins/colorscheme.lua:43",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpMenuSelection.surface",
@@ -3823,7 +3823,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:50",
+		Source:     "nvim/lua/plugins/colorscheme.lua:43",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpSource",
@@ -3832,7 +3832,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:56",
+		Source:     "nvim/lua/plugins/colorscheme.lua:49",
 	},
 	{
 		ConsumerID: "nvim.highlight.BlinkCmpSource.surface",
@@ -3841,7 +3841,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:56",
+		Source:     "nvim/lua/plugins/colorscheme.lua:49",
 	},
 	{
 		ConsumerID: "nvim.highlight.Boolean",
@@ -3850,7 +3850,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:33",
+		Source:     "nvim/lua/plugins/colorscheme.lua:26",
 	},
 	{
 		ConsumerID: "nvim.highlight.ColorColumn.surface",
@@ -3859,7 +3859,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:240",
+		Source:     "nvim/lua/plugins/colorscheme.lua:233",
 	},
 	{
 		ConsumerID: "nvim.highlight.Comment",
@@ -3868,7 +3868,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:37",
+		Source:     "nvim/lua/plugins/colorscheme.lua:30",
 	},
 	{
 		ConsumerID: "nvim.highlight.Conceal",
@@ -3877,7 +3877,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:325",
+		Source:     "nvim/lua/plugins/colorscheme.lua:318",
 	},
 	{
 		ConsumerID: "nvim.highlight.Constant",
@@ -3886,7 +3886,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:30",
+		Source:     "nvim/lua/plugins/colorscheme.lua:23",
 	},
 	{
 		ConsumerID: "nvim.highlight.CurSearch",
@@ -3895,7 +3895,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:225",
+		Source:     "nvim/lua/plugins/colorscheme.lua:218",
 	},
 	{
 		ConsumerID: "nvim.highlight.CurSearch.surface",
@@ -3904,7 +3904,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:225",
+		Source:     "nvim/lua/plugins/colorscheme.lua:218",
 	},
 	{
 		ConsumerID: "nvim.highlight.Cursor",
@@ -3913,7 +3913,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:235",
+		Source:     "nvim/lua/plugins/colorscheme.lua:228",
 	},
 	{
 		ConsumerID: "nvim.highlight.Cursor.surface",
@@ -3922,7 +3922,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:235",
+		Source:     "nvim/lua/plugins/colorscheme.lua:228",
 	},
 	{
 		ConsumerID: "nvim.highlight.CursorColumn.surface",
@@ -3931,7 +3931,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:234",
+		Source:     "nvim/lua/plugins/colorscheme.lua:227",
 	},
 	{
 		ConsumerID: "nvim.highlight.CursorIM",
@@ -3940,7 +3940,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:237",
+		Source:     "nvim/lua/plugins/colorscheme.lua:230",
 	},
 	{
 		ConsumerID: "nvim.highlight.CursorIM.surface",
@@ -3949,7 +3949,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:237",
+		Source:     "nvim/lua/plugins/colorscheme.lua:230",
 	},
 	{
 		ConsumerID: "nvim.highlight.CursorLine.surface",
@@ -3958,7 +3958,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:233",
+		Source:     "nvim/lua/plugins/colorscheme.lua:226",
 	},
 	{
 		ConsumerID: "nvim.highlight.CursorLineNr",
@@ -3967,7 +3967,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:398",
+		Source:     "nvim/lua/plugins/colorscheme.lua:370",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticError",
@@ -3976,7 +3976,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:215",
+		Source:     "nvim/lua/plugins/colorscheme.lua:208",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticFloatingError",
@@ -3985,7 +3985,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:255",
+		Source:     "nvim/lua/plugins/colorscheme.lua:248",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticFloatingHint",
@@ -3994,7 +3994,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:258",
+		Source:     "nvim/lua/plugins/colorscheme.lua:251",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticFloatingInfo",
@@ -4003,7 +4003,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:257",
+		Source:     "nvim/lua/plugins/colorscheme.lua:250",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticFloatingWarn",
@@ -4012,7 +4012,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:256",
+		Source:     "nvim/lua/plugins/colorscheme.lua:249",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticHint",
@@ -4021,7 +4021,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:218",
+		Source:     "nvim/lua/plugins/colorscheme.lua:211",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticInfo",
@@ -4030,7 +4030,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:217",
+		Source:     "nvim/lua/plugins/colorscheme.lua:210",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticSignError",
@@ -4039,7 +4039,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:251",
+		Source:     "nvim/lua/plugins/colorscheme.lua:244",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticSignHint",
@@ -4048,7 +4048,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:254",
+		Source:     "nvim/lua/plugins/colorscheme.lua:247",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticSignInfo",
@@ -4057,7 +4057,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:253",
+		Source:     "nvim/lua/plugins/colorscheme.lua:246",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticSignWarn",
@@ -4066,7 +4066,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:252",
+		Source:     "nvim/lua/plugins/colorscheme.lua:245",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticUnderlineError.indicator",
@@ -4076,7 +4076,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "undercurl or underline shape provides a non-color cue",
-		Source:     "nvim/lua/plugins/colorscheme.lua:247",
+		Source:     "nvim/lua/plugins/colorscheme.lua:240",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticUnderlineHint.indicator",
@@ -4086,7 +4086,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "undercurl or underline shape provides a non-color cue",
-		Source:     "nvim/lua/plugins/colorscheme.lua:250",
+		Source:     "nvim/lua/plugins/colorscheme.lua:243",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticUnderlineInfo.indicator",
@@ -4096,7 +4096,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "undercurl or underline shape provides a non-color cue",
-		Source:     "nvim/lua/plugins/colorscheme.lua:249",
+		Source:     "nvim/lua/plugins/colorscheme.lua:242",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticUnderlineWarn.indicator",
@@ -4106,7 +4106,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "undercurl or underline shape provides a non-color cue",
-		Source:     "nvim/lua/plugins/colorscheme.lua:248",
+		Source:     "nvim/lua/plugins/colorscheme.lua:241",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticVirtualTextError",
@@ -4115,7 +4115,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:243",
+		Source:     "nvim/lua/plugins/colorscheme.lua:236",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticVirtualTextHint",
@@ -4124,7 +4124,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:246",
+		Source:     "nvim/lua/plugins/colorscheme.lua:239",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticVirtualTextInfo",
@@ -4133,7 +4133,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:245",
+		Source:     "nvim/lua/plugins/colorscheme.lua:238",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticVirtualTextWarn",
@@ -4142,7 +4142,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:244",
+		Source:     "nvim/lua/plugins/colorscheme.lua:237",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiagnosticWarn",
@@ -4151,7 +4151,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:216",
+		Source:     "nvim/lua/plugins/colorscheme.lua:209",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffAdd",
@@ -4160,7 +4160,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:83",
+		Source:     "nvim/lua/plugins/colorscheme.lua:76",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffAdd.surface",
@@ -4169,7 +4169,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:83",
+		Source:     "nvim/lua/plugins/colorscheme.lua:76",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffChange",
@@ -4178,7 +4178,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:84",
+		Source:     "nvim/lua/plugins/colorscheme.lua:77",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffChange.surface",
@@ -4187,7 +4187,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:84",
+		Source:     "nvim/lua/plugins/colorscheme.lua:77",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffDelete",
@@ -4196,7 +4196,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:85",
+		Source:     "nvim/lua/plugins/colorscheme.lua:78",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffDelete.surface",
@@ -4205,7 +4205,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:85",
+		Source:     "nvim/lua/plugins/colorscheme.lua:78",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffText",
@@ -4214,7 +4214,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:86",
+		Source:     "nvim/lua/plugins/colorscheme.lua:79",
 	},
 	{
 		ConsumerID: "nvim.highlight.DiffText.surface",
@@ -4223,7 +4223,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:86",
+		Source:     "nvim/lua/plugins/colorscheme.lua:79",
 	},
 	{
 		ConsumerID: "nvim.highlight.Directory",
@@ -4232,7 +4232,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:23",
+		Source:     "nvim/lua/plugins/colorscheme.lua:16",
 	},
 	{
 		ConsumerID: "nvim.highlight.ErrorMsg",
@@ -4241,7 +4241,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:220",
+		Source:     "nvim/lua/plugins/colorscheme.lua:213",
 	},
 	{
 		ConsumerID: "nvim.highlight.FloatBorder",
@@ -4250,7 +4250,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:41",
+		Source:     "nvim/lua/plugins/colorscheme.lua:34",
 	},
 	{
 		ConsumerID: "nvim.highlight.FloatBorder.surface",
@@ -4259,7 +4259,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:41",
+		Source:     "nvim/lua/plugins/colorscheme.lua:34",
 	},
 	{
 		ConsumerID: "nvim.highlight.FoldColumn",
@@ -4268,7 +4268,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:399",
+		Source:     "nvim/lua/plugins/colorscheme.lua:371",
 	},
 	{
 		ConsumerID: "nvim.highlight.Folded",
@@ -4277,7 +4277,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:269",
+		Source:     "nvim/lua/plugins/colorscheme.lua:262",
 	},
 	{
 		ConsumerID: "nvim.highlight.Folded.surface",
@@ -4286,7 +4286,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:269",
+		Source:     "nvim/lua/plugins/colorscheme.lua:262",
 	},
 	{
 		ConsumerID: "nvim.highlight.Function",
@@ -4295,7 +4295,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:34",
+		Source:     "nvim/lua/plugins/colorscheme.lua:27",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsAdd",
@@ -4304,7 +4304,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:74",
+		Source:     "nvim/lua/plugins/colorscheme.lua:67",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsAddInline",
@@ -4313,7 +4313,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:89",
+		Source:     "nvim/lua/plugins/colorscheme.lua:82",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsAddInline.surface",
@@ -4322,7 +4322,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:89",
+		Source:     "nvim/lua/plugins/colorscheme.lua:82",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsAddNr",
@@ -4331,7 +4331,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:77",
+		Source:     "nvim/lua/plugins/colorscheme.lua:70",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsChange",
@@ -4340,7 +4340,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:75",
+		Source:     "nvim/lua/plugins/colorscheme.lua:68",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsChangeInline",
@@ -4349,7 +4349,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:90",
+		Source:     "nvim/lua/plugins/colorscheme.lua:83",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsChangeInline.surface",
@@ -4358,7 +4358,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:90",
+		Source:     "nvim/lua/plugins/colorscheme.lua:83",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsChangeNr",
@@ -4367,7 +4367,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:78",
+		Source:     "nvim/lua/plugins/colorscheme.lua:71",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsCurrentLineBlame",
@@ -4376,7 +4376,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:80",
+		Source:     "nvim/lua/plugins/colorscheme.lua:73",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsDelete",
@@ -4385,7 +4385,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:76",
+		Source:     "nvim/lua/plugins/colorscheme.lua:69",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsDeleteInline",
@@ -4394,7 +4394,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:91",
+		Source:     "nvim/lua/plugins/colorscheme.lua:84",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsDeleteInline.surface",
@@ -4403,7 +4403,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:91",
+		Source:     "nvim/lua/plugins/colorscheme.lua:84",
 	},
 	{
 		ConsumerID: "nvim.highlight.GitSignsDeleteNr",
@@ -4412,7 +4412,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:79",
+		Source:     "nvim/lua/plugins/colorscheme.lua:72",
 	},
 	{
 		ConsumerID: "nvim.highlight.Identifier",
@@ -4421,7 +4421,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:26",
+		Source:     "nvim/lua/plugins/colorscheme.lua:19",
 	},
 	{
 		ConsumerID: "nvim.highlight.IncSearch",
@@ -4430,7 +4430,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:224",
+		Source:     "nvim/lua/plugins/colorscheme.lua:217",
 	},
 	{
 		ConsumerID: "nvim.highlight.IncSearch.surface",
@@ -4439,7 +4439,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:224",
+		Source:     "nvim/lua/plugins/colorscheme.lua:217",
 	},
 	{
 		ConsumerID: "nvim.highlight.Keyword",
@@ -4448,187 +4448,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:35",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyButton",
-		Foreground: "foregrounds.subdued",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:335",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyButtonActive",
-		Foreground: "core.darkest_bg",
-		Background: TokenBackground("core.selection_bg"),
-		Class:      "enforced",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:336",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyButtonActive.surface",
-		Foreground: "core.selection_bg",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:336",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyCommit",
-		Foreground: "foregrounds.subdued",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:340",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyCommitType",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:341",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyDimmed",
-		Foreground: "blues_slates.slate_mid",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:342",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyH1",
-		Foreground: "ansi.bright_white",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:337",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyH2",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:338",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyLocal",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:345",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyProgressDone",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:346",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyProgressTodo",
-		Foreground: "teals.border",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:347",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyProp",
-		Foreground: "foregrounds.dim",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:343",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyReasonCmd",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:348",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyReasonEvent",
-		Foreground: "foregrounds.heading",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:349",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyReasonFt",
-		Foreground: "foregrounds.heading",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:350",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyReasonKeys",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:351",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyReasonPlugin",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:352",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyReasonStart",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:353",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazySpecial",
-		Foreground: "teals.bright",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:339",
-	},
-	{
-		ConsumerID: "nvim.highlight.LazyValue",
-		Foreground: "blues_slates.cloud_slate",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:344",
+		Source:     "nvim/lua/plugins/colorscheme.lua:28",
 	},
 	{
 		ConsumerID: "nvim.highlight.LspCodeLens",
@@ -4637,7 +4457,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:265",
+		Source:     "nvim/lua/plugins/colorscheme.lua:258",
 	},
 	{
 		ConsumerID: "nvim.highlight.LspInlayHint",
@@ -4646,7 +4466,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:266",
+		Source:     "nvim/lua/plugins/colorscheme.lua:259",
 	},
 	{
 		ConsumerID: "nvim.highlight.LspReferenceRead.surface",
@@ -4655,7 +4475,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:262",
+		Source:     "nvim/lua/plugins/colorscheme.lua:255",
 	},
 	{
 		ConsumerID: "nvim.highlight.LspReferenceText.surface",
@@ -4664,7 +4484,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:261",
+		Source:     "nvim/lua/plugins/colorscheme.lua:254",
 	},
 	{
 		ConsumerID: "nvim.highlight.LspReferenceWrite.surface",
@@ -4673,7 +4493,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:263",
+		Source:     "nvim/lua/plugins/colorscheme.lua:256",
 	},
 	{
 		ConsumerID: "nvim.highlight.LspSignatureActiveParameter",
@@ -4682,7 +4502,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:264",
+		Source:     "nvim/lua/plugins/colorscheme.lua:257",
 	},
 	{
 		ConsumerID: "nvim.highlight.MatchParen",
@@ -4691,7 +4511,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:227",
+		Source:     "nvim/lua/plugins/colorscheme.lua:220",
 	},
 	{
 		ConsumerID: "nvim.highlight.MatchParen.surface",
@@ -4700,7 +4520,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:227",
+		Source:     "nvim/lua/plugins/colorscheme.lua:220",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsAzure",
@@ -4709,7 +4529,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:63",
+		Source:     "nvim/lua/plugins/colorscheme.lua:56",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsBlue",
@@ -4718,7 +4538,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:64",
+		Source:     "nvim/lua/plugins/colorscheme.lua:57",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsCyan",
@@ -4727,7 +4547,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:65",
+		Source:     "nvim/lua/plugins/colorscheme.lua:58",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsGreen",
@@ -4736,7 +4556,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:66",
+		Source:     "nvim/lua/plugins/colorscheme.lua:59",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsGrey",
@@ -4745,7 +4565,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:67",
+		Source:     "nvim/lua/plugins/colorscheme.lua:60",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsOrange",
@@ -4754,7 +4574,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:68",
+		Source:     "nvim/lua/plugins/colorscheme.lua:61",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsPurple",
@@ -4763,7 +4583,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:69",
+		Source:     "nvim/lua/plugins/colorscheme.lua:62",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsRed",
@@ -4772,7 +4592,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:70",
+		Source:     "nvim/lua/plugins/colorscheme.lua:63",
 	},
 	{
 		ConsumerID: "nvim.highlight.MiniIconsYellow",
@@ -4781,7 +4601,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:71",
+		Source:     "nvim/lua/plugins/colorscheme.lua:64",
 	},
 	{
 		ConsumerID: "nvim.highlight.ModeMsg",
@@ -4790,7 +4610,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:328",
+		Source:     "nvim/lua/plugins/colorscheme.lua:321",
 	},
 	{
 		ConsumerID: "nvim.highlight.MoreMsg",
@@ -4799,7 +4619,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:327",
+		Source:     "nvim/lua/plugins/colorscheme.lua:320",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestAdapterName",
@@ -4808,7 +4628,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:421",
+		Source:     "nvim/lua/plugins/colorscheme.lua:393",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestBorder",
@@ -4817,7 +4637,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:422",
+		Source:     "nvim/lua/plugins/colorscheme.lua:394",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestDir",
@@ -4826,7 +4646,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:423",
+		Source:     "nvim/lua/plugins/colorscheme.lua:395",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestExpandMarker",
@@ -4835,7 +4655,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:427",
+		Source:     "nvim/lua/plugins/colorscheme.lua:399",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestFailed",
@@ -4844,7 +4664,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:416",
+		Source:     "nvim/lua/plugins/colorscheme.lua:388",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestFile",
@@ -4853,7 +4673,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:424",
+		Source:     "nvim/lua/plugins/colorscheme.lua:396",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestFocused",
@@ -4862,7 +4682,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:428",
+		Source:     "nvim/lua/plugins/colorscheme.lua:400",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestIndent",
@@ -4871,7 +4691,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:426",
+		Source:     "nvim/lua/plugins/colorscheme.lua:398",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestMarked",
@@ -4880,7 +4700,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:419",
+		Source:     "nvim/lua/plugins/colorscheme.lua:391",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestNamespace",
@@ -4889,7 +4709,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:425",
+		Source:     "nvim/lua/plugins/colorscheme.lua:397",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestPassed",
@@ -4898,7 +4718,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:415",
+		Source:     "nvim/lua/plugins/colorscheme.lua:387",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestRunning",
@@ -4907,7 +4727,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:417",
+		Source:     "nvim/lua/plugins/colorscheme.lua:389",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestSkipped",
@@ -4916,7 +4736,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:418",
+		Source:     "nvim/lua/plugins/colorscheme.lua:390",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestTarget",
@@ -4925,7 +4745,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:430",
+		Source:     "nvim/lua/plugins/colorscheme.lua:402",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestUnknown",
@@ -4934,7 +4754,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:429",
+		Source:     "nvim/lua/plugins/colorscheme.lua:401",
 	},
 	{
 		ConsumerID: "nvim.highlight.NeotestWinSelect",
@@ -4943,7 +4763,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:420",
+		Source:     "nvim/lua/plugins/colorscheme.lua:392",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceCmdline",
@@ -4952,7 +4772,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:282",
+		Source:     "nvim/lua/plugins/colorscheme.lua:275",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceCmdlineIcon",
@@ -4961,7 +4781,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:283",
+		Source:     "nvim/lua/plugins/colorscheme.lua:276",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceCmdlineIconSearch",
@@ -4970,7 +4790,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:284",
+		Source:     "nvim/lua/plugins/colorscheme.lua:277",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceCmdlinePopupBorder",
@@ -4979,7 +4799,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:286",
+		Source:     "nvim/lua/plugins/colorscheme.lua:279",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceCmdlinePopupTitle",
@@ -4988,7 +4808,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:287",
+		Source:     "nvim/lua/plugins/colorscheme.lua:280",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceConfirmBorder",
@@ -4997,7 +4817,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:289",
+		Source:     "nvim/lua/plugins/colorscheme.lua:282",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoicePopupBorder",
@@ -5006,7 +4826,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:292",
+		Source:     "nvim/lua/plugins/colorscheme.lua:285",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoicePopupmenuBorder",
@@ -5015,7 +4835,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:294",
+		Source:     "nvim/lua/plugins/colorscheme.lua:287",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoicePopupmenuMatch",
@@ -5024,7 +4844,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:295",
+		Source:     "nvim/lua/plugins/colorscheme.lua:288",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoicePopupmenuSelected.surface",
@@ -5033,7 +4853,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:296",
+		Source:     "nvim/lua/plugins/colorscheme.lua:289",
 	},
 	{
 		ConsumerID: "nvim.highlight.NoiceVirtualText",
@@ -5042,7 +4862,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:297",
+		Source:     "nvim/lua/plugins/colorscheme.lua:290",
 	},
 	{
 		ConsumerID: "nvim.highlight.NonText",
@@ -5051,7 +4871,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:322",
+		Source:     "nvim/lua/plugins/colorscheme.lua:315",
 	},
 	{
 		ConsumerID: "nvim.highlight.Normal",
@@ -5060,7 +4880,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:382",
+		Source:     "nvim/lua/plugins/colorscheme.lua:354",
 	},
 	{
 		ConsumerID: "nvim.highlight.NormalFloat",
@@ -5069,7 +4889,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:40",
+		Source:     "nvim/lua/plugins/colorscheme.lua:33",
 	},
 	{
 		ConsumerID: "nvim.highlight.NormalFloat.surface",
@@ -5078,7 +4898,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:40",
+		Source:     "nvim/lua/plugins/colorscheme.lua:33",
 	},
 	{
 		ConsumerID: "nvim.highlight.NormalNC",
@@ -5087,7 +4907,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:383",
+		Source:     "nvim/lua/plugins/colorscheme.lua:355",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyDEBUGBody",
@@ -5096,7 +4916,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:318",
+		Source:     "nvim/lua/plugins/colorscheme.lua:311",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyDEBUGBorder",
@@ -5105,7 +4925,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:303",
+		Source:     "nvim/lua/plugins/colorscheme.lua:296",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyDEBUGIcon",
@@ -5114,7 +4934,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:308",
+		Source:     "nvim/lua/plugins/colorscheme.lua:301",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyDEBUGTitle",
@@ -5123,7 +4943,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:313",
+		Source:     "nvim/lua/plugins/colorscheme.lua:306",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyERRORBody",
@@ -5132,7 +4952,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:315",
+		Source:     "nvim/lua/plugins/colorscheme.lua:308",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyERRORBorder",
@@ -5141,7 +4961,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:300",
+		Source:     "nvim/lua/plugins/colorscheme.lua:293",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyERRORIcon",
@@ -5150,7 +4970,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:305",
+		Source:     "nvim/lua/plugins/colorscheme.lua:298",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyERRORTitle",
@@ -5159,7 +4979,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:310",
+		Source:     "nvim/lua/plugins/colorscheme.lua:303",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyINFOBody",
@@ -5168,7 +4988,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:317",
+		Source:     "nvim/lua/plugins/colorscheme.lua:310",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyINFOBorder",
@@ -5177,7 +4997,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:302",
+		Source:     "nvim/lua/plugins/colorscheme.lua:295",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyINFOIcon",
@@ -5186,7 +5006,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:307",
+		Source:     "nvim/lua/plugins/colorscheme.lua:300",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyINFOTitle",
@@ -5195,7 +5015,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:312",
+		Source:     "nvim/lua/plugins/colorscheme.lua:305",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyTRACEBody",
@@ -5204,7 +5024,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:319",
+		Source:     "nvim/lua/plugins/colorscheme.lua:312",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyTRACEBorder",
@@ -5213,7 +5033,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:304",
+		Source:     "nvim/lua/plugins/colorscheme.lua:297",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyTRACEIcon",
@@ -5222,7 +5042,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:309",
+		Source:     "nvim/lua/plugins/colorscheme.lua:302",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyTRACETitle",
@@ -5231,7 +5051,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:314",
+		Source:     "nvim/lua/plugins/colorscheme.lua:307",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyWARNBody",
@@ -5240,7 +5060,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:316",
+		Source:     "nvim/lua/plugins/colorscheme.lua:309",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyWARNBorder",
@@ -5249,7 +5069,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:301",
+		Source:     "nvim/lua/plugins/colorscheme.lua:294",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyWARNIcon",
@@ -5258,7 +5078,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:306",
+		Source:     "nvim/lua/plugins/colorscheme.lua:299",
 	},
 	{
 		ConsumerID: "nvim.highlight.NotifyWARNTitle",
@@ -5267,7 +5087,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:311",
+		Source:     "nvim/lua/plugins/colorscheme.lua:304",
 	},
 	{
 		ConsumerID: "nvim.highlight.Number",
@@ -5276,7 +5096,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:32",
+		Source:     "nvim/lua/plugins/colorscheme.lua:25",
 	},
 	{
 		ConsumerID: "nvim.highlight.OilDir",
@@ -5285,7 +5105,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:204",
+		Source:     "nvim/lua/plugins/colorscheme.lua:197",
 	},
 	{
 		ConsumerID: "nvim.highlight.OilDirIcon",
@@ -5294,7 +5114,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:205",
+		Source:     "nvim/lua/plugins/colorscheme.lua:198",
 	},
 	{
 		ConsumerID: "nvim.highlight.OilFile",
@@ -5303,7 +5123,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:207",
+		Source:     "nvim/lua/plugins/colorscheme.lua:200",
 	},
 	{
 		ConsumerID: "nvim.highlight.OilLink",
@@ -5312,7 +5132,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:206",
+		Source:     "nvim/lua/plugins/colorscheme.lua:199",
 	},
 	{
 		ConsumerID: "nvim.highlight.Operator",
@@ -5321,7 +5141,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:36",
+		Source:     "nvim/lua/plugins/colorscheme.lua:29",
 	},
 	{
 		ConsumerID: "nvim.highlight.Pmenu",
@@ -5330,7 +5150,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:42",
+		Source:     "nvim/lua/plugins/colorscheme.lua:35",
 	},
 	{
 		ConsumerID: "nvim.highlight.Pmenu.surface",
@@ -5339,7 +5159,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:42",
+		Source:     "nvim/lua/plugins/colorscheme.lua:35",
 	},
 	{
 		ConsumerID: "nvim.highlight.PmenuSbar.surface",
@@ -5348,7 +5168,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:44",
+		Source:     "nvim/lua/plugins/colorscheme.lua:37",
 	},
 	{
 		ConsumerID: "nvim.highlight.PmenuSel",
@@ -5357,7 +5177,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:43",
+		Source:     "nvim/lua/plugins/colorscheme.lua:36",
 	},
 	{
 		ConsumerID: "nvim.highlight.PmenuSel.surface",
@@ -5366,7 +5186,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:43",
+		Source:     "nvim/lua/plugins/colorscheme.lua:36",
 	},
 	{
 		ConsumerID: "nvim.highlight.PmenuThumb.surface",
@@ -5375,7 +5195,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:45",
+		Source:     "nvim/lua/plugins/colorscheme.lua:38",
 	},
 	{
 		ConsumerID: "nvim.highlight.PreProc",
@@ -5384,7 +5204,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:28",
+		Source:     "nvim/lua/plugins/colorscheme.lua:21",
 	},
 	{
 		ConsumerID: "nvim.highlight.Question",
@@ -5393,7 +5213,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:326",
+		Source:     "nvim/lua/plugins/colorscheme.lua:319",
 	},
 	{
 		ConsumerID: "nvim.highlight.QuickFixLine.surface",
@@ -5402,7 +5222,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:330",
+		Source:     "nvim/lua/plugins/colorscheme.lua:323",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownBullet",
@@ -5411,7 +5231,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:174",
+		Source:     "nvim/lua/plugins/colorscheme.lua:167",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownChecked",
@@ -5420,7 +5240,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:175",
+		Source:     "nvim/lua/plugins/colorscheme.lua:168",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownCode.surface",
@@ -5429,7 +5249,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:168",
+		Source:     "nvim/lua/plugins/colorscheme.lua:161",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownCodeInline",
@@ -5438,7 +5258,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:169",
+		Source:     "nvim/lua/plugins/colorscheme.lua:162",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownCodeInline.surface",
@@ -5447,7 +5267,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:169",
+		Source:     "nvim/lua/plugins/colorscheme.lua:162",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownError",
@@ -5456,7 +5276,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:186",
+		Source:     "nvim/lua/plugins/colorscheme.lua:179",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH1",
@@ -5465,7 +5285,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:161",
+		Source:     "nvim/lua/plugins/colorscheme.lua:154",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH1Bg.surface",
@@ -5474,7 +5294,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:154",
+		Source:     "nvim/lua/plugins/colorscheme.lua:147",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH2",
@@ -5483,7 +5303,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:162",
+		Source:     "nvim/lua/plugins/colorscheme.lua:155",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH2Bg.surface",
@@ -5492,7 +5312,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:155",
+		Source:     "nvim/lua/plugins/colorscheme.lua:148",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH3",
@@ -5501,7 +5321,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:163",
+		Source:     "nvim/lua/plugins/colorscheme.lua:156",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH3Bg.surface",
@@ -5510,7 +5330,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:156",
+		Source:     "nvim/lua/plugins/colorscheme.lua:149",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH4",
@@ -5519,7 +5339,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:164",
+		Source:     "nvim/lua/plugins/colorscheme.lua:157",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH4Bg.surface",
@@ -5528,7 +5348,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:157",
+		Source:     "nvim/lua/plugins/colorscheme.lua:150",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH5",
@@ -5537,7 +5357,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:165",
+		Source:     "nvim/lua/plugins/colorscheme.lua:158",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH5Bg.surface",
@@ -5546,7 +5366,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:158",
+		Source:     "nvim/lua/plugins/colorscheme.lua:151",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH6",
@@ -5555,7 +5375,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:166",
+		Source:     "nvim/lua/plugins/colorscheme.lua:159",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownH6Bg.surface",
@@ -5564,7 +5384,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:159",
+		Source:     "nvim/lua/plugins/colorscheme.lua:152",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownHint",
@@ -5573,7 +5393,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:183",
+		Source:     "nvim/lua/plugins/colorscheme.lua:176",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownInfo",
@@ -5582,7 +5402,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:182",
+		Source:     "nvim/lua/plugins/colorscheme.lua:175",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownLink",
@@ -5591,7 +5411,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:179",
+		Source:     "nvim/lua/plugins/colorscheme.lua:172",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownQuote",
@@ -5600,7 +5420,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:180",
+		Source:     "nvim/lua/plugins/colorscheme.lua:173",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownSuccess",
@@ -5609,7 +5429,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:184",
+		Source:     "nvim/lua/plugins/colorscheme.lua:177",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownTableHead",
@@ -5618,7 +5438,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:171",
+		Source:     "nvim/lua/plugins/colorscheme.lua:164",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownTableRow",
@@ -5627,7 +5447,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:172",
+		Source:     "nvim/lua/plugins/colorscheme.lua:165",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownTodo",
@@ -5636,7 +5456,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:177",
+		Source:     "nvim/lua/plugins/colorscheme.lua:170",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownUnchecked",
@@ -5645,7 +5465,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:176",
+		Source:     "nvim/lua/plugins/colorscheme.lua:169",
 	},
 	{
 		ConsumerID: "nvim.highlight.RenderMarkdownWarn",
@@ -5654,7 +5474,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:185",
+		Source:     "nvim/lua/plugins/colorscheme.lua:178",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarError",
@@ -5663,7 +5483,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:435",
+		Source:     "nvim/lua/plugins/colorscheme.lua:407",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarGitAdd",
@@ -5672,7 +5492,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:440",
+		Source:     "nvim/lua/plugins/colorscheme.lua:412",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarGitChange",
@@ -5681,7 +5501,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:441",
+		Source:     "nvim/lua/plugins/colorscheme.lua:413",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarGitDelete",
@@ -5690,7 +5510,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:442",
+		Source:     "nvim/lua/plugins/colorscheme.lua:414",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarHandle.surface",
@@ -5699,7 +5519,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:433",
+		Source:     "nvim/lua/plugins/colorscheme.lua:405",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarHint",
@@ -5708,7 +5528,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:438",
+		Source:     "nvim/lua/plugins/colorscheme.lua:410",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarInfo",
@@ -5717,7 +5537,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:437",
+		Source:     "nvim/lua/plugins/colorscheme.lua:409",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarMisc",
@@ -5726,7 +5546,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:439",
+		Source:     "nvim/lua/plugins/colorscheme.lua:411",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarSearch",
@@ -5735,7 +5555,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:434",
+		Source:     "nvim/lua/plugins/colorscheme.lua:406",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarWarn",
@@ -5744,7 +5564,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:436",
+		Source:     "nvim/lua/plugins/colorscheme.lua:408",
 	},
 	{
 		ConsumerID: "nvim.highlight.Search",
@@ -5753,7 +5573,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:223",
+		Source:     "nvim/lua/plugins/colorscheme.lua:216",
 	},
 	{
 		ConsumerID: "nvim.highlight.Search.surface",
@@ -5762,7 +5582,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:223",
+		Source:     "nvim/lua/plugins/colorscheme.lua:216",
 	},
 	{
 		ConsumerID: "nvim.highlight.Select",
@@ -5771,7 +5591,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:232",
+		Source:     "nvim/lua/plugins/colorscheme.lua:225",
 	},
 	{
 		ConsumerID: "nvim.highlight.Select.surface",
@@ -5780,7 +5600,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:232",
+		Source:     "nvim/lua/plugins/colorscheme.lua:225",
 	},
 	{
 		ConsumerID: "nvim.highlight.Special",
@@ -5789,7 +5609,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:25",
+		Source:     "nvim/lua/plugins/colorscheme.lua:18",
 	},
 	{
 		ConsumerID: "nvim.highlight.SpecialKey",
@@ -5798,7 +5618,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:323",
+		Source:     "nvim/lua/plugins/colorscheme.lua:316",
 	},
 	{
 		ConsumerID: "nvim.highlight.Statement",
@@ -5807,7 +5627,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:27",
+		Source:     "nvim/lua/plugins/colorscheme.lua:20",
 	},
 	{
 		ConsumerID: "nvim.highlight.String",
@@ -5816,7 +5636,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:31",
+		Source:     "nvim/lua/plugins/colorscheme.lua:24",
 	},
 	{
 		ConsumerID: "nvim.highlight.Substitute",
@@ -5825,7 +5645,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:226",
+		Source:     "nvim/lua/plugins/colorscheme.lua:219",
 	},
 	{
 		ConsumerID: "nvim.highlight.Substitute.surface",
@@ -5834,7 +5654,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:226",
+		Source:     "nvim/lua/plugins/colorscheme.lua:219",
 	},
 	{
 		ConsumerID: "nvim.highlight.TabLine",
@@ -5843,7 +5663,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:392",
+		Source:     "nvim/lua/plugins/colorscheme.lua:364",
 	},
 	{
 		ConsumerID: "nvim.highlight.TabLineSel",
@@ -5852,7 +5672,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:393",
+		Source:     "nvim/lua/plugins/colorscheme.lua:365",
 	},
 	{
 		ConsumerID: "nvim.highlight.TermCursor.surface",
@@ -5861,7 +5681,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:238",
+		Source:     "nvim/lua/plugins/colorscheme.lua:231",
 	},
 	{
 		ConsumerID: "nvim.highlight.TermCursorNC.surface",
@@ -5870,7 +5690,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:239",
+		Source:     "nvim/lua/plugins/colorscheme.lua:232",
 	},
 	{
 		ConsumerID: "nvim.highlight.Title",
@@ -5879,7 +5699,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:24",
+		Source:     "nvim/lua/plugins/colorscheme.lua:17",
 	},
 	{
 		ConsumerID: "nvim.highlight.TreesitterContext",
@@ -5888,7 +5708,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:210",
+		Source:     "nvim/lua/plugins/colorscheme.lua:203",
 	},
 	{
 		ConsumerID: "nvim.highlight.TreesitterContext.surface",
@@ -5897,7 +5717,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:210",
+		Source:     "nvim/lua/plugins/colorscheme.lua:203",
 	},
 	{
 		ConsumerID: "nvim.highlight.TreesitterContextBottom.indicator",
@@ -5907,7 +5727,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "undercurl or underline shape provides a non-color cue",
-		Source:     "nvim/lua/plugins/colorscheme.lua:211",
+		Source:     "nvim/lua/plugins/colorscheme.lua:204",
 	},
 	{
 		ConsumerID: "nvim.highlight.TreesitterContextLineNumber",
@@ -5916,7 +5736,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:212",
+		Source:     "nvim/lua/plugins/colorscheme.lua:205",
 	},
 	{
 		ConsumerID: "nvim.highlight.TreesitterContextLineNumber.surface",
@@ -5925,7 +5745,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:212",
+		Source:     "nvim/lua/plugins/colorscheme.lua:205",
 	},
 	{
 		ConsumerID: "nvim.highlight.Type",
@@ -5934,7 +5754,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:29",
+		Source:     "nvim/lua/plugins/colorscheme.lua:22",
 	},
 	{
 		ConsumerID: "nvim.highlight.Visual",
@@ -5943,7 +5763,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:230",
+		Source:     "nvim/lua/plugins/colorscheme.lua:223",
 	},
 	{
 		ConsumerID: "nvim.highlight.Visual.surface",
@@ -5952,7 +5772,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:230",
+		Source:     "nvim/lua/plugins/colorscheme.lua:223",
 	},
 	{
 		ConsumerID: "nvim.highlight.VisualNOS",
@@ -5961,7 +5781,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:231",
+		Source:     "nvim/lua/plugins/colorscheme.lua:224",
 	},
 	{
 		ConsumerID: "nvim.highlight.VisualNOS.surface",
@@ -5970,7 +5790,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:231",
+		Source:     "nvim/lua/plugins/colorscheme.lua:224",
 	},
 	{
 		ConsumerID: "nvim.highlight.WarningMsg",
@@ -5979,7 +5799,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:219",
+		Source:     "nvim/lua/plugins/colorscheme.lua:212",
 	},
 	{
 		ConsumerID: "nvim.highlight.WhichKey",
@@ -5988,7 +5808,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:273",
+		Source:     "nvim/lua/plugins/colorscheme.lua:266",
 	},
 	{
 		ConsumerID: "nvim.highlight.WhichKeyBorder",
@@ -5997,7 +5817,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:278",
+		Source:     "nvim/lua/plugins/colorscheme.lua:271",
 	},
 	{
 		ConsumerID: "nvim.highlight.WhichKeyDesc",
@@ -6006,7 +5826,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:275",
+		Source:     "nvim/lua/plugins/colorscheme.lua:268",
 	},
 	{
 		ConsumerID: "nvim.highlight.WhichKeyGroup",
@@ -6015,7 +5835,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:274",
+		Source:     "nvim/lua/plugins/colorscheme.lua:267",
 	},
 	{
 		ConsumerID: "nvim.highlight.WhichKeySeparator",
@@ -6024,7 +5844,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:276",
+		Source:     "nvim/lua/plugins/colorscheme.lua:269",
 	},
 	{
 		ConsumerID: "nvim.highlight.WhichKeyValue",
@@ -6033,7 +5853,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:279",
+		Source:     "nvim/lua/plugins/colorscheme.lua:272",
 	},
 	{
 		ConsumerID: "nvim.highlight.Whitespace",
@@ -6042,7 +5862,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:324",
+		Source:     "nvim/lua/plugins/colorscheme.lua:317",
 	},
 	{
 		ConsumerID: "nvim.highlight.WildMenu",
@@ -6051,7 +5871,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:329",
+		Source:     "nvim/lua/plugins/colorscheme.lua:322",
 	},
 	{
 		ConsumerID: "nvim.highlight.WildMenu.surface",
@@ -6060,7 +5880,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:329",
+		Source:     "nvim/lua/plugins/colorscheme.lua:322",
 	},
 	{
 		ConsumerID: "nvim.highlight.WinBar",
@@ -6069,7 +5889,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:331",
+		Source:     "nvim/lua/plugins/colorscheme.lua:324",
 	},
 	{
 		ConsumerID: "nvim.highlight.WinBarNC",
@@ -6078,7 +5898,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:332",
+		Source:     "nvim/lua/plugins/colorscheme.lua:325",
 	},
 	{
 		ConsumerID: "nvim.highlight.lCursor",
@@ -6087,7 +5907,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:236",
+		Source:     "nvim/lua/plugins/colorscheme.lua:229",
 	},
 	{
 		ConsumerID: "nvim.highlight.lCursor.surface",
@@ -6096,7 +5916,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:236",
+		Source:     "nvim/lua/plugins/colorscheme.lua:229",
 	},
 	{
 		ConsumerID: "nvim.lualine.command.a",
@@ -6105,7 +5925,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:44",
+		Source:     "nvim/lua/plugins/lualine.lua:40",
 	},
 	{
 		ConsumerID: "nvim.lualine.command.a.surface",
@@ -6114,7 +5934,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/lualine.lua:44",
+		Source:     "nvim/lua/plugins/lualine.lua:40",
 	},
 	{
 		ConsumerID: "nvim.lualine.command.b",
@@ -6123,7 +5943,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:45",
+		Source:     "nvim/lua/plugins/lualine.lua:41",
 	},
 	{
 		ConsumerID: "nvim.lualine.command.c",
@@ -6132,7 +5952,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:46",
+		Source:     "nvim/lua/plugins/lualine.lua:42",
 	},
 	{
 		ConsumerID: "nvim.lualine.diff.added",
@@ -6141,7 +5961,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:92",
+		Source:     "nvim/lua/plugins/lualine.lua:88",
 	},
 	{
 		ConsumerID: "nvim.lualine.diff.modified",
@@ -6150,7 +5970,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:93",
+		Source:     "nvim/lua/plugins/lualine.lua:89",
 	},
 	{
 		ConsumerID: "nvim.lualine.diff.removed",
@@ -6159,7 +5979,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:94",
+		Source:     "nvim/lua/plugins/lualine.lua:90",
 	},
 	{
 		ConsumerID: "nvim.lualine.inactive.a",
@@ -6168,7 +5988,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:54",
+		Source:     "nvim/lua/plugins/lualine.lua:50",
 	},
 	{
 		ConsumerID: "nvim.lualine.inactive.b",
@@ -6177,7 +5997,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:55",
+		Source:     "nvim/lua/plugins/lualine.lua:51",
 	},
 	{
 		ConsumerID: "nvim.lualine.inactive.c",
@@ -6186,7 +6006,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:56",
+		Source:     "nvim/lua/plugins/lualine.lua:52",
 	},
 	{
 		ConsumerID: "nvim.lualine.insert.a",
@@ -6195,7 +6015,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:29",
+		Source:     "nvim/lua/plugins/lualine.lua:25",
 	},
 	{
 		ConsumerID: "nvim.lualine.insert.a.surface",
@@ -6204,7 +6024,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/lualine.lua:29",
+		Source:     "nvim/lua/plugins/lualine.lua:25",
 	},
 	{
 		ConsumerID: "nvim.lualine.insert.b",
@@ -6213,7 +6033,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:30",
+		Source:     "nvim/lua/plugins/lualine.lua:26",
 	},
 	{
 		ConsumerID: "nvim.lualine.insert.c",
@@ -6222,7 +6042,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:31",
+		Source:     "nvim/lua/plugins/lualine.lua:27",
 	},
 	{
 		ConsumerID: "nvim.lualine.normal.a",
@@ -6231,7 +6051,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:24",
+		Source:     "nvim/lua/plugins/lualine.lua:20",
 	},
 	{
 		ConsumerID: "nvim.lualine.normal.a.surface",
@@ -6240,7 +6060,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/lualine.lua:24",
+		Source:     "nvim/lua/plugins/lualine.lua:20",
 	},
 	{
 		ConsumerID: "nvim.lualine.normal.b",
@@ -6249,7 +6069,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:25",
+		Source:     "nvim/lua/plugins/lualine.lua:21",
 	},
 	{
 		ConsumerID: "nvim.lualine.normal.c",
@@ -6258,7 +6078,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:26",
+		Source:     "nvim/lua/plugins/lualine.lua:22",
 	},
 	{
 		ConsumerID: "nvim.lualine.replace.a",
@@ -6267,7 +6087,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:39",
+		Source:     "nvim/lua/plugins/lualine.lua:35",
 	},
 	{
 		ConsumerID: "nvim.lualine.replace.a.surface",
@@ -6276,7 +6096,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/lualine.lua:39",
+		Source:     "nvim/lua/plugins/lualine.lua:35",
 	},
 	{
 		ConsumerID: "nvim.lualine.replace.b",
@@ -6285,7 +6105,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:40",
+		Source:     "nvim/lua/plugins/lualine.lua:36",
 	},
 	{
 		ConsumerID: "nvim.lualine.replace.c",
@@ -6294,7 +6114,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:41",
+		Source:     "nvim/lua/plugins/lualine.lua:37",
 	},
 	{
 		ConsumerID: "nvim.lualine.terminal.a",
@@ -6303,7 +6123,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:49",
+		Source:     "nvim/lua/plugins/lualine.lua:45",
 	},
 	{
 		ConsumerID: "nvim.lualine.terminal.a.surface",
@@ -6312,7 +6132,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/lualine.lua:49",
+		Source:     "nvim/lua/plugins/lualine.lua:45",
 	},
 	{
 		ConsumerID: "nvim.lualine.terminal.b",
@@ -6321,7 +6141,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:50",
+		Source:     "nvim/lua/plugins/lualine.lua:46",
 	},
 	{
 		ConsumerID: "nvim.lualine.terminal.c",
@@ -6330,7 +6150,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:51",
+		Source:     "nvim/lua/plugins/lualine.lua:47",
 	},
 	{
 		ConsumerID: "nvim.lualine.visual.a",
@@ -6339,7 +6159,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:34",
+		Source:     "nvim/lua/plugins/lualine.lua:30",
 	},
 	{
 		ConsumerID: "nvim.lualine.visual.a.surface",
@@ -6348,7 +6168,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/lualine.lua:34",
+		Source:     "nvim/lua/plugins/lualine.lua:30",
 	},
 	{
 		ConsumerID: "nvim.lualine.visual.b",
@@ -6357,7 +6177,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:35",
+		Source:     "nvim/lua/plugins/lualine.lua:31",
 	},
 	{
 		ConsumerID: "nvim.lualine.visual.c",
@@ -6366,7 +6186,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/lualine.lua:36",
+		Source:     "nvim/lua/plugins/lualine.lua:32",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs",
@@ -6754,7 +6574,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:19",
+		Source:     "nvim/lua/plugins/scrollbar.lua:11",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.GitChange",
@@ -6764,7 +6584,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:20",
+		Source:     "nvim/lua/plugins/scrollbar.lua:12",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.GitDelete",
@@ -6774,7 +6594,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:21",
+		Source:     "nvim/lua/plugins/scrollbar.lua:13",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.error",
@@ -6784,7 +6604,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:14",
+		Source:     "nvim/lua/plugins/scrollbar.lua:6",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.handle",
@@ -6793,7 +6613,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "nvim/lua/plugins/scrollbar.lua:12",
+		Source:     "nvim/lua/plugins/scrollbar.lua:4",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.hint",
@@ -6803,7 +6623,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:17",
+		Source:     "nvim/lua/plugins/scrollbar.lua:9",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.info",
@@ -6813,7 +6633,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:16",
+		Source:     "nvim/lua/plugins/scrollbar.lua:8",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.misc",
@@ -6823,7 +6643,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:18",
+		Source:     "nvim/lua/plugins/scrollbar.lua:10",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.search",
@@ -6833,7 +6653,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:13",
+		Source:     "nvim/lua/plugins/scrollbar.lua:5",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.warn",
@@ -6843,7 +6663,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:15",
+		Source:     "nvim/lua/plugins/scrollbar.lua:7",
 	},
 	{
 		ConsumerID: "nvim.terminal.color0",
@@ -6852,7 +6672,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:362",
+		Source:     "nvim/lua/plugins/colorscheme.lua:334",
 	},
 	{
 		ConsumerID: "nvim.terminal.color1",
@@ -6861,7 +6681,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:363",
+		Source:     "nvim/lua/plugins/colorscheme.lua:335",
 	},
 	{
 		ConsumerID: "nvim.terminal.color10",
@@ -6870,7 +6690,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:372",
+		Source:     "nvim/lua/plugins/colorscheme.lua:344",
 	},
 	{
 		ConsumerID: "nvim.terminal.color11",
@@ -6879,7 +6699,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:373",
+		Source:     "nvim/lua/plugins/colorscheme.lua:345",
 	},
 	{
 		ConsumerID: "nvim.terminal.color12",
@@ -6888,7 +6708,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:374",
+		Source:     "nvim/lua/plugins/colorscheme.lua:346",
 	},
 	{
 		ConsumerID: "nvim.terminal.color13",
@@ -6897,7 +6717,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:375",
+		Source:     "nvim/lua/plugins/colorscheme.lua:347",
 	},
 	{
 		ConsumerID: "nvim.terminal.color14",
@@ -6906,7 +6726,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:376",
+		Source:     "nvim/lua/plugins/colorscheme.lua:348",
 	},
 	{
 		ConsumerID: "nvim.terminal.color15",
@@ -6915,7 +6735,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:377",
+		Source:     "nvim/lua/plugins/colorscheme.lua:349",
 	},
 	{
 		ConsumerID: "nvim.terminal.color2",
@@ -6924,7 +6744,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:364",
+		Source:     "nvim/lua/plugins/colorscheme.lua:336",
 	},
 	{
 		ConsumerID: "nvim.terminal.color3",
@@ -6933,7 +6753,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:365",
+		Source:     "nvim/lua/plugins/colorscheme.lua:337",
 	},
 	{
 		ConsumerID: "nvim.terminal.color4",
@@ -6942,7 +6762,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:366",
+		Source:     "nvim/lua/plugins/colorscheme.lua:338",
 	},
 	{
 		ConsumerID: "nvim.terminal.color5",
@@ -6951,7 +6771,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:367",
+		Source:     "nvim/lua/plugins/colorscheme.lua:339",
 	},
 	{
 		ConsumerID: "nvim.terminal.color6",
@@ -6960,7 +6780,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:368",
+		Source:     "nvim/lua/plugins/colorscheme.lua:340",
 	},
 	{
 		ConsumerID: "nvim.terminal.color7",
@@ -6969,7 +6789,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:369",
+		Source:     "nvim/lua/plugins/colorscheme.lua:341",
 	},
 	{
 		ConsumerID: "nvim.terminal.color8",
@@ -6978,7 +6798,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:370",
+		Source:     "nvim/lua/plugins/colorscheme.lua:342",
 	},
 	{
 		ConsumerID: "nvim.terminal.color9",
@@ -6987,7 +6807,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "nvim/lua/plugins/colorscheme.lua:371",
+		Source:     "nvim/lua/plugins/colorscheme.lua:343",
 	},
 	{
 		ConsumerID: "statusline.busy.background",

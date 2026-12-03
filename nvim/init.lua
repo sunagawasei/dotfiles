@@ -1,4 +1,4 @@
--- Leader key設定を最優先で実行（lazy.nvim読み込み前に必須）
+-- Leader key設定を最優先で実行（プラグイン読込前に必須）
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
@@ -13,8 +13,8 @@ end
 
 require("config.options")
 
--- bootstrap lazy.nvim and the plugins
-require("config.lazy")
+-- プラグインの導入(vim.pack)と設定モジュールの読込
+require("config.pack")
 
 require("config.keymaps")
 require("config.autocmds")

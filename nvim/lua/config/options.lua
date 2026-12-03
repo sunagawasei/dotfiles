@@ -1,4 +1,4 @@
--- lazy.nvim の起動前に読み込む(init.lua)
+-- プラグインの読み込み前に実行する(init.lua)
 vim.g.autoformat = true -- 保存時の自動整形(config/autocmds.lua の FormatOnSave が参照する)
 
 -- markdown の ftplugin によるインデント設定を使わない

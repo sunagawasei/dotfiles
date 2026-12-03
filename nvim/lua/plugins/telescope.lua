@@ -104,44 +104,27 @@ local function document_symbols()
   require("telescope.builtin").lsp_document_symbols(opts)
 end
 
-return {
-  "nvim-telescope/telescope.nvim",
-  dependencies = { "nvim-lua/plenary.nvim" },
-  cmd = "Telescope",
-  keys = {
-    {
-      "<leader>ss",
-      document_symbols,
-      desc = "LSP Symbols (Telescope)",
-    },
-    {
-      "<leader>mo",
-      document_symbols,
-      ft = "markdown",
-      desc = "Markdown outline",
-    },
-    {
-      "<leader>gl",
-      function()
-        require("telescope.builtin").git_commits({ cwd = vim.fs.root(0, ".git") })
-      end,
-      desc = "Git Log",
-    },
-    {
-      "<leader>:",
-      function()
-        require("telescope.builtin").command_history()
-      end,
-      desc = "Command History (Telescope)",
-    },
-    {
-      "<leader>sh",
-      function()
-        require("telescope.builtin").help_tags()
-      end,
-      desc = "Help Pages (Telescope)",
-    },
-  },
-  -- 既定の preview_cutoff = 120 だと 120桁未満の幅でプレビューが畳まれる
-  opts = { defaults = { layout_config = { horizontal = { preview_cutoff = 1 } } } },
-}
+-- 既定の preview_cutoff = 120 だと 120桁未満の幅でプレビューが畳まれる
+require("telescope").setup({ defaults = { layout_config = { horizontal = { preview_cutoff = 1 } } } })
+
+vim.keymap.set("n", "<leader>ss", document_symbols, { desc = "LSP Symbols (Telescope)" })
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("telescope_keys", { clear = true }),
+  pattern = "markdown",
+  callback = function(ev)
+    vim.keymap.set("n", "<leader>mo", document_symbols, { buffer = ev.buf, desc = "Markdown outline" })
+  end,
+})
+
+vim.keymap.set("n", "<leader>gl", function()
+  require("telescope.builtin").git_commits({ cwd = vim.fs.root(0, ".git") })
+end, { desc = "Git Log" })
+
+vim.keymap.set("n", "<leader>:", function()
+  require("telescope.builtin").command_history()
+end, { desc = "Command History (Telescope)" })
+
+vim.keymap.set("n", "<leader>sh", function()
+  require("telescope.builtin").help_tags()
+end, { desc = "Help Pages (Telescope)" })

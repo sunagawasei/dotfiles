@@ -1,1 +1,1 @@
-return { "qvalentin/helm-ls.nvim", ft = "helm" }
+-- ftplugin(commentstring と % のジャンプ)だけで動く。setup は不要

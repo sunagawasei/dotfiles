@@ -406,19 +406,18 @@ function M.setup()
   end
   did_setup = true
 
+  -- プラグインは全部起動時に読むので、読み込み済みの一覧を初回に1度だけ記録する
   local function initial_build()
     pcall(rebuild_global_registry)
     pcall(rebuild_buf_registry)
-    -- setup前(lazy.nvim起動シーケンス中)に既にロード済みのプラグインはLazyLoadを
-    -- 一度も発火しないため、ここで一括して初回記録する
     pcall(function()
-      local ok, lazy = pcall(require, "lazy")
-      if not ok then
+      -- lock と一覧が食い違うときは vim.pack を呼ばない(get が lock の src から clone する)
+      if vim.g.pack_lock_mismatch then
         return
       end
-      for _, p in ipairs(lazy.plugins()) do
-        if p._ and p._.loaded then
-          record_plugin_load(p.name)
+      for _, p in ipairs(vim.pack.get(nil, { info = false })) do
+        if p.active then
+          record_plugin_load(p.spec.name)
         end
       end
     end)
@@ -426,24 +425,7 @@ function M.setup()
 
   local group = vim.api.nvim_create_augroup("usage_tracker", { clear = true })
 
-  vim.api.nvim_create_autocmd("User", {
-    group = group,
-    pattern = "VeryLazy",
-    once = true,
-    callback = initial_build,
-  })
-  -- 引数無し起動(`nvim`単体)だとVeryLazyがこのsetup呼び出し中に発火済みで
-  -- 上のautocmd登録が間に合わないため、次tickでの初回構築を保険として掛ける
   vim.schedule(initial_build)
-
-  vim.api.nvim_create_autocmd("User", {
-    group = group,
-    pattern = "LazyLoad",
-    callback = function(ev)
-      pcall(rebuild_global_registry)
-      record_plugin_load(ev.data)
-    end,
-  })
 
   vim.api.nvim_create_autocmd("BufEnter", {
     group = group,
