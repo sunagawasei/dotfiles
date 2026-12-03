@@ -467,7 +467,7 @@
   "skipAutoPermissionPrompt": true,
   "statusLine": {
     "command": "~/.config/claude/statusline.sh",
-    "refreshInterval": 5,
+    "refreshInterval": 1,
     "type": "command"
   },
   "syntaxHighlightingDisabled": false,
