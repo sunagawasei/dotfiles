@@ -109,3 +109,8 @@ herdr pane run "$PANE" 'テスト指示（1行）' && sleep 2 && herdr pane send
 - `herdr agent start <name> --kind codex` は、codex が未信頼のフォルダだと「Trust this folder?」の選択画面で止まり、`agent_not_ready`(blocked during startup)を返す。保存される設定なので、選ぶ前にユーザーの了承を取る
 - 了承後は `herdr pane send-keys <pane> enter` だけを送り、`agent read` で画面が入力欄に変わったことを確かめてから依頼を送る。画面が古いまま見えても**選択肢の番号キーを追送しない**。番号は信頼確認を抜けた後の入力欄に届き、そのまま依頼として送信された(実例: 「1」+Enter が codex への依頼になった)
 - codex の入力欄は Vim モードのことがあり、`esc` は実行中の処理を止めず Insert→Normal に切り替わるだけだった。誤送信を止めたいときは esc に頼らず、訂正文を添えた依頼を送り直す
+
+## working 中の agent へ prompt した直後は `recent-unwrapped` に出ない（実践知見 2026-12-03）
+
+- 相手が `working` のとき、`herdr agent prompt` は `agent_prompted` を返すが、`agent read --source recent-unwrapped` には送った文面がしばらく現れない（`grep` が0件になる）。送信失敗と判断しない
+- 着弾の確認は `--source visible`（または `detection`）で読む。入力欄に送った文面が出ていれば届いている
