@@ -1,0 +1,40 @@
+-- a/i テキストオブジェクトの拡張(引数・関数呼び出し・クォート・括弧)
+return {
+  "nvim-mini/mini.ai",
+  event = "VeryLazy",
+  opts = function()
+    local ai = require("mini.ai")
+    return {
+      n_lines = 500,
+      custom_textobjects = {
+        o = ai.gen_spec.treesitter({ -- code block
+          a = { "@block.outer", "@conditional.outer", "@loop.outer" },
+          i = { "@block.inner", "@conditional.inner", "@loop.inner" },
+        }),
+        f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }), -- function
+        c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }), -- class
+        t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" }, -- tags
+        d = { "%f[%d]%d+" }, -- digits
+        e = { -- Word with case
+          { "%u[%l%d]+%f[^%l%d]", "%f[%S][%l%d]+%f[^%l%d]", "%f[%P][%l%d]+%f[^%l%d]", "^[%l%d]+%f[^%l%d]" },
+          "^().*()$",
+        },
+        g = function(ai_type) -- buffer
+          local start_line, end_line = 1, vim.fn.line("$")
+          if ai_type == "i" then
+            -- i は先頭と末尾の空行を除く
+            local first, last = vim.fn.nextnonblank(start_line), vim.fn.prevnonblank(end_line)
+            if first == 0 or last == 0 then
+              return { from = { line = start_line, col = 1 } }
+            end
+            start_line, end_line = first, last
+          end
+          local to_col = math.max(vim.fn.getline(end_line):len(), 1)
+          return { from = { line = start_line, col = 1 }, to = { line = end_line, col = to_col } }
+        end,
+        u = ai.gen_spec.function_call(), -- u for "Usage"
+        U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }), -- without dot in function name
+      },
+    }
+  end,
+}

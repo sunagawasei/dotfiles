@@ -1,6 +1,65 @@
--- Keymaps are automatically loaded on the VeryLazy event
--- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
--- Add any additional keymaps here
+local map = vim.keymap.set
+
+-- 表示行単位で上下に動く(カウント指定時は論理行)
+map({ "n", "x" }, "j", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
+map({ "n", "x" }, "<Down>", "v:count == 0 ? 'gj' : 'j'", { desc = "Down", expr = true, silent = true })
+map({ "n", "x" }, "k", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
+map({ "n", "x" }, "<Up>", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, silent = true })
+
+-- ウィンドウ移動
+map("n", "<C-h>", "<C-w>h", { desc = "Go to Left Window", remap = true })
+map("n", "<C-j>", "<C-w>j", { desc = "Go to Lower Window", remap = true })
+map("n", "<C-k>", "<C-w>k", { desc = "Go to Upper Window", remap = true })
+map("n", "<C-l>", "<C-w>l", { desc = "Go to Right Window", remap = true })
+
+-- 行の移動
+map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move Down" })
+map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move Up" })
+map("x", "<A-j>", ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv", { desc = "Move Down" })
+map("x", "<A-k>", ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv", { desc = "Move Up" })
+
+map("n", "<leader>bb", "<cmd>e #<cr>", { desc = "Switch to Other Buffer" })
+
+-- Esc で検索ハイライトとスニペットのジャンプ状態を消す
+map({ "i", "n", "s" }, "<esc>", function()
+  vim.cmd("noh")
+  if vim.snippet.active() then
+    vim.snippet.stop()
+  end
+  return "<esc>"
+end, { expr = true, desc = "Escape and Clear hlsearch" })
+
+-- 検索方向に関わらず n は前方、N は後方へ進む
+map("n", "n", "'Nn'[v:searchforward].'zv'", { expr = true, desc = "Next Search Result" })
+map("x", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("o", "n", "'Nn'[v:searchforward]", { expr = true, desc = "Next Search Result" })
+map("n", "N", "'nN'[v:searchforward].'zv'", { expr = true, desc = "Prev Search Result" })
+map("x", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+map("o", "N", "'nN'[v:searchforward]", { expr = true, desc = "Prev Search Result" })
+
+-- 挿入モードの undo の区切りを足す
+map("i", ",", ",<c-g>u")
+map("i", ".", ".<c-g>u")
+map("i", ";", ";<c-g>u")
+
+-- インデント後も選択を維持する
+map("x", "<", "<gv")
+map("x", ">", ">gv")
+
+map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Lazy" })
+
+-- ウィンドウ分割
+map("n", "<leader>-", "<C-W>s", { desc = "Split Window Below", remap = true })
+map("n", "<leader>|", "<C-W>v", { desc = "Split Window Right", remap = true })
+
+-- タブ
+map("n", "<leader><tab>l", "<cmd>tablast<cr>", { desc = "Last Tab" })
+map("n", "<leader><tab>o", "<cmd>tabonly<cr>", { desc = "Close Other Tabs" })
+map("n", "<leader><tab>f", "<cmd>tabfirst<cr>", { desc = "First Tab" })
+map("n", "<leader><tab><tab>", "<cmd>tabnew<cr>", { desc = "New Tab" })
+map("n", "<leader><tab>]", "<cmd>tabnext<cr>", { desc = "Next Tab" })
+map("n", "<leader><tab>d", "<cmd>tabclose<cr>", { desc = "Close Tab" })
+map("n", "<leader><tab>[", "<cmd>tabprevious<cr>", { desc = "Previous Tab" })
 
 vim.keymap.set("n", "<leader>gA", "<cmd>Pipeline<cr>", { desc = "GitHub Actions" })
 
@@ -13,8 +72,12 @@ require("utils.codex_herdr").setup_keymaps()
 vim.keymap.set("n", "gl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 
 -- 診断間の移動
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Previous diagnostic" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Next diagnostic" })
+vim.keymap.set("n", "[d", function()
+  vim.diagnostic.jump({ count = -vim.v.count1, float = true })
+end, { desc = "Previous diagnostic" })
+vim.keymap.set("n", "]d", function()
+  vim.diagnostic.jump({ count = vim.v.count1, float = true })
+end, { desc = "Next diagnostic" })
 
 -- 診断メッセージコピー関数
 local function copy_diagnostics()
@@ -247,45 +310,6 @@ vim.keymap.set({ "n", "v" }, "<leader>yl", function()
   vim.notify("Copied GitHub line URL: " .. link, vim.log.levels.INFO)
 end, { desc = "Yank GitHub line URL" })
 
--- LazyVim標準のうち1ヶ月の実測で未使用だったものを削除する。
--- 上流の定義が変わったら気づけるよう、不在時は黙って通らず警告する。
-local unused_lazyvim_keys = {
-  { "n", "<leader>L" },
-  { "n", "<leader>fT" },
-  { "n", "<leader>ft" },
-  { "n", "<leader>gB" },
-  { "x", "<leader>gB" },
-  { "n", "<leader>gG" },
-  { "n", "<leader>gL" },
-  { "n", "<leader>gY" },
-  { "x", "<leader>gY" },
-  { "n", "<leader>gf" },
-  { "n", "<leader>uI" },
-  { "n", "<leader>xl" },
-  { "n", "<leader>xq" },
-  { "n", "[w" },
-  { "n", "]w" },
-}
-for _, spec in ipairs(unused_lazyvim_keys) do
-  local mode, lhs = spec[1], spec[2]
-  if vim.fn.maparg(lhs, mode) == "" then
-    vim.notify(("usage-audit: %s:%s が見つからない（LazyVim側の変更?）"):format(mode, lhs), vim.log.levels.WARN)
-  else
-    local ok, err = pcall(vim.keymap.del, mode, lhs)
-    if not ok then
-      vim.notify(("usage-audit: %s:%s の削除に失敗: %s"):format(mode, lhs, err), vim.log.levels.WARN)
-    end
-  end
-end
-
--- 置き換えなしで廃止する(使用は月1〜4回)。上流がspecでなく直接張るキーなのでzz-disabled-keysのfalseでは消せない
-for _, spec in ipairs({
-  { "n", "<leader>bi" },
-  { "n", "<leader>us" },
-}) do
-  pcall(vim.keymap.del, spec[1], spec[2])
-end
-
 -- カーソル行のgit blame
 vim.keymap.set("n", "<leader>gb", function()
   require("gitsigns").blame_line({ full = true })
@@ -293,6 +317,3 @@ end, { desc = "Git Blame Line" })
 
 -- カーソル下の単語の次/前の出現位置へ飛ぶ(LSP documentHighlight)
 require("util.words").setup_keymaps()
-
--- 誤爆で全バッファを閉じて終了しないよう、LazyVim標準の Quit All を外す。
-pcall(vim.keymap.del, "n", "<leader>qq")

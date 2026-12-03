@@ -1,14 +1,98 @@
--- Autocmds are automatically loaded on the VeryLazy event
--- Default autocmds that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
---
--- Add any additional autocmds here
--- with `vim.api.nvim_create_autocmd`
---
--- Or remove existing autocmds by their group name (which is prefixed with `lazyvim_` for the defaults)
--- e.g. vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
+local function augroup(name)
+  return vim.api.nvim_create_augroup(name, { clear = true })
+end
 
--- LazyVimのspell設定を無効化
-vim.api.nvim_del_augroup_by_name("lazyvim_wrap_spell")
+-- 外部でファイルが変わっていないか確認する
+vim.api.nvim_create_autocmd({ "TermClose", "TermLeave" }, {
+  group = augroup("checktime"),
+  callback = function()
+    if vim.o.buftype ~= "nofile" then
+      vim.cmd("checktime")
+    end
+  end,
+})
+
+-- ヤンクした範囲をハイライトする
+vim.api.nvim_create_autocmd("TextYankPost", {
+  group = augroup("highlight_yank"),
+  callback = function()
+    vim.hl.on_yank()
+  end,
+})
+
+-- ウィンドウサイズが変わったら分割を均等にする
+vim.api.nvim_create_autocmd("VimResized", {
+  group = augroup("resize_splits"),
+  callback = function()
+    local current_tab = vim.fn.tabpagenr()
+    vim.cmd("tabdo wincmd =")
+    vim.cmd("tabnext " .. current_tab)
+  end,
+})
+
+-- バッファを開いたとき最後のカーソル位置へ戻る
+vim.api.nvim_create_autocmd("BufReadPost", {
+  group = augroup("last_loc"),
+  callback = function(event)
+    local buf = event.buf
+    if vim.bo[buf].filetype == "gitcommit" or vim.b[buf].last_loc_restored then
+      return
+    end
+    vim.b[buf].last_loc_restored = true
+    local mark = vim.api.nvim_buf_get_mark(buf, '"')
+    local lcount = vim.api.nvim_buf_line_count(buf)
+    if mark[1] > 0 and mark[1] <= lcount then
+      pcall(vim.api.nvim_win_set_cursor, 0, mark)
+    end
+  end,
+})
+
+-- 一部の filetype を q で閉じる
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("close_with_q"),
+  pattern = {
+    "PlenaryTestPopup",
+    "checkhealth",
+    "dap-float",
+    "gitsigns-blame",
+    "help",
+    "lspinfo",
+    "notify",
+    "qf",
+    "startuptime",
+    "tsplayground",
+  },
+  callback = function(event)
+    vim.bo[event.buf].buflisted = false
+    vim.schedule(function()
+      vim.keymap.set("n", "q", function()
+        vim.cmd("close")
+        pcall(vim.api.nvim_buf_delete, event.buf, { force = true })
+      end, { buffer = event.buf, silent = true, desc = "Quit buffer" })
+    end)
+  end,
+})
+
+-- man を開いたとき、バッファ一覧に残さない
+vim.api.nvim_create_autocmd("FileType", {
+  group = augroup("man_unlisted"),
+  pattern = "man",
+  callback = function(event)
+    vim.bo[event.buf].buflisted = false
+  end,
+})
+
+-- 保存先の途中のディレクトリが無ければ作る
+vim.api.nvim_create_autocmd("BufWritePre", {
+  group = augroup("auto_create_dir"),
+  callback = function(event)
+    if event.match:match("^%w%w+:[\\/][\\/]") then
+      return
+    end
+    local file = vim.uv.fs_realpath(event.match) or event.match
+    vim.fn.mkdir(vim.fn.fnamemodify(file, ":p:h"), "p")
+  end,
+})
 
 -- テキストファイルとMarkdownで折り返しを有効化（スペルチェックなし）
 vim.api.nvim_create_autocmd("FileType", {
@@ -22,10 +106,9 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Disable the concealing in some file formats
--- The default conceallevel is 3 in LazyVim
+-- json と markdown では conceal を使わない
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "json", "jsonc", "markdown" },
+  pattern = { "json", "jsonc", "json5", "markdown" },
   callback = function()
     vim.wo.conceallevel = 0
   end,
@@ -42,7 +125,6 @@ vim.api.nvim_create_autocmd("BufWritePre", {
       if vim.b.autoformat ~= false then
         require("conform").format({
           bufnr = args.buf,
-          timeout_ms = 500,
           lsp_fallback = true,
         })
       end
@@ -112,7 +194,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
 
 -- ターミナルモード（tモード）でもleader keyマッピングを使えるようにする
 -- 背景: terminal_mappings=trueはtogglterm固有のマッピングのみ有効にするため、
--- LazyVimのグローバルleader keyマッピングはtモードでは動作しない。
+-- グローバルの leader key マッピングは t モードでは動作しない。
 -- ここでstopinsertしてから呼び出すことで、ターミナルモードのままでも動作する。
 vim.api.nvim_create_autocmd("TermOpen", {
   pattern = "term://*toggleterm#*",
@@ -120,7 +202,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
     local opts = { buffer = 0, silent = true }
     vim.keymap.set("t", "<leader><space>", function()
       vim.cmd("stopinsert")
-      require("fff").find_files({ cwd = LazyVim.root.git() })
+      require("fff").find_files({ cwd = vim.fs.root(0, ".git") })
     end, vim.tbl_extend("force", opts, { desc = "Find Files (from terminal)" }))
     vim.keymap.set("t", "<leader>e", function()
       vim.cmd("stopinsert")
@@ -135,26 +217,6 @@ vim.api.nvim_create_autocmd("TermOpen", {
     end, vim.tbl_extend("force", opts, { desc = "Clear terminal screen and scrollback" }))
   end,
   desc = "Enable leader key mappings in toggleterm terminal mode",
-})
-
--- golangci-lint の cwd を go.mod の親ディレクトリに固定
--- go.mod なしのディレクトリから Neovim を起動すると nvim-lint が golangci-lint を
--- 誤ったディレクトリで実行してエラーになるため、バッファから go.mod を探してcwdを補正する
-vim.api.nvim_create_autocmd("User", {
-  pattern = "VeryLazy",
-  once = true,
-  callback = function()
-    local ok, lint = pcall(require, "lint")
-    if not ok then return end
-    local golangcilint = lint.linters.golangcilint
-    if not golangcilint then return end
-    golangcilint.cwd = function()
-      local buf = vim.api.nvim_buf_get_name(0)
-      if buf == "" then return nil end
-      local gomod = vim.fs.find("go.mod", { upward = true, path = vim.fs.dirname(buf) })[1]
-      return gomod and vim.fs.dirname(gomod) or nil
-    end
-  end,
 })
 
 -- diffview:// / octo:// などの「非ファイルバッファ」に LSP がアタッチすると、

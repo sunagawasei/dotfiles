@@ -5,6 +5,7 @@ return {
     dependencies = {
       "leoluz/nvim-dap-go",
       { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" } },
+      "mfussenegger/nvim-dap-python",
     },
     keys = {
       { "<F5>", function() require("dap").continue() end, desc = "Debug: Continue" },
@@ -15,10 +16,13 @@ return {
       { "<leader>db", function() require("dap").toggle_breakpoint() end, desc = "Debug: Toggle Breakpoint" },
       { "<leader>do", function() require("dap").step_out() end, desc = "Debug: Step Out" },
       { "<leader>du", function() require("dapui").toggle() end, desc = "Debug: Toggle UI" },
+      { "<leader>dPt", function() require("dap-python").test_method() end, desc = "Debug Method", ft = "python" },
+      { "<leader>dPc", function() require("dap-python").test_class() end, desc = "Debug Class", ft = "python" },
     },
     config = function()
       local dap, dapui = require("dap"), require("dapui")
       require("dap-go").setup()
+      require("dap-python").setup("debugpy-adapter")
       dapui.setup()
       dap.listeners.after.event_initialized["dapui"] = function() dapui.open() end
       dap.listeners.before.event_terminated["dapui"] = function() dapui.close() end

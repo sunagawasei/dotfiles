@@ -1,7 +1,63 @@
--- Options are automatically loaded before lazy.nvim startup
--- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
+-- lazy.nvim の起動前に読み込む(init.lua)
+vim.g.autoformat = true -- 保存時の自動整形(config/autocmds.lua の FormatOnSave が参照する)
 
--- Add any additional options here
+-- markdown の ftplugin によるインデント設定を使わない
+vim.g.markdown_recommended_style = 0
+
+local opt = vim.opt
+
+opt.autowrite = true
+opt.completeopt = "menu,menuone,noselect"
+opt.conceallevel = 2
+opt.confirm = true
+opt.cursorline = true
+opt.expandtab = true
+opt.fillchars = {
+  foldopen = "\u{f47c}",
+  foldclose = "\u{f460}",
+  fold = " ",
+  foldsep = " ",
+  diff = "╱",
+  eob = " ",
+}
+opt.foldlevel = 99
+opt.foldmethod = "indent"
+opt.foldtext = ""
+opt.formatexpr = "v:lua.require'conform'.formatexpr()"
+opt.formatoptions = "jcroqlnt"
+opt.grepformat = "%f:%l:%c:%m"
+opt.grepprg = "rg --vimgrep"
+opt.inccommand = "nosplit"
+opt.jumpoptions = "view"
+opt.linebreak = true
+opt.mouse = "a"
+opt.number = true
+opt.pumheight = 10
+opt.relativenumber = true
+opt.ruler = false
+opt.scrolloff = 4
+opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "help", "globals", "skiprtp", "folds" }
+opt.shiftround = true
+opt.shiftwidth = 2
+opt.shortmess:append({ W = true, I = true, c = true, C = true })
+opt.showmode = false
+opt.sidescrolloff = 8
+opt.signcolumn = "yes"
+opt.smartindent = true
+opt.smoothscroll = true
+opt.spelllang = { "en" }
+opt.splitbelow = true
+opt.splitkeep = "screen"
+opt.splitright = true
+opt.tabstop = 2
+opt.timeoutlen = 300
+opt.undofile = true
+opt.undolevels = 10000
+opt.virtualedit = "block"
+opt.wildmode = "longest:full,full"
+opt.winminwidth = 5
+opt.wrap = false
+
 -- スペルチェックを無効化
 local opt = vim.opt
 opt.spell = false
@@ -24,9 +80,6 @@ opt.autoread = true
 -- デフォルトは4000ms、CPU使用率を抑えるため1000msに設定
 opt.updatetime = 1000
 
--- LazyVimのformat_on_saveを有効化
-vim.g.autoformat = true
-
 -- プロジェクトローカル設定（.nvim.lua）を有効化
 -- Neovim 0.9以降は安全：初回読み込み時に確認ダイアログが表示される
 vim.o.exrc = true
@@ -37,11 +90,9 @@ opt.list = false
 -- ステータスラインを画面全体で1つだけ表示（複数ウィンドウでの切り替えを防ぐ）
 opt.laststatus = 3
 
--- フローティングウィンドウのボーダー設定（Neovim 0.10以降）
+-- フローティングウィンドウのボーダー設定
 -- すべてのフローティングウィンドウに角丸ボーダーを追加
-if vim.fn.has("nvim-0.10") == 1 then
-  vim.o.winborder = "rounded"
-end
+vim.o.winborder = "rounded"
 
 -- East Asian Ambiguous Width文字の扱い
 -- WezTermの設定（treat_east_asian_ambiguous_width_as_wide = false）と一致させる

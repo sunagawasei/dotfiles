@@ -24,8 +24,18 @@ end
 
 return {
   "stevearc/conform.nvim",
+  dependencies = { "mason-org/mason.nvim" },
+  cmd = "ConformInfo",
   opts = {
+    -- 保存時の整形は config/autocmds.lua の FormatOnSave が呼ぶ。ここでは format_on_save を使わない
+    default_format_opts = {
+      timeout_ms = 3000,
+      async = false,
+      quiet = false,
+      lsp_format = "fallback",
+    },
     formatters = {
+      injected = { options = { ignore_errors = true } },
       yamlfmt = {
         args = yamlfmt_args,
         -- 同梱定義は stdin を立てないため、yamlfmt に入力が渡らず無言で何もしない
@@ -64,6 +74,10 @@ return {
       sh = { "shfmt" },
       fish = { "fish_indent" },
       nix = { "nixfmt" },
+      hcl = { "packer_fmt" },
+      terraform = { "terraform_fmt" },
+      tf = { "terraform_fmt" },
+      ["terraform-vars"] = { "terraform_fmt" },
       ["_"] = { "trim_whitespace" },
     },
   },

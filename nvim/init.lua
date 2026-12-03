@@ -2,7 +2,7 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
--- <Space>のデフォルト動作（右移動）を無効化。LazyVimの同設定はVeryLazyで遅延ロードされるため先行設定が必要
+-- <Space>のデフォルト動作（右移動）を無効化
 vim.keymap.set({ "n", "v" }, "<Space>", "<Nop>", { silent = true })
 
 -- Nix per-user profile binaries をPATHに追加（macOSでGUI起動時にPATHが不足するため）
@@ -11,8 +11,13 @@ if vim.fn.isdirectory(nix_per_user) == 1 and not vim.env.PATH:find(nix_per_user,
   vim.env.PATH = nix_per_user .. ":" .. vim.env.PATH
 end
 
--- bootstrap lazy.nvim, LazyVim and your plugins
+require("config.options")
+
+-- bootstrap lazy.nvim and the plugins
 require("config.lazy")
+
+require("config.keymaps")
+require("config.autocmds")
 
 vim.opt.ignorecase = true
 vim.opt.smartcase = true

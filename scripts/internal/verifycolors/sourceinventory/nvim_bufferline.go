@@ -15,7 +15,7 @@ var nvimPFGPattern = regexp.MustCompile(`\bfg\s*=\s*p\.([A-Za-z0-9_]+)`)
 var nvimPBGPattern = regexp.MustCompile(`\bbg\s*=\s*p\.([A-Za-z0-9_]+)`)
 
 func extractBufferline(root string, result *Result) error {
-	const relative = "nvim/lua/plugins/ui.lua"
+	const relative = "nvim/lua/plugins/bufferline.lua"
 	path := sourcePath(root, relative)
 	file, err := os.Open(path)
 	if err != nil {

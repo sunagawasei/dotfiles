@@ -46,10 +46,46 @@ local function cursor_follower(row)
   end
 end
 
+-- シンボルピッカーに出す kind。false の filetype は絞り込まない(nil)
+local kind_default = {
+  "Class",
+  "Constructor",
+  "Enum",
+  "Field",
+  "Function",
+  "Interface",
+  "Method",
+  "Module",
+  "Namespace",
+  "Package",
+  "Property",
+  "Struct",
+  "Trait",
+}
+local kind_filter = {
+  markdown = false,
+  help = false,
+  json = false,
+  jsonc = false,
+  yaml = false,
+  -- lua_ls は Package を制御構文に使うので外す
+  lua = vim.tbl_filter(function(kind)
+    return kind ~= "Package"
+  end, kind_default),
+}
+
+local function get_kind_filter()
+  local filter = kind_filter[vim.bo.filetype]
+  if filter == false then
+    return nil
+  end
+  return filter or kind_default
+end
+
 -- <leader>ss と markdown の <leader>mo が共有する
 local function document_symbols()
   local opts = {
-    symbols = LazyVim.config.get_kind_filter(),
+    symbols = get_kind_filter(),
     -- 1未満は results ウィンドウ幅に対する比率
     symbol_width = 0.7,
     -- gen_from_lsp_symbols は生成時に一度だけ hidden を判定する。telescope が
@@ -83,6 +119,13 @@ return {
       document_symbols,
       ft = "markdown",
       desc = "Markdown outline",
+    },
+    {
+      "<leader>gl",
+      function()
+        require("telescope.builtin").git_commits({ cwd = vim.fs.root(0, ".git") })
+      end,
+      desc = "Git Log",
     },
     {
       "<leader>:",

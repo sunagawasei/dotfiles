@@ -1,11 +1,4 @@
 return {
-  -- LazyVimのカラースキーム自動適用を無効化（プラグインは維持）
-  {
-    "LazyVim/LazyVim",
-    opts = {
-      colorscheme = function() end, -- 何もしない関数で上書き
-    },
-  },
   {
     dir = vim.fn.stdpath("config"),
     name = "custom-colorscheme",
@@ -62,23 +55,7 @@ return {
         BlinkCmpKind = { bg = colors.dark_shadow, fg = colors.subdued_fg },
         BlinkCmpSource = { bg = colors.dark_shadow, fg = colors.subdued_fg },
 
-        -- Snacks.nvim Picker/Explorer の透明化
-        SnacksPickerNormal = { bg = "none" },
-        SnacksPickerBorder = { bg = "none" },
-        SnacksPickerNormalFloat = { bg = "none" },
-        SnacksPickerFile = { bg = "none" },
-        SnacksPickerDir = { bg = "none" },
-        SnacksPickerPathHidden = { bg = "none" },
-        SnacksPickerBox = { bg = "none" },
-        SnacksPickerPrompt = { bg = "none" },
-        SnacksPickerMatch = { bg = "none", fg = colors.teal_bright },
-        SnacksPickerList = { bg = "none" },
-        SnacksPickerListCursorLine = { bg = colors.selection, fg = colors.selection_fg, bold = true },
-        SnacksPickerSelection      = { bg = colors.selection, fg = colors.selection_fg, bold = true },
-        SnacksPickerPathIgnored = { bg = "none" },
-
         -- 一般的なサイドバー関連のハイライトグループ
-        SnacksPickerTree = { bg = "none" },
         LineNr = { bg = "none" },
         CursorLineNr = { bg = "none", fg = colors.highlight_white, bold = true },
 
@@ -420,22 +397,6 @@ return {
         vim.api.nvim_set_hl(0, "LineNr", { bg = "none" })
         vim.api.nvim_set_hl(0, "CursorLineNr", { bg = "none", fg = colors.highlight_white, bold = true })
         vim.api.nvim_set_hl(0, "FoldColumn", { bg = "none", fg = colors.border })
-
-        -- Snacks関連のハイライトグループ（選択項目は除外）
-        local snacks_groups = vim.fn.getcompletion("Snacks", "highlight")
-        for _, group in ipairs(snacks_groups) do
-          if not string.match(group, "CursorLine") and
-             not string.match(group, "Selection") and
-             not string.match(group, "Cursor") then
-            vim.api.nvim_set_hl(0, group, { bg = "none" })
-          end
-        end
-
-        -- Snacks Picker選択項目のハイライトを明示的に設定
-        vim.api.nvim_set_hl(0, "SnacksPickerListCursorLine", { bg = colors.selection, fg = colors.selection_fg, bold = true })
-        vim.api.nvim_set_hl(0, "SnacksPickerSelection",      { bg = colors.selection, fg = colors.selection_fg, bold = true })
-        vim.api.nvim_set_hl(0, "SnacksPickerCursor",         { bg = colors.selection, fg = colors.selection_fg })
-        vim.api.nvim_set_hl(0, "SnacksPickerCursorLine",     { bg = colors.selection, fg = colors.selection_fg, bold = true })
 
         -- ClaudeCode関連のハイライトグループ
         local claudecode_groups = vim.fn.getcompletion("ClaudeCode", "highlight")

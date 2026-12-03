@@ -1,5 +1,4 @@
--- snacks.nvim(Snacks.gh)のgh_actionsメニューから呼ばれる、
--- PRのdiffをhunkで開くアクションの実処理。登録は plugins/snacks.lua 側。
+-- PRのdiffをhunkで開くアクションの実処理。plugins/octo.lua から呼ばれる。
 local M = {}
 
 -- toggletermのid空間は番号付きターミナル(1-9)とlazygit=99/hunk=98/hunk_staged=96が

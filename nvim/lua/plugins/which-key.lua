@@ -1,6 +1,40 @@
 return {
   "folke/which-key.nvim",
+  event = "VeryLazy",
   opts = {
+    preset = "helix",
+    spec = {
+      {
+        mode = { "n", "x" },
+        { "<leader><tab>", group = "tabs" },
+        { "<leader>c", group = "code" },
+        { "<leader>d", group = "debug" },
+        { "<leader>f", group = "file/find" },
+        { "<leader>g", group = "git" },
+        { "<leader>gh", group = "hunks" },
+        { "<leader>s", group = "search" },
+        { "[", group = "prev" },
+        { "]", group = "next" },
+        { "g", group = "goto" },
+        { "z", group = "fold" },
+        {
+          "<leader>b",
+          group = "buffer",
+          expand = function()
+            return require("which-key.extras").expand.buf()
+          end,
+        },
+        {
+          "<leader>w",
+          group = "windows",
+          proxy = "<c-w>",
+          expand = function()
+            return require("which-key.extras").expand.win()
+          end,
+        },
+        { "gx", desc = "Open with system app" },
+      },
+    },
     -- 遅延を少し設定（0だとtriggerが存在しない瞬間にヒットしやすい）
     delay = 50,
     -- プラグインの設定

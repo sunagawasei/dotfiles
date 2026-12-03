@@ -1,4 +1,4 @@
--- LSPルートでなくgitルートで検索する。LazyVim.root()はnvim配下で~/.config/nvimに絞られる
+-- LSPルートでなくgitルートで検索する
 local function git_root()
   return vim.fs.root(0, ".git") or vim.uv.cwd()
 end

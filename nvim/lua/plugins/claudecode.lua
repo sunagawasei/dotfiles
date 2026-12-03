@@ -1,6 +1,5 @@
 return {
   "coder/claudecode.nvim",
-  dependencies = { "folke/snacks.nvim" },
   lazy = false, -- 遅延ロードを無効化してNeovim起動時に即座に初期化
   priority = 1000, -- 早期にロードしてWebSocketサーバーを自動起動
   opts = {

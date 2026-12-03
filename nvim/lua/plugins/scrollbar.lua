@@ -52,8 +52,6 @@ return {
       excluded_filetypes = {
         "lazy",
         "mason",
-        "SnacksPickerPrompt",
-        "SnacksExplorer",
       },
       handlers = {
         cursor = false,    -- カーソル位置表示（パフォーマンス最適化のため無効化）

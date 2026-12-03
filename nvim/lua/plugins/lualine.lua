@@ -14,8 +14,11 @@ local mode_colors = {
 return {
   {
     "nvim-lualine/lualine.nvim",
+    event = "VeryLazy",
     opts = {
       options = {
+        globalstatus = true,
+        disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter" } },
         theme = {
           normal = {
             a = { fg = p.darkest_bg, bg = mode_colors.normal, gui = "bold" },
@@ -114,6 +117,7 @@ return {
         lualine_y = {},
         lualine_z = {},
       },
+      extensions = { "lazy" },
     },
   },
 }
