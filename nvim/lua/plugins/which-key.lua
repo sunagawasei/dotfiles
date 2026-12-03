@@ -57,6 +57,7 @@ require("which-key").setup({
   win = {
     -- border = "none", -- none, single, double, shadow
     padding = { 1, 2 }, -- extra window padding [top/bottom, right/left]
+    title = false, -- 上枠のタイトルのアイコン(󱁐)が、フォントによって上が欠けて描画される
     wo = {
       winblend = 0, -- 透明度を0に
     },
