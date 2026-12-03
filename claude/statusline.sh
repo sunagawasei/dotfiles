@@ -384,22 +384,74 @@ if [[ "$SPEND_PCT" =~ ^[0-9]+$ ]]; then
 fi
 
 # END GENERATED COLORS: ANSI
+# Claude Code が左右に各2桁分の余白を使う。
+statusline_width=0
+if [[ "${COLUMNS:-}" =~ ^[0-9]{1,5}$ ]]; then
+  statusline_width=$((10#$COLUMNS - 4))
+  [ "$statusline_width" -lt 1 ] && statusline_width=1
+fi
+
+fold_statusline_text() {
+  local width=$1 text=$2
+  local sgr=$'\e''\[[0-9;]*m'
+  while [[ "$text" =~ $sgr ]]; do
+    text=${text/"${BASH_REMATCH[0]}"/}
+  done
+  LC_ALL=en_US.UTF-8 fold -w "$width" <<< "$text"
+}
+
+append_statusline_part() {
+  local separator=$1 part=$2 overflow_color=$3
+  local joined folded
+  part=${part//$'\r'/ }
+  part=${part//$'\n'/ }
+
+  if [ -n "$statusline_row" ]; then
+    joined=$statusline_row$separator$part
+    if [ "$statusline_width" -eq 0 ]; then
+      statusline_row=$joined
+      return
+    fi
+    folded=$(fold_statusline_text "$statusline_width" "$joined")
+    if [[ "$folded" != *$'\n'* ]]; then
+      statusline_row=$joined
+      return
+    fi
+    printf '%s\n' "$statusline_row$RST"
+  fi
+
+  if [ "$statusline_width" -gt 0 ]; then
+    folded=$(fold_statusline_text "$statusline_width" "$part")
+    if [[ "$folded" == *$'\n'* ]]; then
+      folded=""
+      if [ "$statusline_width" -gt 1 ]; then
+        folded=$(fold_statusline_text "$((statusline_width - 1))" "$part")
+      fi
+      part="$overflow_color${folded%%$'\n'*}…"
+    fi
+  fi
+  statusline_row=$part
+}
+
 # BEGIN GENERATED COLORS: SEGMENTS
-output=""
+statusline_row=""
+runner=""
 # Herdr は行頭のアイコンを見てバックグラウンド実行を判定する。
 if [ "$BG_BUSY" = "1" ]; then
-  output+="${C_BUSY}󰆍${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}${RST}  "
+  runner="${C_BUSY}󰆍${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}${RST}  "
 fi
-output+="${C_MODEL}${MODEL}${C_MUTED} · Context ${C_PCT}${pct}%${C_MUTED} │ ${C_MODEL}${DIR_NAME}"
+append_statusline_part "" "${runner}${C_MODEL}${MODEL}" "$C_MODEL"
+append_statusline_part "${C_MUTED} · " "${C_MUTED}Context ${C_PCT}${pct}%" "$C_PCT"
+location="${C_MODEL}${DIR_NAME}"
 if [ -n "$GIT_BRANCH" ]; then
-  output+="${C_MUTED} / ${C_MODEL}${GIT_BRANCH}"
+  location+="${C_MUTED} / ${C_MODEL}${GIT_BRANCH}"
 fi
+append_statusline_part "${C_MUTED} │ " "$location" "$C_MODEL"
 if [ -n "$spend_used_int" ]; then
-  output+="${C_MUTED} · ${C_SPEND}Month ${spend_used_int}%"
+  append_statusline_part "${C_MUTED} · " "${C_SPEND}Month ${spend_used_int}%" "$C_SPEND"
 fi
 if [ -n "$AGMSG_STATUS" ]; then
-  output+="${C_MUTED} · ${RST}${AGMSG_STATUS}"
+  append_statusline_part "${C_MUTED} · " "${RST}${AGMSG_STATUS}" "$RST"
 fi
 # END GENERATED COLORS: SEGMENTS
-output=${output//$'\r'/ }
-printf '%s' "${output//$'\n'/ }${RST}"
+printf '%s' "$statusline_row$RST"

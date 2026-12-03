@@ -6770,7 +6770,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2347",
+		Source:     "scripts/cmd/generate-colors/main.go:2348",
 	},
 	{
 		ConsumerID: "statusline.context.critical",
@@ -6779,7 +6779,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2349",
+		Source:     "scripts/cmd/generate-colors/main.go:2351",
 	},
 	{
 		ConsumerID: "statusline.context.safe",
@@ -6788,7 +6788,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2349",
+		Source:     "scripts/cmd/generate-colors/main.go:2351",
 	},
 	{
 		ConsumerID: "statusline.context.warning",
@@ -6797,7 +6797,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2349",
+		Source:     "scripts/cmd/generate-colors/main.go:2351",
 	},
 	{
 		ConsumerID: "statusline.model",
@@ -6806,7 +6806,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2349",
+		Source:     "scripts/cmd/generate-colors/main.go:2350",
 	},
 	{
 		ConsumerID: "statusline.muted",
@@ -6815,7 +6815,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2349",
+		Source:     "scripts/cmd/generate-colors/main.go:2351",
 	},
 	{
 		ConsumerID: "statusline.spend.critical",
@@ -6824,7 +6824,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2354",
+		Source:     "scripts/cmd/generate-colors/main.go:2358",
 	},
 	{
 		ConsumerID: "statusline.spend.safe",
@@ -6833,7 +6833,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2354",
+		Source:     "scripts/cmd/generate-colors/main.go:2358",
 	},
 	{
 		ConsumerID: "statusline.spend.warning",
@@ -6842,7 +6842,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2354",
+		Source:     "scripts/cmd/generate-colors/main.go:2358",
 	},
 	{
 		ConsumerID: "vim.highlight.Boolean",
