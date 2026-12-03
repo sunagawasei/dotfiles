@@ -3,8 +3,6 @@ require("render-markdown").setup({
   -- 旧構成の対象 filetype を保つ(preset "lazy" の既定は norg・rmd・org・codecompanion を含む)
   file_types = { "markdown", "gitcommit" },
   enabled = true, -- 編集時インラインレンダリングをデフォルト有効
-  -- カーソル行だけ生のソースに戻すと、行頭と折り返しの位置が行を移るたびに動く
-  anti_conceal = { enabled = false },
   heading = {
     width = "block", -- 背景を見出し文字幅に制限（デフォルト "full" = 画面右端まで）
   },
