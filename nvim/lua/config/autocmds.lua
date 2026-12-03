@@ -102,6 +102,7 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.opt_local.wrap = true           -- 行折り返しを有効化
     vim.opt_local.linebreak = true      -- 英単語の途中で折り返さない
     vim.opt_local.breakindent = true    -- 折り返し行のインデント保持
+    vim.opt_local.showbreak = "> "      -- 折り返し行マーカー（日本語対応）
   end,
 })
 
