@@ -221,6 +221,7 @@ end, {
 local range = vim.version.range
 local plugins = {
   { "b0o/SchemaStore.nvim" },
+  { "Bekaboo/dropbar.nvim" },
   { "akinsho/bufferline.nvim" },
   { "akinsho/toggleterm.nvim", version = range("*") },
   { "catgoose/nvim-colorizer.lua" },
@@ -256,7 +257,6 @@ local plugins = {
   { "nvim-telescope/telescope.nvim" },
   { "nvim-tree/nvim-web-devicons" },
   { "nvim-treesitter/nvim-treesitter", version = "main" },
-  { "nvim-treesitter/nvim-treesitter-context" },
   { "nvim-treesitter/nvim-treesitter-textobjects", version = "main" },
   { "petertriho/nvim-scrollbar", version = "v1" },
   { "pwntester/octo.nvim" },
@@ -429,7 +429,7 @@ local modules = {
   "markdown-preview",
   "render-markdown",
   "colorizer",
-  "treesitter-context", -- treesitter の後
+  "dropbar", -- treesitter の後(treesitter ソースを使う)
   "mini-indentscope",
   "code-review",
   "codex-context",
@@ -456,7 +456,6 @@ local module_plugins = {
   ["mini-indentscope"] = { "mini.indentscope" },
   ["mini-misc"] = { "mini.misc" },
   ["mini-pairs"] = { "mini.pairs" },
-  ["treesitter-context"] = { "nvim-treesitter-context" },
   colorizer = { "nvim-colorizer.lua" },
   copilot = { "copilot.lua" },
   dap = { "nvim-dap", "nvim-dap-ui", "nvim-dap-go", "nvim-dap-python", "nvim-nio" },

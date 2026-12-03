@@ -46,6 +46,10 @@
       "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
       "src": "https://github.com/sindrets/diffview.nvim"
     },
+    "dropbar.nvim": {
+      "rev": "3b82a6fe9a3b600c7f897df90a562ff44f58f4f5",
+      "src": "https://github.com/Bekaboo/dropbar.nvim"
+    },
     "fff.nvim": {
       "rev": "c6013ba6a5918221b6c482486aca01acc0830825",
       "src": "https://github.com/dmtrKovalenko/fff.nvim",
@@ -161,10 +165,6 @@
       "rev": "a9c4e1457e2e59f1b82c8f78dcdb3b2517555200",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
-    },
-    "nvim-treesitter-context": {
-      "rev": "8decd73460d26ef0a0befb745d022dd1fc2c38b8",
-      "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
     "nvim-treesitter-textobjects": {
       "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",

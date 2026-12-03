@@ -199,11 +199,6 @@ local highlights = {
   OilLink = { fg = colors.syntax_violet },
   OilFile = { fg = colors.fg },
 
-  -- TreesitterContext (スティッキースクロール) ハイライトグループ
-  TreesitterContext = { bg = colors.dark_shadow, fg = colors.fg },
-  TreesitterContextBottom = { underline = true, sp = colors.dark_shadow },
-  TreesitterContextLineNumber = { bg = colors.dark_shadow, fg = colors.subdued_fg },
-
   -- 診断関連（bufferline、LSP診断などが参照）
   DiagnosticError = { fg = colors.diagnostic_error },
   DiagnosticWarn = { fg = colors.diagnostic_warn },
