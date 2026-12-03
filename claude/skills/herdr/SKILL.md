@@ -65,6 +65,19 @@ Agent commands accept either a unique live agent name or the pane ID currently h
 
 `idle` means the agent is ready for input and its tab has been seen in the focused Herdr UI. `done` is the same underlying idle state after unseen background work finishes. Focusing the tab or targeting the pane or agent with a focus command marks it seen. CLI reads do not mark it seen. `blocked` means Herdr recognized an approval or question UI. `unknown` means an agent is present but Herdr cannot classify it confidently; it does not prove completion.
 
+### Reload agent detection rules
+
+Herdr 0.8.2 keeps the active agent manifests in the running server. On this version, `herdr server reload-config` reloads `config.toml`, and `herdr agent explain --file <path> --agent claude` can see the rule on disk while the server still uses the previous rule.
+
+Confirm that `herdr api schema --json` lists `server.reload_agent_manifests`. Use `herdr status server` for the intended session to resolve its socket. Set `socket` to the returned path and call the reload endpoint:
+
+```sh
+printf '%s\n' '{"id":"reload-agent-manifests","method":"server.reload_agent_manifests","params":{}}' |
+  nc -U -w 3 "$socket"
+```
+
+Check for `result.type: agent_manifest_reload`. Exercise the changed state in a test pane, then run `herdr agent explain <pane_id> --json`. Check that the relevant rule in `evaluated_rules` matches while the marker is visible and stops matching when it disappears. A higher-priority rule may still be reported as `matched_rule`.
+
 ## Use IDs and caller context
 
 Public IDs are opaque stable handles:
