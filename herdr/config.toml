@@ -32,6 +32,8 @@ delay_seconds = 5
 
 [ui]
 agent_panel_sort = "spaces"
+# 全画面アプリの起動時にスクロールバーの1列を返すとpane幅が変わり、nvimの起動中に幅が食い違って描画が崩れる
+pane_scrollbars = false
 
 # spaces一覧: 1行目=状態dot+workspace名(未命名ならherdr-titleが初回だけ設定)、
 # 2行目=$dir(hookがreport-metadataで報告)+branch+ahead/behind
