@@ -2,16 +2,6 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## 適用コマンド
-
-設定変更を反映するには、フレークルート (`~/.config`) から実行：
-
-```bash
-darwin-apply
-```
-
-> この home-manager 設定は nix-darwin の darwinModule として統合されているため、単独の `home-manager switch` は使わず、上記コマンドで適用する。
-
 ## モジュールの非自明な事情
 
 - `git.nix`: `programs.delta` は lazygit の pager 専用（`enableGitIntegration=false`）。git 本体の差分は `diff.tool`/`difftool.hunk` に回す
