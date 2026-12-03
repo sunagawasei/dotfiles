@@ -22,7 +22,7 @@ func TestMarkdownPreviewVendorCommitMatchesLock(t *testing.T) {
 }
 
 func TestMarkdownPreviewVendorCommitRejectsUpdate(t *testing.T) {
-	lock := []byte(`{"markdown-preview.nvim":{"commit":"updated-upstream-commit"}}`)
+	lock := []byte(`{"plugins":{"markdown-preview.nvim":{"rev":"updated-upstream-commit"}}}`)
 	err := validateMarkdownPreviewVendorLock(lock)
 	if err == nil {
 		t.Fatal("validateMarkdownPreviewVendorLock succeeded for a changed commit")

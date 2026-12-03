@@ -633,7 +633,7 @@ func validateHerdrTemplate(template string) error {
 }
 
 func validateMarkdownPreviewVendorCommit(root string) error {
-	data, err := os.ReadFile(filepath.Join(root, "nvim", "lazy-lock.json"))
+	data, err := os.ReadFile(filepath.Join(root, "nvim", "nvim-pack-lock.json"))
 	if err != nil {
 		return fmt.Errorf("read markdown-preview lock: %w", err)
 	}
@@ -641,20 +641,22 @@ func validateMarkdownPreviewVendorCommit(root string) error {
 }
 
 func validateMarkdownPreviewVendorLock(data []byte) error {
-	var lock map[string]struct {
-		Commit string `json:"commit"`
+	var lock struct {
+		Plugins map[string]struct {
+			Rev string `json:"rev"`
+		} `json:"plugins"`
 	}
 	if err := json.Unmarshal(data, &lock); err != nil {
 		return fmt.Errorf("parse markdown-preview lock: %w", err)
 	}
-	entry, ok := lock["markdown-preview.nvim"]
-	if !ok || entry.Commit == "" {
-		return errors.New("markdown-preview.nvim is missing from nvim/lazy-lock.json")
+	entry, ok := lock.Plugins["markdown-preview.nvim"]
+	if !ok || entry.Rev == "" {
+		return errors.New("markdown-preview.nvim is missing from nvim/nvim-pack-lock.json")
 	}
-	if entry.Commit != markdownPreviewVendorCommit {
+	if entry.Rev != markdownPreviewVendorCommit {
 		return fmt.Errorf(
 			"markdown-preview.nvim is locked at %s, but vendored CSS targets %s; rebase the vendored base CSS onto the new upstream commit",
-			entry.Commit,
+			entry.Rev,
 			markdownPreviewVendorCommit,
 		)
 	}
