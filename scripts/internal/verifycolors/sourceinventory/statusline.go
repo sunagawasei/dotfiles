@@ -11,22 +11,9 @@ import (
 )
 
 var (
-	statuslineColorPattern   = regexp.MustCompile(`^\s*(C_[A-Z]+)=.*\{\{rgb:([a-z_]+\.[a-z_]+)\}\}`)
-	statuslineSegmentPattern = regexp.MustCompile(`row[12]\+=\("\{\{([a-z_]+\.[a-z_]+)\}\}\|\$\{(C_[A-Z]+)\}`)
-	statuslineTrackPattern   = regexp.MustCompile(`row[12]\+=\("\{\{([a-z_]+\.[a-z_]+)\}\}\|.*\$\{(C_[A-Z]+TRACK)\}`)
+	statuslineColorPattern = regexp.MustCompile(`^\s*(C_[A-Z]+)=.*\{\{rgb:([a-z_]+\.[a-z_]+)\}\}`)
+	statuslineUsePattern   = regexp.MustCompile(`\$\{(C_[A-Z]+)\}`)
 )
-
-type statuslineColor struct {
-	token  verifycolors.TokenRef
-	source string
-}
-
-type statuslineSegment struct {
-	id         string
-	colorVar   string
-	background verifycolors.TokenRef
-	source     string
-}
 
 func extractStatusline(root string, result *Result) error {
 	const relative = "scripts/cmd/generate-colors/main.go"
@@ -37,9 +24,9 @@ func extractStatusline(root string, result *Result) error {
 	}
 	defer file.Close()
 
-	colors := make(map[string][]statuslineColor)
-	var segments []statuslineSegment
-	var tracks []statuslineSegment
+	colors := make(map[string][]verifycolors.TokenRef)
+	uses := make(map[string]string)
+	inStatusline := false
 	scanner := bufio.NewScanner(file)
 	lineNumber := 0
 	for scanner.Scan() {
@@ -47,97 +34,53 @@ func extractStatusline(root string, result *Result) error {
 		line := scanner.Text()
 		source := fmt.Sprintf("%s:%d", relative, lineNumber)
 		if match := statuslineColorPattern.FindStringSubmatch(line); match != nil {
-			colors[match[1]] = append(colors[match[1]], statuslineColor{
-				token:  verifycolors.TokenRef(match[2]),
-				source: source,
-			})
+			colors[match[1]] = append(colors[match[1]], verifycolors.TokenRef(match[2]))
 		}
-		if match := statuslineSegmentPattern.FindStringSubmatch(line); match != nil {
-			id := statuslineSegmentID(match[2], line)
-			segments = append(segments, statuslineSegment{
-				id:         id,
-				colorVar:   match[2],
-				background: verifycolors.TokenRef(match[1]),
-				source:     source,
-			})
-		}
-		if match := statuslineTrackPattern.FindStringSubmatch(line); match != nil {
-			baseColorVar := strings.TrimSuffix(match[2], "TRACK")
-			tracks = append(tracks, statuslineSegment{
-				id:         statuslineSegmentID(baseColorVar, line),
-				colorVar:   match[2],
-				background: verifycolors.TokenRef(match[1]),
-				source:     source,
-			})
+		switch {
+		case strings.HasSuffix(line, "# BEGIN GENERATED COLORS: SEGMENTS"):
+			inStatusline = true
+		case line == "# END GENERATED COLORS: SEGMENTS":
+			inStatusline = false
+		case inStatusline:
+			for _, match := range statuslineUsePattern.FindAllStringSubmatch(line, -1) {
+				if _, seen := uses[match[1]]; !seen {
+					uses[match[1]] = source
+				}
+			}
 		}
 	}
 	if err := scanner.Err(); err != nil {
 		return err
 	}
 
-	for _, segment := range segments {
-		segmentColors := colors[segment.colorVar]
-		if len(segmentColors) == 0 {
-			return fmt.Errorf("%s: no foreground token found for %s", segment.source, segment.colorVar)
+	for colorVar, source := range uses {
+		tokens := colors[colorVar]
+		if len(tokens) == 0 {
+			return fmt.Errorf("%s: no foreground token found for %s", source, colorVar)
 		}
-		stateNames := statuslineStateNames(len(segmentColors))
-		for i, color := range segmentColors {
-			consumerID := "statusline." + segment.id
+		stateNames := statuslineStateNames(len(tokens))
+		for i, token := range tokens {
+			consumerID := "statusline." + statuslineColorID(colorVar)
 			if stateNames[i] != "" {
 				consumerID += "." + stateNames[i]
 			}
 			result.addPair(defaultTextPair(
 				consumerID,
-				color.token,
-				verifycolors.TokenBackground(segment.background),
+				token,
+				verifycolors.AmbientBackground(),
 				[]verifycolors.RenderProfile{verifycolors.ProfileTruecolor},
-				segment.source,
+				source,
 			))
-		}
-		result.addPair(surfacePair(
-			"statusline."+segment.id+".surface",
-			segment.background,
-			segment.source,
-		))
-	}
-	for _, track := range tracks {
-		trackColors := colors[track.colorVar]
-		if len(trackColors) == 0 {
-			return fmt.Errorf("%s: no foreground token found for %s", track.source, track.colorVar)
-		}
-		for _, color := range trackColors {
-			result.addPair(verifycolors.PairSpec{
-				ConsumerID: "statusline." + track.id + ".track",
-				Foreground: color.token,
-				Background: verifycolors.TokenBackground(track.background),
-				Class:      verifycolors.ClassReportOnly,
-				Profiles:   []verifycolors.RenderProfile{verifycolors.ProfileTruecolor},
-				Role:       verifycolors.RoleSurface,
-				Source:     track.source,
-			})
 		}
 	}
 	return nil
 }
 
-func statuslineSegmentID(colorVar, line string) string {
+func statuslineColorID(colorVar string) string {
 	switch colorVar {
-	case "C_MODEL":
-		return "model"
 	case "C_PCT":
 		return "context"
-	case "C_RATE":
-		return "rate"
-	case "C_WEEK":
-		return "week"
-	case "C_DIR":
-		return "directory"
-	case "C_GIT":
-		return "git"
 	case "C_BUSY":
-		if strings.Contains(line, "CODEX_BUSY") {
-			return "busy.codex"
-		}
 		return "busy.background"
 	default:
 		return strings.ToLower(strings.TrimPrefix(colorVar, "C_"))

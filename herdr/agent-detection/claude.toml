@@ -35,6 +35,7 @@ priority = 960
 region = "after_last_horizontal_rule"
 visible_working = true
 any = [
+  { line_regex = ['^[ \t]*󰆍(?:[ \t]|$)'] },
   { contains = ["󰜎"] },
   { line_regex = ['(?:^|[ \t])[◰◳◲◱] \S+(?: \S+)*[ \t]*$'] },
   # Review/Triage/Researchの送信中・処理中の封筒表示

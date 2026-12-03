@@ -2309,112 +2309,53 @@ highlight SpellCap guifg={{semantic.warning}} ctermfg={{xterm:semantic.warning}}
 `
 
 const statuslineANSITemplate = `# BEGIN GENERATED COLORS: ANSI
-# セクション本体テキスト用前景色
-C_MODEL="\e[38;2;{{rgb:foregrounds.main}}m"   # {{foregrounds.main}} foregrounds.main
-C_DIR="\e[38;2;{{rgb:foregrounds.heading}}m"     # {{foregrounds.heading}} foregrounds.heading
-C_GIT="\e[38;2;{{rgb:teals.bright}}m"     # {{teals.bright}} teals.bright
-C_BUSY="\e[38;2;{{rgb:purples.bright_purple}}m"    # {{lower:purples.bright_purple}} purples.bright_purple
+C_MODEL=$'\e[38;2;{{rgb:foregrounds.main}}m'   # {{foregrounds.main}}
+C_MUTED=$'\e[38;2;{{rgb:foregrounds.dim}}m'    # {{foregrounds.dim}}
+C_BUSY=$'\e[38;2;{{rgb:purples.bright_purple}}m' # {{purples.bright_purple}}
 
-# 使用率の色（閾値で変化）
-pct=${USED_PCT%.*}
+pct=${USED_PCT%%.*}
 pct=${pct:-0}
 if [ "$pct" -gt 75 ]; then
-  C_PCT="\e[38;2;{{rgb:purples.bright_purple}}m"   # {{lower:purples.bright_purple}}
+  C_PCT=$'\e[38;2;{{rgb:purples.bright_purple}}m' # {{purples.bright_purple}}
 elif [ "$pct" -gt 50 ]; then
-  C_PCT="\e[38;2;{{rgb:purples.lavender}}m"   # {{purples.lavender}}
+  C_PCT=$'\e[38;2;{{rgb:purples.lavender}}m' # {{purples.lavender}}
 else
-  C_PCT="\e[38;2;{{rgb:teals.mid_bright}}m"    # {{teals.mid_bright}} 安全（暗いtealは帯背景に沈む）
+  C_PCT=$'\e[38;2;{{rgb:teals.mid_bright}}m' # {{teals.mid_bright}}
 fi
 
-# 5時間リミット使用率とバー
-rate_used_int=""
-if [[ "$RATE_USED" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-  rate_used_int=$((10#${RATE_USED%%.*}))
-  [ "$rate_used_int" -gt 100 ] && rate_used_int=100
-
-  if [ "$rate_used_int" -gt 75 ]; then
-    C_RATE="\e[38;2;{{rgb:purples.bright_purple}}m"   # {{lower:purples.bright_purple}} critical
-  elif [ "$rate_used_int" -gt 50 ]; then
-    C_RATE="\e[38;2;{{rgb:purples.lavender}}m"   # {{purples.lavender}} warning
-  else
-    C_RATE="\e[38;2;{{rgb:teals.mid_bright}}m"    # {{teals.mid_bright}} safe
-  fi
-  C_RATETRACK="\e[38;2;{{rgb:core.panel_bg}}m"   # {{core.panel_bg}} track
-
-  build_meter "$rate_used_int" 8
-  rate_bar_filled=$METER_FILLED
-  rate_bar_track=$METER_TRACK
-
-  format_remaining "$RATE_RESET"
-  rate_remaining=$FORMATTED_REMAINING
-fi
-
-# 週次リミット使用率とバー
-week_used_int=""
-if [[ "$WEEK_USED" =~ ^[0-9]+([.][0-9]+)?$ ]]; then
-  week_used_int=$((10#${WEEK_USED%%.*}))
-  [ "$week_used_int" -gt 100 ] && week_used_int=100
-
-  if [ "$week_used_int" -gt 75 ]; then
-    C_WEEK="\e[38;2;{{rgb:purples.bright_purple}}m"   # {{lower:purples.bright_purple}} critical
-  elif [ "$week_used_int" -gt 50 ]; then
-    C_WEEK="\e[38;2;{{rgb:purples.lavender}}m"   # {{purples.lavender}} warning
-  else
-    C_WEEK="\e[38;2;{{rgb:teals.mid_bright}}m"    # {{teals.mid_bright}} safe
-  fi
-  C_WEEKTRACK="\e[38;2;{{rgb:core.panel_bg}}m"   # {{core.panel_bg}} track
-
-  build_meter "$week_used_int" 8
-  week_bar_filled=$METER_FILLED
-  week_bar_track=$METER_TRACK
-
-  format_remaining "$WEEK_RESET"
-  week_remaining=$FORMATTED_REMAINING
-fi
-
-# 月額クレジット上限の使用率とバー（5h/週次の枠が無い従量課金座席で代わりに出す）
 spend_used_int=""
 if [[ "$SPEND_PCT" =~ ^[0-9]+$ ]]; then
   spend_used_int=$((10#$SPEND_PCT))
   [ "$spend_used_int" -gt 100 ] && spend_used_int=100
 
   if [ "$spend_used_int" -gt 75 ]; then
-    C_SPEND="\e[38;2;{{rgb:purples.bright_purple}}m"   # {{lower:purples.bright_purple}} critical
+    C_SPEND=$'\e[38;2;{{rgb:purples.bright_purple}}m' # {{purples.bright_purple}}
   elif [ "$spend_used_int" -gt 50 ]; then
-    C_SPEND="\e[38;2;{{rgb:purples.lavender}}m"   # {{purples.lavender}} warning
+    C_SPEND=$'\e[38;2;{{rgb:purples.lavender}}m' # {{purples.lavender}}
   else
-    C_SPEND="\e[38;2;{{rgb:teals.mid_bright}}m"    # {{teals.mid_bright}} safe
+    C_SPEND=$'\e[38;2;{{rgb:foregrounds.dim}}m' # {{foregrounds.dim}}
   fi
-  C_SPENDTRACK="\e[38;2;{{rgb:core.panel_bg}}m"   # {{core.panel_bg}} track
-
-  build_meter "$spend_used_int" 8
-  spend_bar_filled=$METER_FILLED
-  spend_bar_track=$METER_TRACK
 fi
 
 # END GENERATED COLORS: ANSI
 `
 
 const statuslineSegmentsTemplate = `# BEGIN GENERATED COLORS: SEGMENTS
-# --- 1段目: モデル / コンテキスト使用率 / ディレクトリ / Gitブランチ / 月額クレジット使用率 ---
-row1=()
-row1+=("{{core.darkest_bg}}|${C_MODEL}${I_MODEL} ${MODEL}")
-row1+=("{{core.sunken_bg}}|${C_PCT}󰍛 ${pct}%")
-row1+=("{{core.background}}|${C_DIR}${I_DIR} ${DIR_NAME}")
-[ -n "$GIT_BRANCH" ] && row1+=("{{core.darkest_bg}}|${C_GIT}${I_GIT} ${GIT_BRANCH}")
-[ -n "$spend_used_int" ] && row1+=("{{core.sunken_bg}}|${C_SPEND}${I_SPEND} ${spend_bar_filled}${C_SPENDTRACK}${spend_bar_track}${C_SPEND} ${spend_used_int}%")
-
-# --- 2段目: runnerマーカー / 5時間リミット / 週次リミット（AGMSG協業は AGMSG_STATUS テキスト） ---
-row2=()
-# herdrが画面下の非空3行だけを走査するため、runnerマーカーを下段先頭に置く
-[ "$BG_BUSY" = "1" ] && row2+=("{{core.darkest_bg}}|${C_BUSY}󰜎${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}")
-if [ -n "$rate_used_int" ]; then
-  row2+=("{{core.background}}|${C_RATE}5h ${rate_bar_filled}${C_RATETRACK}${rate_bar_track}${C_RATE} ${rate_used_int}%${rate_remaining:+ ${rate_remaining}}")
+output=""
+# Herdr は行頭のアイコンを見てバックグラウンド実行を判定する。
+if [ "$BG_BUSY" = "1" ]; then
+  output+="${C_BUSY}󰆍${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}${RST}  "
 fi
-if [ -n "$week_used_int" ]; then
-  row2+=("{{core.darkest_bg}}|${C_WEEK}Week ${week_bar_filled}${C_WEEKTRACK}${week_bar_track}${C_WEEK} ${week_used_int}%${week_remaining:+ ${week_remaining}}")
+output+="${C_MODEL}${MODEL}${C_MUTED} · Context ${C_PCT}${pct}%${C_MUTED} │ ${C_MODEL}${DIR_NAME}"
+if [ -n "$GIT_BRANCH" ]; then
+  output+="${C_MUTED} / ${C_MODEL}${GIT_BRANCH}"
 fi
-
+if [ -n "$spend_used_int" ]; then
+  output+="${C_MUTED} · ${C_SPEND}Month ${spend_used_int}%"
+fi
+if [ -n "$AGMSG_STATUS" ]; then
+  output+="${C_MUTED} · ${RST}${AGMSG_STATUS}"
+fi
 # END GENERATED COLORS: SEGMENTS
 `
 
