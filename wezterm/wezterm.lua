@@ -89,7 +89,8 @@ end)
 config.font = wezterm.font_with_fallback({
 	{ family = "GeistMono NF" }, -- メインフォント（Nerd Font版・略名）
 	{ family = "GeistMono NF", assume_emoji_presentation = true }, -- Nerd Fontアイコン用
-	{ family = "Osaka" }, -- 日本語フォント
+	{ family = "UDEV Gothic" }, -- 日本語フォント。かなの幅が一定で、字間が揃う
+	{ family = "Osaka" }, -- 日本語フォント（フォールバック）
 	{ family = "Hiragino Kaku Gothic ProN" }, -- 日本語フォント（フォールバック）
 })
 -- フォントサイズ（OsakaMonoビットマップサイズ15pxに合わせる）
@@ -158,7 +159,8 @@ config.window_frame = {
 	font = wezterm.font_with_fallback({
 		{ family = "GeistMono NF", weight = "Bold" },
 		{ family = "GeistMono NF", weight = "Bold", assume_emoji_presentation = true },
-		{ family = "Osaka" }, -- 日本語フォント（本体と同じフォールバック）
+		{ family = "UDEV Gothic" }, -- 日本語フォント（本体と同じフォールバック）
+		{ family = "Osaka" },
 		{ family = "Hiragino Kaku Gothic ProN" },
 	}),
 	-- タブバーのフォントサイズ（本体15.0より大きい17.0。リテラル固定なので本体 config.font_size とは連動しない）

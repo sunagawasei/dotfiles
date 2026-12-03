@@ -7634,7 +7634,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:229",
+		Source:     "wezterm/wezterm.lua:231",
 	},
 	{
 		ConsumerID: "wezterm.ansi.blue",
@@ -7643,7 +7643,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:233",
+		Source:     "wezterm/wezterm.lua:235",
 	},
 	{
 		ConsumerID: "wezterm.ansi.cyan",
@@ -7652,7 +7652,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:235",
+		Source:     "wezterm/wezterm.lua:237",
 	},
 	{
 		ConsumerID: "wezterm.ansi.green",
@@ -7661,7 +7661,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:231",
+		Source:     "wezterm/wezterm.lua:233",
 	},
 	{
 		ConsumerID: "wezterm.ansi.magenta",
@@ -7670,7 +7670,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:234",
+		Source:     "wezterm/wezterm.lua:236",
 	},
 	{
 		ConsumerID: "wezterm.ansi.red",
@@ -7679,7 +7679,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:230",
+		Source:     "wezterm/wezterm.lua:232",
 	},
 	{
 		ConsumerID: "wezterm.ansi.white",
@@ -7688,7 +7688,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:236",
+		Source:     "wezterm/wezterm.lua:238",
 	},
 	{
 		ConsumerID: "wezterm.ansi.yellow",
@@ -7697,7 +7697,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:232",
+		Source:     "wezterm/wezterm.lua:234",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_black",
@@ -7706,7 +7706,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:240",
+		Source:     "wezterm/wezterm.lua:242",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_blue",
@@ -7715,7 +7715,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:244",
+		Source:     "wezterm/wezterm.lua:246",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_cyan",
@@ -7724,7 +7724,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:246",
+		Source:     "wezterm/wezterm.lua:248",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_green",
@@ -7733,7 +7733,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:242",
+		Source:     "wezterm/wezterm.lua:244",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_magenta",
@@ -7742,7 +7742,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:245",
+		Source:     "wezterm/wezterm.lua:247",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_red",
@@ -7751,7 +7751,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:241",
+		Source:     "wezterm/wezterm.lua:243",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_white",
@@ -7760,7 +7760,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:247",
+		Source:     "wezterm/wezterm.lua:249",
 	},
 	{
 		ConsumerID: "wezterm.brights.bright_yellow",
@@ -7769,7 +7769,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:243",
+		Source:     "wezterm/wezterm.lua:245",
 	},
 	{
 		ConsumerID: "wezterm.colors.background",
@@ -7778,7 +7778,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:207",
+		Source:     "wezterm/wezterm.lua:209",
 	},
 	{
 		ConsumerID: "wezterm.colors.char_select",
@@ -7787,7 +7787,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:676",
+		Source:     "wezterm/wezterm.lua:678",
 	},
 	{
 		ConsumerID: "wezterm.colors.char_select.surface",
@@ -7796,7 +7796,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:675",
+		Source:     "wezterm/wezterm.lua:677",
 	},
 	{
 		ConsumerID: "wezterm.colors.copy_mode_active",
@@ -7805,7 +7805,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:252",
+		Source:     "wezterm/wezterm.lua:254",
 	},
 	{
 		ConsumerID: "wezterm.colors.copy_mode_active.surface",
@@ -7814,7 +7814,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:251",
+		Source:     "wezterm/wezterm.lua:253",
 	},
 	{
 		ConsumerID: "wezterm.colors.copy_mode_inactive",
@@ -7823,7 +7823,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:254",
+		Source:     "wezterm/wezterm.lua:256",
 	},
 	{
 		ConsumerID: "wezterm.colors.copy_mode_inactive.surface",
@@ -7832,7 +7832,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:253",
+		Source:     "wezterm/wezterm.lua:255",
 	},
 	{
 		ConsumerID: "wezterm.colors.cursor",
@@ -7841,7 +7841,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:211",
+		Source:     "wezterm/wezterm.lua:213",
 	},
 	{
 		ConsumerID: "wezterm.colors.cursor.surface",
@@ -7850,7 +7850,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:210",
+		Source:     "wezterm/wezterm.lua:212",
 	},
 	{
 		ConsumerID: "wezterm.colors.cursor_border",
@@ -7860,7 +7860,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
 		Reason:     "border or divider shape provides a non-color cue",
-		Source:     "wezterm/wezterm.lua:212",
+		Source:     "wezterm/wezterm.lua:214",
 	},
 	{
 		ConsumerID: "wezterm.colors.foreground",
@@ -7869,7 +7869,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:206",
+		Source:     "wezterm/wezterm.lua:208",
 	},
 	{
 		ConsumerID: "wezterm.colors.foreground.surface",
@@ -7878,7 +7878,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:207",
+		Source:     "wezterm/wezterm.lua:209",
 	},
 	{
 		ConsumerID: "wezterm.colors.quick_select_label",
@@ -7887,7 +7887,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:258",
+		Source:     "wezterm/wezterm.lua:260",
 	},
 	{
 		ConsumerID: "wezterm.colors.quick_select_label.surface",
@@ -7896,7 +7896,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:257",
+		Source:     "wezterm/wezterm.lua:259",
 	},
 	{
 		ConsumerID: "wezterm.colors.quick_select_match",
@@ -7905,7 +7905,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:260",
+		Source:     "wezterm/wezterm.lua:262",
 	},
 	{
 		ConsumerID: "wezterm.colors.quick_select_match.surface",
@@ -7914,7 +7914,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:259",
+		Source:     "wezterm/wezterm.lua:261",
 	},
 	{
 		ConsumerID: "wezterm.colors.scrollbar_thumb",
@@ -7923,7 +7923,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:219",
+		Source:     "wezterm/wezterm.lua:221",
 	},
 	{
 		ConsumerID: "wezterm.colors.selection",
@@ -7932,7 +7932,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:215",
+		Source:     "wezterm/wezterm.lua:217",
 	},
 	{
 		ConsumerID: "wezterm.colors.selection.surface",
@@ -7941,7 +7941,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:216",
+		Source:     "wezterm/wezterm.lua:218",
 	},
 	{
 		ConsumerID: "wezterm.colors.split",
@@ -7951,7 +7951,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
 		Reason:     "border or divider shape provides a non-color cue",
-		Source:     "wezterm/wezterm.lua:220",
+		Source:     "wezterm/wezterm.lua:222",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.active_tab",
@@ -7960,7 +7960,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:267",
+		Source:     "wezterm/wezterm.lua:269",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.active_tab.surface",
@@ -7969,7 +7969,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:266",
+		Source:     "wezterm/wezterm.lua:268",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.inactive_tab",
@@ -7978,7 +7978,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:272",
+		Source:     "wezterm/wezterm.lua:274",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.inactive_tab.surface",
@@ -7987,7 +7987,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:271",
+		Source:     "wezterm/wezterm.lua:273",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.inactive_tab_edge",
@@ -7997,7 +7997,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
 		Reason:     "border or divider shape provides a non-color cue",
-		Source:     "wezterm/wezterm.lua:286",
+		Source:     "wezterm/wezterm.lua:288",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.inactive_tab_hover",
@@ -8006,7 +8006,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:276",
+		Source:     "wezterm/wezterm.lua:278",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.inactive_tab_hover.surface",
@@ -8015,7 +8015,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:275",
+		Source:     "wezterm/wezterm.lua:277",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.new_tab",
@@ -8024,7 +8024,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:280",
+		Source:     "wezterm/wezterm.lua:282",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.new_tab_hover",
@@ -8033,7 +8033,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "wezterm/wezterm.lua:284",
+		Source:     "wezterm/wezterm.lua:286",
 	},
 	{
 		ConsumerID: "wezterm.colors.tab_bar.new_tab_hover.surface",
@@ -8042,7 +8042,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:283",
+		Source:     "wezterm/wezterm.lua:285",
 	},
 	{
 		ConsumerID: "wezterm.colors.visual_bell",
@@ -8051,7 +8051,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "wezterm/wezterm.lua:225",
+		Source:     "wezterm/wezterm.lua:227",
 	},
 	{
 		ConsumerID: "wezterm.key_table.copy_mode",
