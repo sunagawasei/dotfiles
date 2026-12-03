@@ -30,6 +30,7 @@ opt.grepprg = "rg --vimgrep"
 opt.inccommand = "nosplit"
 opt.jumpoptions = "view"
 opt.linebreak = true
+opt.breakat = " " -- 空白でだけ折り返す。既定の / や - でも折ると、日本語混じりの行の右に隙間ができる
 opt.mouse = "a"
 opt.number = true
 opt.pumheight = 10

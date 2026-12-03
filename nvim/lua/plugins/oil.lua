@@ -41,6 +41,8 @@ require("oil").setup({
 -- oil-git-statusのセットアップ（oil.setup後に実行）
 require("oil-git-status").setup({
   show_ignored = true,  -- gitignoreファイルを表示
+  -- 無視ファイルは index と working tree の両方に "!" が出て二重に見えるので、片方を空白にする
+  symbols = { index = { ["!"] = " " }, working_tree = {} },
 })
 
 -- 引数なしで起動した場合のみoilを開く
