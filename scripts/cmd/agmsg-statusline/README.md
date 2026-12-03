@@ -6,13 +6,9 @@ Claude Code と Codex のフッターに、現在のセッションの AGMSG 協
 | --- | --- |
 | `󰇮· Review` | Review への送信から処理完了まで(処理中も同じ表示) |
 | `Review ·󰇮 Triage` | Review から Triage への送信から処理完了まで(処理中も同じ表示) |
-| `✔ Triage` | Triage の最終結果がメインの受信箱に保存された |
-| `⊘ Review` | Review の該当メッセージの処理が中断した |
-| `? Review` | Review の該当メッセージの状態を確定できなかった |
 | `󰇮· Research` | `codex-research` への送信から調査の処理完了まで(処理中も同じ表示) |
-| `✔ Research` | 調査の最終結果が依頼元の受信箱に保存された |
 
-封筒は Review・Triage・Research の送信中、処理開始待ち、処理中のすべてで同じように動く。固有の表示名がないロールだけ、処理中は `◰ <登録名>` の回転表示になる。処理開始と結果到着は次のフッター更新時に反映される。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。その他の状態は最終更新から1時間で消える。
+封筒は Review・Triage・Research の送信中、処理開始待ち、処理中のすべてで同じように動く。固有の表示名がないロールだけ、処理中は `◰ <登録名>` の回転表示になる。処理開始と結果到着は次のフッター更新時に反映される。Claude Code の更新間隔は `statusLine.refreshInterval` に従う。処理中と確認できる間は表示を続ける。完了・中断・状態不明では何も表示しない。
 
 状態照会は `agmsg review-status` を使う。Codex は実行中のスレッド ID と `CODEX_HOME` の組み合わせで照合する。Claude Code は `s-<session_id>/claude` を対象とする。送受信の相関 ID は [査読の手順](../../../claude/skills/orchestrate-agents/SKILL.md) を参照。
 

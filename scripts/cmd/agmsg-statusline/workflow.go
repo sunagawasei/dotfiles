@@ -56,16 +56,8 @@ func (s workflowStatus) label(now time.Time) string {
 			break
 		}
 		parts = []string{[...]string{"◰", "◳", "◲", "◱"}[frame%4], to}
-	case "result":
-		parts = []string{"✔", from}
-	case "interrupted":
-		parts = []string{"⊘", to}
-	case "unknown":
-		if s.Phase == "work-result" {
-			to = from
-		}
-		parts = []string{"?", to}
 	default:
+		// 完了・中断・不明は、追跡を終えた後も1時間残って次の査読の追跡漏れを隠すため出さない
 		return ""
 	}
 	return strings.Join(nonempty(parts), " ")
