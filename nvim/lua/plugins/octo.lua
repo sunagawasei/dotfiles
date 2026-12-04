@@ -88,10 +88,17 @@ vim.keymap.set("n", "<leader>gP", function()
   })
 end, { desc = "GitHub Pull Requests (all)" })
 
-vim.keymap.set("n", "<leader>gI", function()
-  require("octo.picker").issues({ states = { "OPEN", "CLOSED" }, attach_mappings = issue_mappings })
-end, { desc = "GitHub Issues (all)" })
+local function list_issues(states)
+  local opts = { states = states }
+  require("octo.picker").issues(opts)
+  -- Octo は opts を GraphQL の検索条件に展開した後、応答時に Telescope へ渡す。
+  opts.attach_mappings = issue_mappings
+end
 
 vim.keymap.set("n", "<leader>gi", function()
-  require("octo.picker").issues({ attach_mappings = issue_mappings })
+  list_issues({ "OPEN" })
 end, { desc = "GitHub Issues (open)" })
+
+vim.keymap.set("n", "<leader>gI", function()
+  list_issues({ "OPEN", "CLOSED" })
+end, { desc = "GitHub Issues (all)" })
