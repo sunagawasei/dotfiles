@@ -32,6 +32,10 @@ Claude Code と Codex に同じ種類の情報を送る操作は、既存のキ�
 
 ## トラブルシューティング
 
+Go の参照検索で `gopls` が `no package metadata` を返すときは、LSP ログでワークスペースの読み込みエラーを確認する。Go の要求バージョンで失敗している場合は、Neovim と同じ環境で `GOTOOLCHAIN=local go version` を実行して `PATH` 上の Go の版を調べ、ワークスペースルートでの `go version` と比べる。通常の `go version` は、自動で切り替わった場合に切り替え先の版を表示する。
+
+ルートに `go.work` があり、`go.mod` がサブディレクトリにある構成では、Go 1.26.2 は `GO111MODULE=auto` のときに `go.work` によるツールチェーンの切り替えを飛ばす。`gopls` はパッケージの読み込みに `GO111MODULE=auto` を使う。この挙動は Go 1.27 で修正された。Home Manager が配備した Go の版を確認し、新しい Neovim で参照検索を再試行する。 [Go の修正 Issue](https://github.com/golang/go/issues/76728)
+
 `utils.codex_herdr` の変更を起動中の Neovim に反映するには、モジュールを読み直してキーマップを再登録する。既存のキーマップは読み込み時の関数を保持している。
 
 ```vim
