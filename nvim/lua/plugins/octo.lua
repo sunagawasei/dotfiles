@@ -1,39 +1,5 @@
--- Octoの一覧pickerが張る<C-r>(gh pr merge)と<C-y>(URLコピー)を外す。
--- <C-r>は確認なしで即マージされ、repoも渡さないため。<C-y>は廃止した操作。
--- OctoのmappingはConfigでは無効にできない(lhsが空だとtelescopeが拒否する)ので、
--- Octoが張った後に呼ばれるattach_mappingsでbuffer-localのキーを消す
-local function drop_octo_keys(prompt_bufnr)
-  for _, mode in ipairs({ "i", "n" }) do
-    for _, lhs in ipairs({ "<C-r>", "<C-y>" }) do
-      pcall(vim.keymap.del, mode, lhs, { buffer = prompt_bufnr })
-    end
-  end
-end
-
-local function issue_mappings(prompt_bufnr)
-  drop_octo_keys(prompt_bufnr)
-  return true
-end
-
--- PR一覧でhunkにdiffを開く。<C-g>はTelescopeの既定とOctoの一覧のキー
--- (<C-b>/<C-o>/<C-e>)のどれとも重ならない。Enterの既定(PRバッファを開く)は変わらない
-local function pr_mappings(prompt_bufnr, map)
-  drop_octo_keys(prompt_bufnr)
-  local function open_diff(bufnr)
-    local entry = require("telescope.actions.state").get_selected_entry()
-    if not entry then
-      return
-    end
-    require("telescope.actions").close(bufnr)
-    require("utils.gh_hunk").open_pr_diff(entry.obj.repository.nameWithOwner, entry.obj.number)
-  end
-  map("i", "<C-g>", open_diff)
-  map("n", "<C-g>", open_diff)
-  return true
-end
-
 require("octo").setup({
-  picker = "telescope",
+  picker = "fzf-lua",
 })
 
 vim.ui.select = require("utils.octo_select")(vim.ui.select)
@@ -77,28 +43,59 @@ octo.load_buffer = function(lopts)
   end)
 end
 
+local picker = require("octo.picker")
+
+-- Octo は一覧の起動時にアクションを組み立てる。Issue・PR 一覧だけで URL コピーを外す。
+local function with_list_actions(list, configure)
+  return function(opts)
+    local fzf_actions = require("octo.pickers.fzf-lua.pickers.fzf_actions")
+    local common_open_actions = fzf_actions.common_open_actions
+    fzf_actions.common_open_actions = function(entries)
+      local actions = common_open_actions(entries)
+      actions["ctrl-y"] = nil
+      if configure then
+        configure(entries, actions)
+      end
+      return actions
+    end
+
+    local ok, err = pcall(list, opts)
+    fzf_actions.common_open_actions = common_open_actions
+    if not ok then
+      error(err, 0)
+    end
+  end
+end
+
+picker.issues = with_list_actions(picker.issues)
+picker.prs = with_list_actions(picker.prs, function(entries, actions)
+  -- 固定版の Octo ではスタック表示の接尾辞が検索キーに含まれない (pwntester/octo.nvim#1586)。
+  setmetatable(entries, {
+    __index = function(items, line)
+      local key = type(line) == "string" and line:match("^(.*)  ⧉ %d+/%d+$")
+      return key and rawget(items, key)
+    end,
+  })
+  actions["ctrl-g"] = function(selected)
+    local entry = entries[selected[1]]
+    if entry then
+      require("utils.gh_hunk").open_pr_diff(entry.repo, entry.value)
+    end
+  end
+end)
+
 vim.keymap.set("n", "<leader>gp", function()
-  require("octo.picker").prs({ attach_mappings = pr_mappings })
+  picker.prs()
 end, { desc = "GitHub Pull Requests (open)" })
 
 vim.keymap.set("n", "<leader>gP", function()
-  require("octo.picker").prs({
-    states = { "OPEN", "MERGED", "CLOSED" },
-    attach_mappings = pr_mappings,
-  })
+  picker.prs({ states = { "OPEN", "MERGED", "CLOSED" } })
 end, { desc = "GitHub Pull Requests (all)" })
 
-local function list_issues(states)
-  local opts = { states = states }
-  require("octo.picker").issues(opts)
-  -- Octo は opts を GraphQL の検索条件に展開した後、応答時に Telescope へ渡す。
-  opts.attach_mappings = issue_mappings
-end
-
 vim.keymap.set("n", "<leader>gi", function()
-  list_issues({ "OPEN" })
+  picker.issues()
 end, { desc = "GitHub Issues (open)" })
 
 vim.keymap.set("n", "<leader>gI", function()
-  list_issues({ "OPEN", "CLOSED" })
+  picker.issues({ states = { "OPEN", "CLOSED" } })
 end, { desc = "GitHub Issues (all)" })

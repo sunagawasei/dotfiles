@@ -231,6 +231,7 @@ local plugins = {
   { "fang2hou/blink-copilot" },
   { "folke/lazydev.nvim" },
   { "folke/noice.nvim" },
+  { "ibhagwan/fzf-lua" },
   { "folke/ts-comments.nvim" },
   { "folke/which-key.nvim" },
   { "hat0uma/csvview.nvim" },
@@ -415,7 +416,7 @@ local modules = {
   "helm-ls",
   "csvview",
   -- 編集・移動・git・ツール
-  "telescope", -- octo より前(octo の picker)
+  "telescope", -- octo の操作メニューが使う
   "fff", -- 単体で動く(binary は PackChanged の hook が取得する)
   "octo", -- telescope・mini-icons の後
   "gitsigns", -- scrollbar より前(scrollbar の gitsigns handler が要る)
