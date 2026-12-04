@@ -111,6 +111,7 @@ vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("markdown_wrap_marker", { clear = true }),
   pattern = "markdown",
   callback = function()
+    vim.opt_local.linebreak = false -- 空白の少ない日本語がチェックボックスの直後で折り返されるのを防ぐ
     vim.opt_local.showbreak = "NONE"
     vim.opt_local.breakindent = false
     vim.opt_local.statuscolumn = "%C%s%{%v:virtnum > 0 ? '%=%#MarkdownWrapMarker#>%* ' : '%l '%}"
