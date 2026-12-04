@@ -28,6 +28,7 @@ Claude Code と Codex に同じ種類の情報を送る操作は、既存のキ�
 - k8s manifestのスキーマ補完は未対応。SchemaStoreはfileMatchベースで素のmanifestを拾わないため、per-bufferでのスキーマ切替が要る
 - **Nixの`wrapNeovim`は起動時に`--cmd "lua vim.g.loaded_..._provider=0;..."`を`$@`の前に固定注入する**。`vim.v.argv`をargv[2]から素朴に走査してフラグ判定するロジックは、この`--cmd`を常にユーザーのフラグと誤検知する。`--cmd`はNixラッパーの固定payload文字列と厳密一致する場合だけpayloadとともにスキップし、不一致なら出現順に依存せずその場でnestする。未知の`--cmd`をhostへfail-openさせない設計である（`nvim/lua/util/flatten_classify.lua`参照）
 - **Neovim 0.12は対話的TUI起動時にTUI（親）とembed core（子）の2プロセス構成になる**。子プロセスのLuaから見える`vim.v.argv`には常に`--embed`が入る。headlessは単一プロセス構成でこの形にならないため、argv形状に依存する検証はTUI起動でしか意味を持たない
+- **隔離したTUI検証では、`XDG_CONFIG_HOME`に設定とlockfileをコピーし、`XDG_DATA_HOME`の`nvim/site/pack/core/opt`に各プラグインのcheckoutを実ディレクトリとして置く**。macOSでは`cp -cR`でコピーできる。Neovim 0.12の`vim.pack`は`opt`直下のsymlinkを不正なエントリとして取り除き、lockfileを書き換える
 - **flatten.nvim(nvim-remote系プラグイン全般)のhookは種別ごとに実行プロセスが違う**。`should_nest`はguest(新規起動したnvim)側、`pre_open`/`post_open`はhost(親neovim)側でRPC経由で実行される。別プロセスのLua VMなので`_G`グローバル変数でこれらの間の状態共有はできない（常にnilになる）。ウィンドウ特定等の状態は、host側フック同士(`pre_open`↔`post_open`)でのみ`_G`共有する
 
 ## トラブルシューティング
