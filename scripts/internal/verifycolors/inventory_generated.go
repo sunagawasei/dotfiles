@@ -5522,15 +5522,6 @@ var generatedPairs = []PairSpec{
 		Source:     "nvim/lua/plugins/colorscheme.lua:409",
 	},
 	{
-		ConsumerID: "nvim.highlight.ScrollbarHandle.surface",
-		Foreground: "blues_slates.slate_mid",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "surface",
-		Source:     "nvim/lua/plugins/colorscheme.lua:400",
-	},
-	{
 		ConsumerID: "nvim.highlight.ScrollbarHint",
 		Foreground: "semantic.hint",
 		Background: AmbientBackground(),
@@ -5565,6 +5556,15 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
 		Source:     "nvim/lua/plugins/colorscheme.lua:401",
+	},
+	{
+		ConsumerID: "nvim.highlight.ScrollbarThumb.surface",
+		Foreground: "blues_slates.slate_mid",
+		Background: AmbientBackground(),
+		Class:      "report-only",
+		Profiles:   []RenderProfile{"truecolor"},
+		Role:       "surface",
+		Source:     "nvim/lua/plugins/colorscheme.lua:400",
 	},
 	{
 		ConsumerID: "nvim.highlight.ScrollbarWarn",
@@ -6537,7 +6537,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:11",
+		Source:     "nvim/lua/plugins/scrollbar.lua:10",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.GitChange",
@@ -6547,7 +6547,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:12",
+		Source:     "nvim/lua/plugins/scrollbar.lua:11",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.GitDelete",
@@ -6557,7 +6557,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:13",
+		Source:     "nvim/lua/plugins/scrollbar.lua:12",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.error",
@@ -6567,16 +6567,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:6",
-	},
-	{
-		ConsumerID: "nvim.scrollbar.handle",
-		Foreground: "blues_slates.slate_mid",
-		Background: AmbientBackground(),
-		Class:      "report-only",
-		Profiles:   []RenderProfile{"truecolor"},
-		Role:       "surface",
-		Source:     "nvim/lua/plugins/scrollbar.lua:4",
+		Source:     "nvim/lua/plugins/scrollbar.lua:5",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.hint",
@@ -6586,7 +6577,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:9",
+		Source:     "nvim/lua/plugins/scrollbar.lua:8",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.info",
@@ -6596,7 +6587,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:8",
+		Source:     "nvim/lua/plugins/scrollbar.lua:7",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.misc",
@@ -6606,7 +6597,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:10",
+		Source:     "nvim/lua/plugins/scrollbar.lua:9",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.search",
@@ -6616,7 +6607,16 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:5",
+		Source:     "nvim/lua/plugins/scrollbar.lua:4",
+	},
+	{
+		ConsumerID: "nvim.scrollbar.thumb",
+		Foreground: "blues_slates.slate_mid",
+		Background: AmbientBackground(),
+		Class:      "report-only",
+		Profiles:   []RenderProfile{"truecolor"},
+		Role:       "surface",
+		Source:     "nvim/lua/plugins/scrollbar.lua:3",
 	},
 	{
 		ConsumerID: "nvim.scrollbar.warn",
@@ -6626,7 +6626,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
 		Reason:     "scrollbar mark position and glyph provide a non-color cue",
-		Source:     "nvim/lua/plugins/scrollbar.lua:7",
+		Source:     "nvim/lua/plugins/scrollbar.lua:6",
 	},
 	{
 		ConsumerID: "nvim.terminal.color0",

@@ -258,7 +258,7 @@ local plugins = {
   { "nvim-tree/nvim-web-devicons" },
   { "nvim-treesitter/nvim-treesitter", version = "main" },
   { "nvim-treesitter/nvim-treesitter-textobjects", version = "main" },
-  { "petertriho/nvim-scrollbar", version = "v1" },
+  { "petertriho/nvim-scrollbar", version = range("^2.0.0") },
   { "pwntester/octo.nvim" },
   { "qvalentin/helm-ls.nvim" },
   { "rafamadriz/friendly-snippets" },
@@ -419,8 +419,8 @@ local modules = {
   "telescope", -- octo の操作メニューが使う
   "fff", -- 単体で動く(binary は PackChanged の hook が取得する)
   "octo", -- telescope・mini-icons の後
-  "gitsigns", -- scrollbar より前(scrollbar の gitsigns handler が要る)
-  "scrollbar", -- gitsigns の後
+  "gitsigns",
+  "scrollbar", -- gitsigns provider が初期化済みの gitsigns を使う
   "oil", -- mini-icons の後
   "diffview",
   "dap",

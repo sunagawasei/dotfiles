@@ -397,7 +397,7 @@ local function set_transparent_bg()
   vim.api.nvim_set_hl(0, "NeotestTarget", { fg = colors.teal_bright })
 
   -- Scrollbar関連のハイライトグループ
-  vim.api.nvim_set_hl(0, "ScrollbarHandle", { bg = colors.mid_gray })
+  vim.api.nvim_set_hl(0, "ScrollbarThumb", { bg = colors.mid_gray })
   vim.api.nvim_set_hl(0, "ScrollbarSearch", { fg = colors.teal_bright })
   vim.api.nvim_set_hl(0, "ScrollbarError", { fg = colors.diagnostic_error })
   vim.api.nvim_set_hl(0, "ScrollbarWarn", { fg = colors.diagnostic_warn })

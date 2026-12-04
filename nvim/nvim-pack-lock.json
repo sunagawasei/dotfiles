@@ -157,9 +157,9 @@
       "src": "https://github.com/nvim-neotest/nvim-nio"
     },
     "nvim-scrollbar": {
-      "rev": "f8e87b96cd6362ef8579be456afee3b38fd7e2a8",
+      "rev": "aa1dc4d1f59b7c800644907f02bd1eebf25cae0d",
       "src": "https://github.com/petertriho/nvim-scrollbar",
-      "version": "'v1'"
+      "version": "2.0.0 - 3.0.0"
     },
     "nvim-treesitter": {
       "rev": "a9c4e1457e2e59f1b82c8f78dcdb3b2517555200",

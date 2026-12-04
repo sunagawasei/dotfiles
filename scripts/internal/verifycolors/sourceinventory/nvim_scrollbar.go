@@ -46,8 +46,8 @@ func extractScrollbar(root string, result *Result) error {
 			return fmt.Errorf("%s:%d: %w", relative, lineNumber, err)
 		}
 		source := fmt.Sprintf("%s:%d", relative, lineNumber)
-		if match[1] == "handle" {
-			result.addPair(surfacePair("nvim.scrollbar.handle", token, source))
+		if match[1] == "thumb" {
+			result.addPair(surfacePair("nvim.scrollbar.thumb", token, source))
 			continue
 		}
 		result.addPair(verifycolors.PairSpec{

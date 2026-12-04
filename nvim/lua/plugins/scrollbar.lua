@@ -1,7 +1,6 @@
--- v2は11/16にmainへ置換され、v1のオプションをsetupが拒否するため、pack.lua はv1ブランチに固定している
 local p = require("config.palette").colors
 local colors = {
-  handle = p.mid_gray,      -- blues_slates.slate_mid (handle fill)
+  thumb = p.mid_gray,       -- blues_slates.slate_mid
   search = p.operator,      -- semantic.operator
   error = p.diagnostic_error, -- semantic.error
   warn = p.diagnostic_warn,   -- semantic.warning
@@ -14,45 +13,36 @@ local colors = {
 }
 
 require("scrollbar").setup({
-  show = true,
-  show_in_active_only = false,
-  handle = {
-    text = " ",
-    blend = 0,  -- 透明度（0 = 不透明）
-    color = colors.handle,
+  exclude = {
+    buftypes = { "terminal", "nofile", "quickfix", "prompt" },
+    filetypes = { "mason" },
+  },
+  providers = {
+    cursor = false,
+    diagnostic = true,
+    gitsigns = true,
+    marks = false,
+    search = false,
+  },
+  scrollbar = {
+    visibility = "all",
+    throttle_ms = 100,
+    mouse = false,
+    hide_on_cursor = false,
+    layout = { columns = { { "thumb", "marks" } } },
+    -- 折り返し位置を変えず、マークもつまみもない行では下の文字を見せる。
+    overlap = { reserve = false, show_through = 1 },
+    thumb = { text = " ", blend = 0, highlight = { bg = colors.thumb } },
   },
   marks = {
-    -- 診断マーク
-    Error = { color = colors.error, text = { "-", "=" } },
-    Warn = { color = colors.warn, text = { "-", "=" } },
-    Info = { color = colors.info, text = { "-", "=" } },
-    Hint = { color = colors.hint, text = { "-", "=" } },
-    Misc = { color = colors.misc, text = { "-", "=" } },
-    -- 検索マーク
-    Search = { color = colors.search, text = { "-", "=" } },
-    -- Git統合
-    GitAdd = { color = colors.GitAdd, text = "┆" },
-    GitChange = { color = colors.GitChange, text = "┆" },
-    GitDelete = { color = colors.GitDelete, text = "▁" },
-  },
-  excluded_buftypes = {
-    "terminal",
-    "nofile",
-    "quickfix",
-    "prompt",
-  },
-  excluded_filetypes = {
-    "mason",
-  },
-  handlers = {
-    cursor = false,    -- カーソル位置表示（パフォーマンス最適化のため無効化）
-    diagnostic = true, -- 診断情報表示
-    handle = true,     -- スクロールハンドル表示
-    search = false,    -- 検索結果表示（hlslens未使用のためメッセージ抑制）
-    gitsigns = true,   -- Git情報表示（要gitsigns.nvim）
+    Error = { highlight = { fg = colors.error }, text = { "-", "=" } },
+    Warn = { highlight = { fg = colors.warn }, text = { "-", "=" } },
+    Info = { highlight = { fg = colors.info }, text = { "-", "=" } },
+    Hint = { highlight = { fg = colors.hint }, text = { "-", "=" } },
+    Misc = { highlight = { fg = colors.misc }, text = { "-", "=" } },
+    Search = { highlight = { fg = colors.search }, text = { "-", "=" } },
+    GitAdd = { highlight = { fg = colors.GitAdd }, text = "┆" },
+    GitChange = { highlight = { fg = colors.GitChange }, text = "┆" },
+    GitDelete = { highlight = { fg = colors.GitDelete }, text = "▁" },
   },
 })
-
--- Gitsigns統合はgitsigns.luaで管理
--- scrollbarのhandler登録のみここで実行
-require("scrollbar.handlers.gitsigns").setup()
