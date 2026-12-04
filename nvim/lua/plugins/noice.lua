@@ -1,5 +1,15 @@
 -- メッセージ・コマンドライン・LSP ドキュメントの UI
 require("noice").setup({
+  messages = {
+    view_error = "error_notification",
+  },
+  views = {
+    error_notification = {
+      view = "mini",
+      timeout = 10000,
+      zindex = 61, -- 通常の通知が重なってもエラーを手前に出す。
+    },
+  },
   lsp = {
     override = {
       ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
