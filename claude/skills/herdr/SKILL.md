@@ -230,6 +230,6 @@ Inspect the target prompt and preserve any existing draft. In Claude Code with V
 - Herdr または Git が削除を拒否した場合は `--force` を使わず、残った差分と理由を記録する。
 - workspace 一覧と `git worktree list` を再取得し、対象の消滅を確認する。最終報告に削除結果か保留理由を記載する。
 
-## claude を spawn して委譲・検証するときの落とし穴
+## トラブルシューティング
 
-長文プロンプトのペースト扱い、`❯`プロンプトの検知、agent_statusポーリングでの完了検知、権限プロンプトの扱いなど、`claude`をspawnして委譲・設定検証する際に踏みやすい非自明な事象は [`references/troubleshooting.md`](references/troubleshooting.md) にまとめてある。spawnした先が動かない・タイムアウトする・submitされない、といった事象に当たったら読む。
+ワークスペースの自動命名、エージェント起動後の入力や完了検知、ステータス表示の切り分けは [`references/troubleshooting.md`](references/troubleshooting.md) を参照する。

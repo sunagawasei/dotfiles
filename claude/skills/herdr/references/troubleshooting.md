@@ -1,6 +1,12 @@
 # herdr トラブルシューティング
 
-`claude`をスポーン・委譲するときの実践知見。socket API自体の一般的な使い方（split/run/wait等）は`../SKILL.md`を参照。ここは「動いているようで動いていない」を避けるための落とし穴集。
+Herdr の表示と動作を切り分ける手順。CLI の使い方は [Herdr スキル](../SKILL.md) を参照する。
+
+## ワークスペースの自動命名が止まったとき
+
+1. `herdr workspace list` の表示番号から ID を引き、`herdr workspace get <id>` で `has_custom_name` と `tab_count` を確認する。未命名かつ1タブなら、プロンプト送信時に命名が走る。1タブにペインが複数あっても対象になる。
+2. `~/.cache/herdr-title/daemon.log` の `codex retries exhausted` を探し、`actor=` の値を Base64url で復号して `WorkspaceID` を照合する。`exit_status=unavailable` には表示幅を超えた候補も含まれる。該当時刻の Codex の rollout から `cwd` が `~/.cache/herdr-title/work` の実行を探し、生成結果だけを取り出して、[実装の表示幅上限](../../../hooks/cmd/herdr-title/main.go) と照らし合わせる。
+3. フックの再ビルド後は、次のフックイベントで命名デーモンがビルドの変更を検知して切り替わる。macOS では `lsof -a -p <daemon-pid> -d txt` で実行中の `herdr-title` の inode を調べ、`stat -f '%i' ~/.config/claude/hooks/herdr-title` と照合すると、配備したバイナリが動いていることを確認できる。
 
 ## claude を別リポジトリに spawn して委譲する（実践知見 2026-07-21）
 
