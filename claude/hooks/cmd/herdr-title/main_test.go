@@ -710,14 +710,14 @@ func TestCodexRetryExhaustionDiagnosticOmitsPayload(t *testing.T) {
 }
 
 func TestSanitizeTitleAllowsHashAndEnforcesRuneLimit(t *testing.T) {
-	if got := sanitizeTitle("Fix #123\nwith「quotes」"); got != "Fix #123 withquotes" {
+	if got := sanitizeTitle("Fix #123\nwith「quotes」", tabKind); got != "Fix #123 withquotes" {
 		t.Fatalf("sanitized title = %q", got)
 	}
-	input := strings.Repeat("題", maxTitleRunes+10)
-	if got := sanitizeTitle(input); len([]rune(got)) != maxTitleRunes {
+	input := strings.Repeat("題", maxTabTitleRunes+10)
+	if got := sanitizeTitle(input, tabKind); len([]rune(got)) != maxTabTitleRunes {
 		t.Fatalf("title rune length = %d", len([]rune(got)))
 	}
-	if got := sanitizeTitle("👨‍💻"); got != "" {
+	if got := sanitizeTitle("👨‍💻", tabKind); got != "" {
 		t.Fatalf("emoji-only title = %q", got)
 	}
 }
@@ -728,7 +728,7 @@ func TestTitlePromptsSeparateTabWorkAndWorkspaceTask(t *testing.T) {
 	if !strings.Contains(tab, "動詞句") || strings.Contains(workspace, "動詞句") {
 		t.Fatalf("tab prompt = %q; workspace prompt = %q", tab, workspace)
 	}
-	if !strings.Contains(workspace, "対象と作業") || !strings.Contains(workspace, "表示幅20桁") ||
+	if !strings.Contains(workspace, "対象と作業") || !strings.Contains(workspace, "表示幅100桁以内（全角50文字相当）") ||
 		!strings.Contains(tab, "60文字以内") || !strings.Contains(tab, "#") {
 		t.Fatal("title output constraints are missing")
 	}
@@ -1165,7 +1165,7 @@ func TestWorkspaceTitleSettlesAndPreservesManualName(t *testing.T) {
 		{name: "reused workspace ID with only a legacy cooldown", legacyCache: true, wantGenerations: 1},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			const autoTitle = "Herdr初回命名"
+			autoTitle := strings.Repeat("a", 100)
 			const manualTitle = "手動タイトル"
 			clock := newManualClock()
 			var generations atomic.Int32
@@ -1192,6 +1192,9 @@ func TestWorkspaceTitleSettlesAndPreservesManualName(t *testing.T) {
 						return workspaceResponse("workspace", "checkout", 1, named.Load()), nil
 					case "rename-initial":
 						renameCalls.Add(1)
+						if args[3] != autoTitle {
+							t.Errorf("generated title = %q, want %q", args[3], autoTitle)
+						}
 						if !named.CompareAndSwap(false, true) {
 							return workspaceResponse("workspace", manualTitle, 1, true), nil
 						}

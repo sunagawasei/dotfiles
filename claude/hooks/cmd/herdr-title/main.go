@@ -48,10 +48,10 @@ const (
 	maxToolNameRunes     = 256
 	maxWorkspaceIDRunes  = 256
 	maxTabIDRunes        = 256
-	maxTitleRunes        = 60
+	maxTabTitleRunes     = 60
 )
 
-const maxWorkspaceTitleColumns = 20
+const maxWorkspaceTitleColumns = 100
 
 var (
 	errAlreadyRunning = errors.New("herdr-title daemon is already running")
@@ -317,11 +317,7 @@ func (r execCommandRunner) GenerateTitle(parent context.Context, request titleRe
 	if err != nil {
 		return "", err
 	}
-	title := sanitizeTitle(string(data))
-	if title == "" {
-		return "", errEmptyTitle
-	}
-	return title, nil
+	return string(data), nil
 }
 
 func (r execCommandRunner) RunHerdr(ctx context.Context, args ...string) ([]byte, error) {
@@ -1950,7 +1946,7 @@ func (r *daemonRuntime) executeCodex(job generationJob, lease *semaphoreLease) {
 		ProjectsDir: r.app.projectsDir,
 	})
 	lease.releaseCodex(r.codexSem)
-	title = sanitizeTitle(title)
+	title = sanitizeTitle(title, job.actor.key.Kind)
 	if err == nil && job.actor.key.Kind == workspaceKind && workspaceTitleColumns(title) > maxWorkspaceTitleColumns {
 		err = errWideTitle
 	}
@@ -2126,7 +2122,7 @@ func titlePrompt(request titleRequest) string {
 	if request.Title != "" {
 		instruction += "\n現在のタイトルは「" + request.Title + "」です。今も内容を正確に表すなら、そのまま出力してかまいません。"
 	}
-	limit := "60文字以内"
+	limit := fmt.Sprintf("%d文字以内", maxTabTitleRunes)
 	if request.Kind == workspaceKind {
 		limit = fmt.Sprintf("表示幅%d桁以内（全角%d文字相当）", maxWorkspaceTitleColumns, maxWorkspaceTitleColumns/2)
 	}
@@ -2332,7 +2328,7 @@ func userMessageText(raw json.RawMessage) string {
 	return strings.Join(parts, "\n")
 }
 
-func sanitizeTitle(input string) string {
+func sanitizeTitle(input string, kind actorKind) string {
 	filtered := make([]rune, 0, len([]rune(input)))
 	baseAvailable := false
 	for _, value := range []rune(input) {
@@ -2358,10 +2354,9 @@ func sanitizeTitle(input string) string {
 		}
 	}
 	label := strings.Join(strings.Fields(string(filtered)), " ")
-	if label == "" || !containsLetterOrNumber(label) {
-		return ""
+	if kind == tabKind {
+		label = cutTitleRunes(label, maxTabTitleRunes)
 	}
-	label = cutTitleRunes(label, maxTitleRunes)
 	if !containsLetterOrNumber(label) {
 		return ""
 	}
