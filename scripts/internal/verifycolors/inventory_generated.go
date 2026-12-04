@@ -4505,6 +4505,15 @@ var generatedPairs = []PairSpec{
 		Source:     "nvim/lua/plugins/colorscheme.lua:252",
 	},
 	{
+		ConsumerID: "nvim.highlight.MarkdownWrapMarker",
+		Foreground: "foregrounds.subdued",
+		Background: AmbientBackground(),
+		Class:      "report-only",
+		Profiles:   []RenderProfile{"truecolor"},
+		Role:       "text",
+		Source:     "nvim/lua/plugins/colorscheme.lua:411",
+	},
+	{
 		ConsumerID: "nvim.highlight.MatchParen",
 		Foreground: "ansi.bright_white",
 		Background: TokenBackground("teals.border"),

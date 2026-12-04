@@ -407,6 +407,8 @@ local function set_transparent_bg()
   vim.api.nvim_set_hl(0, "ScrollbarGitAdd", { fg = colors.git_added })
   vim.api.nvim_set_hl(0, "ScrollbarGitChange", { fg = colors.git_changed })
   vim.api.nvim_set_hl(0, "ScrollbarGitDelete", { fg = colors.git_deleted })
+
+  vim.api.nvim_set_hl(0, "MarkdownWrapMarker", { fg = colors.subdued_fg, bg = "none" })
 end
 
 -- 初回実行

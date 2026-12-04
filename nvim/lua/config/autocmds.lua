@@ -113,7 +113,7 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     vim.opt_local.showbreak = "NONE"
     vim.opt_local.breakindent = false
-    vim.opt_local.statuscolumn = "%C%s%{%v:virtnum > 0 ? '%=> ' : '%l '%}"
+    vim.opt_local.statuscolumn = "%C%s%{%v:virtnum > 0 ? '%=%#MarkdownWrapMarker#>%* ' : '%l '%}"
   end,
 })
 
