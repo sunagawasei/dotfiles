@@ -1,8 +1,7 @@
-{ pkgs, cursor-cli, aws-cdk-cli, oxfmt, ... }:
+{ pkgs, goToolchain, cursor-cli, aws-cdk-cli, oxfmt, ... }:
 {
   home.packages =
     (with pkgs; [
-      go
       nodejs_22
       pnpm
       python3
@@ -11,6 +10,6 @@
     ])
     # nixpkgs 全体の pin を動かさずに cursor-agent だけ追従させるため pkgs 経由にしない
     ++ [ cursor-cli ]
-    # cdk・oxfmt は stable channel 版。brew の node に依存しない
-    ++ [ aws-cdk-cli oxfmt ];
+    # Go・cdk・oxfmt は stable channel 版。cdk・oxfmt は brew の node に依存しない
+    ++ [ goToolchain aws-cdk-cli oxfmt ];
 }

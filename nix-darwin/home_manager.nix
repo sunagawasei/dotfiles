@@ -33,6 +33,8 @@ in
     gh-cli = ghPkgs.gh;
     git-base = gitPkgs.git;
     rift = riftPkgs.rift-wm;
+    # Go 1.26 は GO111MODULE=auto で go.work だけがあるルートのツールチェーンを切り替えられない。
+    goToolchain = stablePkgs.go_1_27;
     aws-cdk-cli = stablePkgs.aws-cdk-cli;
     oxfmt = stablePkgs.oxfmt;
     claude-recall = babarot.packages.aarch64-darwin.claude-recall;
