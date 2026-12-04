@@ -36,6 +36,8 @@ require("octo").setup({
   picker = "telescope",
 })
 
+vim.ui.select = require("utils.octo_select")(vim.ui.select)
+
 -- Guard against async callbacks firing after the user already closed the buffer.
 -- octo/init.lua:111 calls nvim_buf_call(bufnr, ...) inside a vim.schedule callback;
 -- if bufnr is destroyed before the gh API responds, Neovim raises "Invalid buffer id".
