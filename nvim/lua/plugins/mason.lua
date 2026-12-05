@@ -4,7 +4,7 @@ local ensure_installed = {
   -- LSP サーバー
   "gopls",
   "lua-language-server",
-  "marksman", -- <leader>mo のアウトラインピッカーに必要
+  "marksman",
   "typescript-language-server",
   "vue-language-server",
   "pyright",

@@ -1,6 +1,4 @@
--- ピッカーを開いた時点のカーソル行に最も近いシンボルへ選択を移す on_complete callback。
--- telescope の symbol item は LSP の selectionRange(名前の範囲)なので、宣言行の上に
--- いないときは「カーソル行以前で最後の宣言」に落ちる
+-- カーソル行を含む項目を選ぶ。該当しないときは直前の項目を選ぶ
 local function cursor_follower(row)
   local done = false
   return function(picker)
@@ -46,68 +44,100 @@ local function cursor_follower(row)
   end
 end
 
--- シンボルピッカーに出す kind。false の filetype は絞り込まない(nil)
-local kind_default = {
-  "Class",
-  "Constructor",
-  "Enum",
-  "Field",
-  "Function",
-  "Interface",
-  "Method",
-  "Module",
-  "Namespace",
-  "Package",
-  "Property",
-  "Struct",
-  "Trait",
-}
-local kind_filter = {
-  markdown = false,
-  help = false,
-  json = false,
-  jsonc = false,
-  yaml = false,
-  -- lua_ls は Package を制御構文に使うので外す
-  lua = vim.tbl_filter(function(kind)
-    return kind ~= "Package"
-  end, kind_default),
-}
-
-local function get_kind_filter()
-  local filter = kind_filter[vim.bo.filetype]
-  if filter == false then
-    return nil
+local function open_outline(buf, row, items)
+  if #items == 0 then
+    vim.notify("目次に表示できる項目がありません", vim.log.levels.INFO)
+    return
   end
-  return filter or kind_default
+
+  local name = vim.api.nvim_buf_get_name(buf)
+  local conf = require("telescope.config").values
+  local display = require("telescope.pickers.entry_display").create({
+    separator = " ",
+    items = { { width = 0.7 }, { remaining = true } },
+  })
+  local opts = {
+    on_complete = { cursor_follower(row) },
+  }
+  require("telescope.pickers")
+    .new(opts, {
+      prompt_title = "Document Outline",
+      finder = require("telescope.finders").new_table({
+        results = items,
+        entry_maker = function(item)
+          local kind = item.kind:gsub("^MarkdownH", "H")
+          return {
+            value = item,
+            ordinal = item.name .. " " .. kind,
+            symbol_type = kind,
+            display = function()
+              return display({ item.name, { kind:lower(), "TelescopeResultsComment" } })
+            end,
+            bufnr = buf,
+            filename = name ~= "" and name or "[No Name]",
+            lnum = item.lnum,
+            col = item.col,
+            text = item.name,
+          }
+        end,
+      }),
+      previewer = conf.qflist_previewer(opts),
+      sorter = conf.prefilter_sorter({ tag = "symbol_type", sorter = conf.generic_sorter(opts) }),
+      push_cursor_on_edit = true,
+      push_tagstack_on_edit = true,
+    })
+    :find()
 end
 
--- <leader>ss と markdown の <leader>mo が共有する
-local function document_symbols()
-  local opts = {
-    symbols = get_kind_filter(),
-    -- 1未満は results ウィンドウ幅に対する比率
-    symbol_width = 0.7,
-    -- gen_from_lsp_symbols は生成時に一度だけ hidden を判定する。telescope が
-    -- picker 生成の直前に立てる path_display より前に作るので、自分で明示する
-    path_display = { "hidden" },
-    on_complete = { cursor_follower(vim.api.nvim_win_get_cursor(0)[1] - 1) },
-  }
-  -- `(recv).name` 形の symbol 名を返すのは gopls だけとは限らないので、Go に限る
-  if vim.bo.filetype == "go" then
-    local inner = require("telescope.make_entry").gen_from_lsp_symbols(opts)
-    opts.entry_maker = function(item)
-      item.text = require("util.lsp_symbol_name").strip_receiver(item.text)
-      return inner(item)
+local function lsp_outline(buf, result, encoding)
+  local valid = require("dropbar.configs").opts.sources.lsp.valid_symbols
+  local is_go = vim.bo[buf].filetype == "go"
+  local items = {}
+  for _, item in ipairs(vim.lsp.util.symbols_to_items(result or {}, buf, encoding)) do
+    if vim.tbl_contains(valid, item.kind) then
+      -- 長いレシーバ名が目次のメソッド名を隠さないようにする
+      local text = is_go and require("util.lsp_symbol_name").strip_receiver(item.text) or item.text
+      item.name = text:match("^%[[^%]]+%]%s(.*)$")
+      items[#items + 1] = item
     end
   end
-  require("telescope.builtin").lsp_document_symbols(opts)
+  table.sort(items, function(a, b)
+    return a.lnum < b.lnum or (a.lnum == b.lnum and a.col < b.col)
+  end)
+  return items
+end
+
+local function document_symbols()
+  local buf, win = vim.api.nvim_get_current_buf(), vim.api.nvim_get_current_win()
+  local row = vim.api.nvim_win_get_cursor(win)[1] - 1
+  local outline = require("util.outline_symbols")
+  if vim.bo[buf].filetype == "markdown" then
+    open_outline(buf, row, outline.markdown(buf))
+    return
+  end
+
+  local method = "textDocument/documentSymbol"
+  local client = vim.lsp.get_clients({ bufnr = buf, method = method })[1]
+  if client then
+    local params = { textDocument = vim.lsp.util.make_text_document_params(buf) }
+    local requested = client:request(method, params, function(err, result)
+      if vim.api.nvim_get_current_win() ~= win or vim.api.nvim_get_current_buf() ~= buf then
+        return
+      end
+      local items = err and {} or lsp_outline(buf, result, client.offset_encoding)
+      open_outline(buf, row, #items > 0 and items or outline.treesitter(buf))
+    end, buf)
+    if requested then
+      return
+    end
+  end
+  open_outline(buf, row, outline.treesitter(buf))
 end
 
 -- 既定の preview_cutoff = 120 だと 120桁未満の幅でプレビューが畳まれる
 require("telescope").setup({ defaults = { layout_config = { horizontal = { preview_cutoff = 1 } } } })
 
-vim.keymap.set("n", "<leader>ss", document_symbols, { desc = "LSP Symbols (Telescope)" })
+vim.keymap.set("n", "<leader>ss", document_symbols, { desc = "Document Outline (Telescope)" })
 
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("telescope_keys", { clear = true }),

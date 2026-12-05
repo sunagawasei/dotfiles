@@ -4,27 +4,21 @@ local default_enable = require("dropbar.configs").opts.bar.enable
 -- dropbar 同梱の Markdown ソースは、最初の解析で打ち切った次の行の見出しを飛ばして親しか出さない
 local function markdown_headings(buf, win, cursor)
   local configs = require("dropbar.configs")
-  local stack, fenced = {}, false
-  for lnum, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, cursor[1], false)) do
-    if line:match("^```") or line:match("^~~~") then
-      fenced = not fenced
-    elseif not fenced then
-      local marks, title = line:match("^(#+)%s+(.*)")
-      if marks and #marks <= 6 then
-        while #stack > 0 and stack[#stack].level >= #marks do
-          table.remove(stack)
-        end
-        stack[#stack + 1] = { level = #marks, name = title, lnum = lnum }
-      end
+  local stack = {}
+  for _, heading in ipairs(require("util.outline_symbols").markdown(buf, cursor[1])) do
+    while #stack > 0 and stack[#stack].level >= heading.level do
+      table.remove(stack)
     end
+    stack[#stack + 1] = heading
   end
   local symbols = {}
-  for _, h in ipairs(stack) do
-    local kind = "MarkdownH" .. h.level
-    symbols[#symbols + 1] = require("dropbar.bar").dropbar_symbol_t:new({
+  local symbol = require("dropbar.bar").dropbar_symbol_t
+  for _, heading in ipairs(stack) do
+    local kind = heading.kind
+    symbols[#symbols + 1] = symbol:new({
       buf = buf,
       win = win,
-      name = h.name,
+      name = heading.name,
       icon = configs.opts.icons.kinds.symbols[kind],
       name_hl = "DropBarKind" .. kind,
       icon_hl = "DropBarIconKind" .. kind,
