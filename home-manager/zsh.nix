@@ -245,8 +245,8 @@ in
         # ---- Kube current context (Pure preprompt セグメント / psvar[21]) ----
         # kubectl を呼ばず KUBECONFIG が指す kubeconfig の current-context を直接パースし、
         # Pure 1行目の git 情報塊の直後（exec_time の前）へ表示する。
-        # 表示は KUBECONFIG がセットされている時のみ（direnv 等でプロジェクト単位に出し分ける運用）。
-        # 常時パスは zstat ビルトインのみ（fork なし）。config 変化時だけ awk で再パース。
+        # KUBECONFIG が設定済みでも、Kubernetes の作業ディレクトリでのみ表示する。
+        # ディレクトリとファイルの判定には外部コマンドを使わず、config 変化時だけ awk で再パースする。
         zmodload zsh/stat 2>/dev/null
         typeset -g __kube_ctx_sig="" __kube_ctx=""
 
@@ -261,9 +261,24 @@ in
           PROMPT="''${pre}''${seg}%(19V''${suf}"
         }
 
+        __kube_prompt_directory() {
+          local dir=$PWD
+          local -a configs
+          while [[ "$dir" != / && "$dir" != "$HOME" ]]; do
+            [[ -f "$dir/.kube-prompt" || -f "$dir/Chart.yaml" ||
+               -f "$dir/kustomization.yaml" || -f "$dir/kustomization.yml" ||
+               -f "$dir/Kustomization" ]] && return 0
+            configs=( "$dir"/.kubeconfig{,.*}(N-.) )
+            (( $#configs )) && return 0
+            # 別の Git リポジトリや worktree の目印を引き継がない。
+            [[ -e "$dir/.git" ]] && break
+            dir="''${dir:h}"
+          done
+          return 1
+        }
+
         # current-context を mtime+size signature キャッシュ付きでパース（変化時のみ再パース）。
         __kube_ctx_update() {
-          # 表示は KUBECONFIG セット時のみなので source は KUBECONFIG（colon 区切りで複数可）。
           local -a files=( "''${(@s.:.)KUBECONFIG}" )
 
           local sig="" f
@@ -287,8 +302,7 @@ in
 
         __kube_precmd() {
           __kube_prompt_patch
-          # 判定基準は direnv 等による KUBECONFIG のセットのみ。未セットなら非表示。
-          if [[ -z "$KUBECONFIG" ]]; then
+          if [[ -z "$KUBECONFIG" ]] || ! __kube_prompt_directory; then
             psvar[21]=
             return
           fi
