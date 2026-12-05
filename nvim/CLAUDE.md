@@ -12,7 +12,8 @@ Neovim 0.12の組み込みプラグイン管理`vim.pack`で動く自前の設�
 - 版は`nvim-pack-lock.json`で固定する(git管理)。初回起動で lock の commit から全プラグインを入れる
 - プラグインは起動時にすべて読み込む。例外はpipeline.nvimで、setupが起動を約220ms遅らせるため最初の`:Pipeline`まで読まない
 - 追加: `pack.lua`の`plugins`に`{ "owner/repo" }`を足し(`https://github.com/`は自動で付く。フルURLは入れない)、`modules`に`lua/plugins/<name>.lua`の名前を足す(順序が依存関係になる)。`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動すると lock に入る。`nvim-pack-lock.json`の差分をcommitする
-- 削除: `plugins`と`modules`から外し、`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動してから`:lua vim.pack.del({ "<name>" })`を実行する。lockの削除差分をcommitする(`del`を省くと lock と checkout が残り、通常起動で余分な lock 項目として全モジュールが止まる)
+- 削除: `plugins`と`modules`から外し、`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動してから`:lua vim.pack.del({ "<name>" })`を実行する。lockの削除差分をcommitする
+  - 削除済みの lock を適用する環境では、通常起動の前に旧 checkout を `stdpath("data")/site/pack/core/opt/` の外へ退避する。checkout が残ると `vim.pack` が `Repaired corrupted lock data` と通知して lock に再登録し、その次の通常起動で全モジュールの設定が止まる。通常起動後は lock に旧項目が戻っていないことを確認する
 - 更新: 通常起動で`:lua vim.pack.update()`を実行し、差分を確認して適用する。自動更新はしない。止まったセッション(下記)では呼ばない(lock 側の取得元から同期が始まる)
 - 止まったときの復旧は2種類ある。どちらも直したあと再起動する
   - `plugins`の一覧と lock が食い違う: 全モジュールと`:PackBuild`が止まる。一覧を直すか、`git restore nvim/nvim-pack-lock.json`で lock を戻す
