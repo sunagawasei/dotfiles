@@ -4,6 +4,11 @@
       "rev": "cc6302a0957806dfc0f2687f1f35ee9652686101",
       "src": "https://github.com/b0o/SchemaStore.nvim"
     },
+    "aerial.nvim": {
+      "rev": "fcc00b2bea7e831899087b7ba7cca073bcfe29cb",
+      "src": "https://github.com/stevearc/aerial.nvim",
+      "version": "4.1.0 - 5.0.0"
+    },
     "blink-copilot": {
       "rev": "7ad8209b2f880a2840c94cdcd80ab4dc511d4f39",
       "src": "https://github.com/fang2hou/blink-copilot"
@@ -45,10 +50,6 @@
     "diffview.nvim": {
       "rev": "4516612fe98ff56ae0415a259ff6361a89419b0a",
       "src": "https://github.com/sindrets/diffview.nvim"
-    },
-    "dropbar.nvim": {
-      "rev": "3b82a6fe9a3b600c7f897df90a562ff44f58f4f5",
-      "src": "https://github.com/Bekaboo/dropbar.nvim"
     },
     "fff.nvim": {
       "rev": "c6013ba6a5918221b6c482486aca01acc0830825",

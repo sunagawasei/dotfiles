@@ -11,7 +11,7 @@ local mode_colors = {
   inactive = p.light_gray,    -- foregrounds.dim (透過バー上で AA を満たす最も控えめな色)
 }
 
-require("lualine").setup({
+local config = {
   options = {
     globalstatus = true,
     disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter" } },
@@ -113,4 +113,21 @@ require("lualine").setup({
     lualine_y = {},
     lualine_z = {},
   },
-})
+}
+
+if package.loaded["plugins.aerial"] then
+  config.winbar = {
+    lualine_c = {
+      {
+        "aerial",
+        sep = "  ",
+        cond = function()
+          return vim.bo.buftype ~= "terminal"
+        end,
+      },
+    },
+  }
+  config.inactive_winbar = vim.deepcopy(config.winbar)
+end
+
+require("lualine").setup(config)

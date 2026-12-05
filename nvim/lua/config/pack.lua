@@ -221,7 +221,6 @@ end, {
 local range = vim.version.range
 local plugins = {
   { "b0o/SchemaStore.nvim" },
-  { "Bekaboo/dropbar.nvim" },
   { "akinsho/bufferline.nvim" },
   { "akinsho/toggleterm.nvim", version = range("*") },
   { "catgoose/nvim-colorizer.lua" },
@@ -266,6 +265,7 @@ local plugins = {
   { "refractalize/oil-git-status.nvim" },
   { "saghen/blink.cmp", version = range("*") },
   { "sindrets/diffview.nvim" },
+  { "stevearc/aerial.nvim", version = range("^4.1.0") },
   { "stevearc/conform.nvim" },
   { "stevearc/oil.nvim" },
   { "tadmccorkle/markdown.nvim" },
@@ -416,6 +416,7 @@ local modules = {
   "helm-ls",
   "csvview",
   -- 編集・移動・git・ツール
+  "aerial", -- treesitter・lsp の後。telescope と lualine が目次を使う
   "telescope", -- octo の操作メニューが使う
   "fff", -- 単体で動く(binary は PackChanged の hook が取得する)
   "octo", -- telescope・mini-icons の後
@@ -429,7 +430,6 @@ local modules = {
   "markdown-preview",
   "render-markdown",
   "colorizer",
-  "dropbar", -- treesitter の後(treesitter ソースを使う)
   "mini-indentscope",
   "code-review",
   "codex-context",
