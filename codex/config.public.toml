@@ -30,6 +30,10 @@ network_access = true
 exclude = ['*KEY*', '*SECRET*', '*TOKEN*', '*PASSWORD*', '*CREDENTIAL*', '*PRIVATE*', '*AUTH*']
 inherit = 'core'
 
+[tools]
+[tools.update_plan]
+enabled = true
+
 [tui]
 fullscreen_transcript = true
 mouse_scroll_speed = 1.0

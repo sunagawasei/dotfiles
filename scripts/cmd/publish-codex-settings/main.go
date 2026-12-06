@@ -92,6 +92,13 @@ func publicize(raw []byte, home string) ([]byte, error) {
 			pub[section] = target
 		}
 	}
+	if tools, ok := doc["tools"].(map[string]any); ok {
+		if updatePlan, ok := tools["update_plan"].(map[string]any); ok {
+			if enabled, ok := updatePlan["enabled"].(bool); ok {
+				pub["tools"] = map[string]any{"update_plan": map[string]any{"enabled": enabled}}
+			}
+		}
+	}
 	if features, ok := doc["features"].(map[string]any); ok {
 		if multiAgent, ok := features["multi_agent_v2"].(map[string]any); ok {
 			if expose, ok := multiAgent["expose_spawn_agent_model_overrides"].(bool); ok {
