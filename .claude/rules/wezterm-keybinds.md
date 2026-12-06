@@ -13,3 +13,9 @@ herdrのcopy modeやタブ操作と重なりやすい。追加前に`herdr/confi
 
 奪ってはいけないキーは、その場に理由を1行書いて空けておく(実例: `Ctrl+Shift+Y`は
 herdrの`keys.copy_mode`が使うため、keybinds.lua側で意図的に未割り当てにしている)。
+
+## Herdrに渡すキーの動作を確認する
+
+Herdrの標準タブ作成は `ui.prompt_new_tab_name` が有効だと名前入力画面を開く。
+即時作成を求められたら、隔離セッションでキー入力後にタブが1つ増え、
+新しいタブへフォーカスが移ることを `herdr tab list` で確認する。
