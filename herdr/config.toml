@@ -63,6 +63,12 @@ next_tab = ["prefix+n", "cmd+shift+]", "ctrl+tab"]
 switch_tab = "cmd+1..9"
 
 [[keys.command]]
+key = "cmd+t"
+type = "shell"
+description = "現在のworkspaceにタブを作成する"
+command = '"$HERDR_BIN_PATH" tab create --workspace "$HERDR_ACTIVE_WORKSPACE_ID" --focus'
+
+[[keys.command]]
 key = "prefix+alt+r"
 type = "shell"
 command = "herdr pane swap --direction right --current | jq -e '.result.swap.changed' >/dev/null || herdr pane swap --direction left --current"

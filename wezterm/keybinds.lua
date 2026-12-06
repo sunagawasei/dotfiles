@@ -262,8 +262,16 @@ return {
 		{ key = "Tab", mods = "CTRL|SHIFT", action = tab_relative_or_passthrough(-1, "CTRL|SHIFT") },
 		-- Tab入れ替え
 		{ key = "{", mods = "LEADER", action = act({ MoveTabRelative = -1 }) },
-		-- Tab新規作成
-		{ key = "t", mods = "SUPER", action = act({ SpawnTab = "CurrentPaneDomain" }) },
+		{
+			key = "t",
+			mods = "SUPER",
+			action = wezterm.action_callback(function(window, pane)
+				if is_herdr_pane(pane) then
+					-- Cmd+TをKittyキーボードプロトコルでherdrへ渡す。
+					window:perform_action(act.SendString("\x1b[116;9u"), pane)
+				end
+			end),
+		},
 		-- Tabを閉じる
 		{ key = "w", mods = "SUPER", action = wezterm.action_callback(close_tab_smart) },
 		{ key = "}", mods = "LEADER", action = act({ MoveTabRelative = 1 }) },
