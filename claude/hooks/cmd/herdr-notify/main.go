@@ -1,9 +1,6 @@
-// herdr-notify は Claude Code の hook として動作し、herdr の通知（delivery=terminal）が
-// カバーしない2つのギャップ — エラー終了と入力待ち放置 — だけを herdr の通知API
-// （herdr notification show）で補います。herdr が使えない場合は旧実装
-// claude-notify.go と同じ osascript 経路にフォールバックします。
-// Stop / permission_prompt は herdr 純正の通知が担当するため、ここでは配線しません。
-// hook 用途のため non-blocking（エラーは握りつぶして常に exit 0）。
+// herdr-notify は Claude Code の StopFailure を通知します。
+// 応答完了と入力要求は Herdr のエージェント状態通知が扱います。
+// Herdr で通知を受け付けられない場合は macOS 通知を使います。
 package main
 
 import (
@@ -19,11 +16,10 @@ import (
 
 // InputData は hook から渡される stdin JSON の必要フィールドを表します。
 type InputData struct {
-	HookEventName    string `json:"hook_event_name"`
-	NotificationType string `json:"notification_type"`
-	Cwd              string `json:"cwd"`
-	SessionID        string `json:"session_id"`
-	TranscriptPath   string `json:"transcript_path"`
+	HookEventName  string `json:"hook_event_name"`
+	Cwd            string `json:"cwd"`
+	SessionID      string `json:"session_id"`
+	TranscriptPath string `json:"transcript_path"`
 }
 
 // debugLogPath は HERDR_NOTIFY_DEBUG 有効時のログ出力先です。
@@ -121,53 +117,6 @@ func extractConversationTitle(path string) string {
 		}
 	}
 	return ""
-}
-
-// transcriptLine / contentBlock は pending tool_use 検出に必要な最小フィールドです。
-type transcriptLine struct {
-	Type        string          `json:"type"`
-	IsSidechain bool            `json:"isSidechain"`
-	Message     json.RawMessage `json:"message"`
-}
-
-type contentBlock struct {
-	Type string `json:"type"`
-	Name string `json:"name"`
-}
-
-// hasPendingToolUse は最新の assistant ターンに許可待ちの tool_use があるかを返します。
-// idle_prompt がタスク完了後の単なるアイドルか、Claude が応答を求めているかの判別に使います。
-func hasPendingToolUse(path string) bool {
-	lines := readLinesReverse(path, 50)
-	for _, raw := range lines {
-		var tl transcriptLine
-		if json.Unmarshal([]byte(raw), &tl) != nil {
-			continue
-		}
-		if tl.Type != "assistant" || tl.IsSidechain {
-			continue
-		}
-		// 末尾から最初に見つかった assistant ターンだけを評価し、これより古いターンは
-		// 遡らない。完了後の `assistant(tool_use) → user(tool_result) → assistant(text)`
-		// で古い tool_use を拾い、誤って true（＝完了後アイドルを通知）にしないため。
-		var msg struct {
-			Content json.RawMessage `json:"content"`
-		}
-		if json.Unmarshal(tl.Message, &msg) != nil {
-			return false
-		}
-		var blocks []contentBlock
-		if json.Unmarshal(msg.Content, &blocks) != nil {
-			return false
-		}
-		for _, b := range blocks {
-			if b.Type == "tool_use" && b.Name != "" {
-				return true
-			}
-		}
-		return false
-	}
-	return false
 }
 
 // truncate は s を max rune 数に制限し、超過時は末尾に … を付けます。
@@ -283,25 +232,9 @@ func main() {
 		return
 	}
 
-	switch input.HookEventName {
-	case "StopFailure":
-		notify(input, "エラー", "Basso", debug)
-
-	case "Notification":
-		if input.NotificationType != "idle_prompt" {
-			logResult(debug, "ignored event (notification_type=%s)", input.NotificationType)
-			return
-		}
-		// pending tool_use が無ければタスク完了後の単なるアイドル。
-		// herdr純正/Stop通知で完了は既に伝わっているため通知しない。
-		if txPath := transcriptFilePath(input); txPath != "" && !hasPendingToolUse(txPath) {
-			logResult(debug, "suppressed (idle_prompt without pending tool_use)")
-			return
-		}
-		notify(input, "入力待ち", "Submarine", debug)
-
-	default:
-		// Stop / permission_prompt 等は herdr 純正の通知が担当するため配線しない
+	if input.HookEventName != "StopFailure" {
 		logResult(debug, "ignored event (hook_event_name=%s)", input.HookEventName)
+		return
 	}
+	notify(input, "エラー", "Basso", debug)
 }

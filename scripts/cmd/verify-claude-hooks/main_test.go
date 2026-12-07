@@ -62,8 +62,8 @@ func validSettingsJSON(boundedBg, addNewline, herdrNotify string) string {
     "PostToolUse": [
       {"matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": %q}]}
     ],
-    "Notification": [
-      {"matcher": "idle_prompt", "hooks": [{"type": "command", "command": %q}]}
+    "StopFailure": [
+      {"hooks": [{"type": "command", "command": %q}]}
     ]
   }
 }`, boundedBg, addNewline, herdrNotify)
@@ -98,8 +98,8 @@ func TestVerifyClaudeHooks(t *testing.T) {
     "PostToolUse": [
       {"matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": %q}]}
     ],
-    "Notification": [
-      {"matcher": "idle_prompt", "hooks": [{"type": "command", "command": %q}]}
+    "StopFailure": [
+      {"hooks": [{"type": "command", "command": %q}]}
     ]
   }
 }`, addNewline, herdrNotify)
@@ -151,8 +151,8 @@ func TestVerifyClaudeHooks(t *testing.T) {
     "PostToolUse": [
       {"matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": %q}]}
     ],
-    "Notification": [
-      {"matcher": "idle_prompt", "hooks": [{"type": "command", "command": %q}]}
+    "StopFailure": [
+      {"hooks": [{"type": "command", "command": %q}]}
     ]
   }
 }`, boundedBg, addNewline, herdrNotify)
@@ -185,8 +185,8 @@ func TestVerifyClaudeHooks(t *testing.T) {
     "PostToolUse": [
       {"matcher": "Write|Edit|MultiEdit|NotebookEdit", "hooks": [{"type": "command", "command": %q}]}
     ],
-    "Notification": [
-      {"matcher": "idle_prompt", "hooks": [{"type": "command", "command": %q}]}
+    "StopFailure": [
+      {"hooks": [{"type": "command", "command": %q}]}
     ]
   }
 }`, boundedBg, addNewline, herdrNotify)

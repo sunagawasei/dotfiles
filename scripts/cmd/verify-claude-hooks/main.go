@@ -34,7 +34,7 @@ type expectedHook struct {
 var expectedHooks = []expectedHook{
 	{Event: "PreToolUse", Matcher: "Bash", BinaryName: "bounded-background"},
 	{Event: "PostToolUse", Matcher: "Write|Edit|MultiEdit|NotebookEdit", BinaryName: "add_newline"},
-	{Event: "Notification", Matcher: "idle_prompt", BinaryName: "herdr-notify"},
+	{Event: "StopFailure", BinaryName: "herdr-notify"},
 }
 
 // requiredBinaries lists binaries settings.json never registers directly but

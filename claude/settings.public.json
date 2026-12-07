@@ -69,18 +69,6 @@
   },
   "feedbackDrafts": "off",
   "hooks": {
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "command": "~/.config/claude/hooks/herdr-notify",
-            "timeout": 10,
-            "type": "command"
-          }
-        ],
-        "matcher": "idle_prompt"
-      }
-    ],
     "PostToolUse": [
       {
         "hooks": [
