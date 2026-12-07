@@ -49,6 +49,7 @@ let
     ./patches/herdr-sidebar-visible-workspace-numbers.patch
     ./patches/herdr-sidebar-compact-nested-prefix.patch
     ./patches/herdr-workspace-rename-initial.patch
+    ./patches/herdr-desktop-agent-notifications.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in
