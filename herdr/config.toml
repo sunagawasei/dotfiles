@@ -57,6 +57,7 @@ copy_mode = ["ctrl+shift+y", "prefix+["]
 previous_agent = "prefix+alt+p"
 next_agent = "prefix+alt+n"
 switch_workspace = "prefix+1..9"
+goto = "prefix+f"
 # weztermのタブ切り替え(macOSデフォルト踏襲)に合わせる
 previous_tab = ["prefix+p", "cmd+shift+[", "ctrl+shift+tab"]
 next_tab = ["prefix+n", "cmd+shift+]", "ctrl+tab"]
