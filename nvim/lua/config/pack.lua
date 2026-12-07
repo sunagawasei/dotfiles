@@ -220,6 +220,7 @@ end, {
 -- version 省略は既定ブランチ。lockfile の commit で入り、vim.pack.update で進む
 local range = vim.version.range
 local plugins = {
+  { "3rd/image.nvim" },
   { "b0o/SchemaStore.nvim" },
   { "akinsho/bufferline.nvim" },
   { "akinsho/toggleterm.nvim", version = range("*") },
@@ -429,6 +430,7 @@ local modules = {
   "markdown",
   "markdown-preview",
   "render-markdown",
+  "image",
   "colorizer",
   "mini-indentscope",
   "code-review",
