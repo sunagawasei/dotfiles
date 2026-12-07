@@ -43,5 +43,7 @@ let
 in
 {
   fonts.packages = [ genInterfaceJP ];
+  # Safari は選択時にリンク先の Nix ストアパスを保存する。
+  # CSS の変更を適用した後は「設定 → 詳細 → スタイルシート」でこのファイルを選び直す。
   environment.etc."safari/Gen Interface JP.css".source = "${safariStyles}/Gen Interface JP.css";
 }
