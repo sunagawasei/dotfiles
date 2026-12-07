@@ -96,6 +96,30 @@ test('session の無い auto 系の一覧は、どのセッションのものか
   expect(scopeLists([stale, mine], SID).lists).toEqual([mine])
 })
 
+const NOW = Date.parse('2026-12-07T12:00:00+09:00')
+const shared = (updatedAt: string, statuses: string[]) => ({
+  name: 'shared', updatedAt, session: '', tasks: statuses.map((status, i) => ({ id: `T${i}`, title: 't', status, ws: null })),
+})
+
+test('共通の一覧は、全完了で最終更新から24時間たつと出さない', async () => {
+  expect(scopeLists([shared('2026-12-06T11:00:00+09:00', ['done', 'merged'])], SID, NOW).lists).toEqual([])
+})
+
+test('共通の一覧は、全完了でも24時間以内の更新なら出す(直前の完了を帯に残すため)', async () => {
+  const l = shared('2026-12-07T09:00:00+09:00', ['done'])
+  expect(scopeLists([l], SID, NOW).lists).toEqual([l])
+})
+
+test('共通の一覧は、未完了が1件でもあれば古くても出す', async () => {
+  const l = shared('2026-11-01T09:00:00+09:00', ['done', 'waiting'])
+  expect(scopeLists([l], SID, NOW).lists).toEqual([l])
+})
+
+test('現在のセッションの一覧は、全完了で古くても出す', async () => {
+  const mine = { ...shared('2026-11-01T09:00:00+09:00', ['done']), session: 'session-0f692c4e' }
+  expect(scopeLists([mine], SID, NOW).lists).toEqual([mine])
+})
+
 // --- 会話から推定した status の重ね合わせ ---
 
 const task = (id: string, status: string) => ({ id, title: `title ${id}`, status, ws: null })

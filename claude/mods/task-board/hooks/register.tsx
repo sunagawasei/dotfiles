@@ -65,12 +65,19 @@ const allTasks = (lists: BoardList[]) => lists.flatMap(l => l.tasks)
 // サイドカーが会話から書く一覧(auto.<セッションID先頭8桁>.json)。手書きの一覧とは別に扱う
 export const isAutoList = (l: { name: string }) => l.name === 'auto' || /^auto\.[0-9a-f]{8}$/.test(l.name)
 
+// 全セッション共通の一覧が全完了のまま溜まり続けないよう、最終更新から24時間たった全完了の一覧は出さない
+const RETIRE_MS = 24 * 60 * 60 * 1000
+const isRetired = (l: BoardList, now: number) => {
+  const at = Date.parse(l.updatedAt)
+  return l.tasks.length > 0 && l.tasks.every(t => kindOf(t) === 'done') && Number.isFinite(at) && now - at > RETIRE_MS
+}
+
 // 現在のセッションIDの先頭8桁を session に含む一覧と、session を持たない手書きの一覧(全セッション共通)だけを出す。
 // 別のセッションの一覧は出さない。session を持たない auto 系の一覧は、どのセッションのものか分からないので出さない
-export const scopeLists = (lists: BoardList[], sessionId: string) => {
+export const scopeLists = (lists: BoardList[], sessionId: string, now = Date.now()) => {
   const short = sessionId.slice(0, 8)
   const mine = short === '' ? [] : lists.filter(l => l.session.includes(short))
-  const shared = lists.filter(l => l.session === '' && !isAutoList(l))
+  const shared = lists.filter(l => l.session === '' && !isAutoList(l) && !isRetired(l, now))
   return { lists: [...mine, ...shared.filter(l => !mine.includes(l))], scoped: mine.length > 0 }
 }
 
