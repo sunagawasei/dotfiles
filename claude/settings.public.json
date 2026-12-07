@@ -389,6 +389,7 @@
     ]
   },
   "plansDirectory": ".claude/plans",
+  "preferredNotifChannel": "notifications_disabled",
   "sandbox": {
     "allowUnsandboxedCommands": false,
     "autoAllowBashIfSandboxed": true,

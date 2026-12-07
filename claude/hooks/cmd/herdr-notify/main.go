@@ -1,6 +1,5 @@
-// herdr-notify は Claude Code の StopFailure を通知します。
+// herdr-notify は Claude Code の StopFailure を Herdr に通知します。
 // 応答完了と入力要求は Herdr のエージェント状態通知が扱います。
-// Herdr で通知を受け付けられない場合は macOS 通知を使います。
 package main
 
 import (
@@ -128,18 +127,6 @@ func truncate(s string, max int) string {
 	return string(runes[:max-1]) + "…"
 }
 
-// escapeAppleScript は AppleScript の文字列リテラルに安全に埋め込めるよう
-// バックスラッシュ・ダブルクォートをエスケープします。
-// 改行は & return & 連結に変換して複数行通知を実現します。
-func escapeAppleScript(s string) string {
-	s = strings.ReplaceAll(s, "\\", "\\\\")
-	s = strings.ReplaceAll(s, "\"", "\\\"")
-	s = strings.ReplaceAll(s, "\r\n", "\" & return & \"")
-	s = strings.ReplaceAll(s, "\n", "\" & return & \"")
-	s = strings.ReplaceAll(s, "\r", "\" & return & \"")
-	return s
-}
-
 // resolveBody は通知本文（会話タイトル、無ければ cwd のディレクトリ名）を返します。
 func resolveBody(in InputData) string {
 	title := ""
@@ -152,43 +139,9 @@ func resolveBody(in InputData) string {
 	return title
 }
 
-// tryHerdr は herdr notification show で通知を出します。herdr が未インストール、
-// 実行エラー、または応答に "shown":true が含まれない場合は false を返し、
-// 呼び出し元に osascript フォールバックを促します。
-func tryHerdr(title, body string) bool {
-	if _, err := exec.LookPath("herdr"); err != nil {
-		return false
-	}
+func showHerdrNotification(title, body string) bool {
 	out, err := exec.Command("herdr", "notification", "show", title, "--body", body, "--sound", "request").Output()
-	if err != nil {
-		return false
-	}
-	return strings.Contains(string(out), `"shown":true`)
-}
-
-// notifyViaOsascript は旧実装 claude-notify.go と同じ経路で macOS 通知を出します
-// （herdr が使えない場合のフォールバック）。
-func notifyViaOsascript(label, body, sound string) {
-	script := fmt.Sprintf(
-		`display notification "%s" with title "Claude Code" subtitle "%s" sound name "%s"`,
-		escapeAppleScript(body),
-		escapeAppleScript(label),
-		escapeAppleScript(sound),
-	)
-	_ = exec.Command("osascript", "-e", script).Run()
-}
-
-// notify は herdr → osascript の2段構えで通知を配送します。
-func notify(in InputData, label, sound string, debug bool) {
-	title := "claude " + label
-	body := resolveBody(in)
-
-	if tryHerdr(title, body) {
-		logResult(debug, "herdr ok")
-		return
-	}
-	logResult(debug, "herdr failed→osascript fallback")
-	notifyViaOsascript(label, body, sound)
+	return err == nil && strings.Contains(string(out), `"shown":true`)
 }
 
 // logRaw はデバッグ時に生の stdin JSON をログへ追記します。
@@ -217,6 +170,11 @@ func appendLog(line string) {
 }
 
 func main() {
+	// Herdr の外から既定セッションへ通知するのを避ける。
+	if os.Getenv("HERDR_ENV") != "1" || os.Getenv("HERDR_SOCKET_PATH") == "" {
+		return
+	}
+
 	// 生バイトを先に全部読む（デバッグで未知フィールドを捨てないため）
 	rawBytes, err := io.ReadAll(os.Stdin)
 	if err != nil {
@@ -236,5 +194,9 @@ func main() {
 		logResult(debug, "ignored event (hook_event_name=%s)", input.HookEventName)
 		return
 	}
-	notify(input, "エラー", "Basso", debug)
+	if showHerdrNotification("claude エラー", resolveBody(input)) {
+		logResult(debug, "herdr ok")
+	} else {
+		logResult(debug, "herdr did not accept notification")
+	}
 }
