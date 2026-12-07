@@ -1,8 +1,8 @@
 diff --git a/src/app/actions.rs b/src/app/actions.rs
-index 8db56206..6a875790 100644
+index 8db56206..ab774ce5 100644
 --- a/src/app/actions.rs
 +++ b/src/app/actions.rs
-@@ -235,6 +235,49 @@ pub fn notification_context(
+@@ -235,6 +235,35 @@ pub fn notification_context(
      context
  }
  
@@ -10,19 +10,14 @@ index 8db56206..6a875790 100644
 +    state: &AppState,
 +    runtimes: &crate::terminal::TerminalRuntimeRegistry,
 +    ws_idx: usize,
-+    pane_id: PaneId,
 +    agent_label: &str,
 +    kind: ToastKind,
 +) -> (String, String) {
 +    let workspace = &state.workspaces[ws_idx];
-+    let workspace_label = workspace.display_name_from(&state.terminals, runtimes);
-+    let location = notification_context(workspace, &workspace_label, ws_idx, pane_id);
-+    let terminal_title = state
-+        .runtime_for_pane_in_workspace(runtimes, ws_idx, pane_id)
-+        .and_then(|runtime| runtime.terminal_title());
++    let workspace_title = workspace.display_name_from(&state.terminals, runtimes);
 +    (
 +        desktop_agent_notification_title(agent_label, kind),
-+        desktop_agent_notification_body(terminal_title.as_deref(), &location),
++        format!("WS {} · {workspace_title}", ws_idx + 1),
 +    )
 +}
 +
@@ -40,44 +35,39 @@ index 8db56206..6a875790 100644
 +    format!("{agent}｜{status}")
 +}
 +
-+fn desktop_agent_notification_body(terminal_title: Option<&str>, location: &str) -> String {
-+    match terminal_title.and_then(crate::terminal::stripped_terminal_title) {
-+        Some(title) if !matches!(title.as_str(), "Codex" | "Claude" | "Claude Code") => {
-+            format!("{title}｜{location}")
-+        }
-+        _ => location.to_owned(),
-+    }
-+}
-+
  #[derive(Debug, Clone, PartialEq, Eq)]
  pub struct PaneStateUpdate {
      pub pane_id: PaneId,
-@@ -3478,6 +3521,20 @@ mod tests {
+@@ -3478,6 +3507,24 @@ mod tests {
          );
      }
  
 +    #[test]
-+    fn desktop_notification_body_shows_conversation_before_location() {
-+        let location = "dotfiles · 2 · 通知調査";
++    fn desktop_notification_uses_workspace_title_without_tab_name() {
++        let mut state = app_with_workspaces(&["current", "通知の見直し"]);
++        state.workspaces[1].test_add_tab(Some("タブ名"));
++        state.ensure_test_terminals();
++
 +        assert_eq!(
-+            desktop_agent_notification_body(Some("✳ 通知設定の確認"), location),
-+            "通知設定の確認｜dotfiles · 2 · 通知調査"
++            desktop_agent_notification(
++                &state,
++                &crate::terminal::TerminalRuntimeRegistry::new(),
++                1,
++                "codex",
++                ToastKind::NeedsAttention,
++            ),
++            ("Codex｜入力待ち".into(), "WS 2 · 通知の見直し".into())
 +        );
-+        assert_eq!(
-+            desktop_agent_notification_body(Some("Claude Code"), location),
-+            location
-+        );
-+        assert_eq!(desktop_agent_notification_body(None, location), location);
 +    }
 +
      fn selected_word(row: &str, col: u16) -> Option<String> {
          let (start, end) = word_bounds_at_column(row, col)?;
          Some(text_in_cell_range(row, start, end))
 diff --git a/src/app/api.rs b/src/app/api.rs
-index 81ddeac9..9885e930 100644
+index 81ddeac9..93779abe 100644
 --- a/src/app/api.rs
 +++ b/src/app/api.rs
-@@ -713,22 +713,15 @@ impl App {
+@@ -713,22 +713,14 @@ impl App {
              else {
                  continue;
              };
@@ -100,7 +90,6 @@ index 81ddeac9..9885e930 100644
 +                &self.state,
 +                &self.terminal_runtimes,
 +                update.ws_idx,
-+                update.pane_id,
 +                agent_label,
 +                kind,
              );
@@ -108,7 +97,7 @@ index 81ddeac9..9885e930 100644
          }
      }
  
-@@ -768,10 +761,26 @@ impl App {
+@@ -768,10 +760,25 @@ impl App {
          };
  
          for delivery in deliveries {
@@ -129,7 +118,6 @@ index 81ddeac9..9885e930 100644
 +                &self.state,
 +                &self.terminal_runtimes,
 +                ws_idx,
-+                delivery.pane_id,
 +                &delivery.agent_label,
 +                delivery.kind,
 +            );
@@ -138,10 +126,10 @@ index 81ddeac9..9885e930 100644
      }
  
 diff --git a/src/server/headless.rs b/src/server/headless.rs
-index 31ff8f33..ccc10df0 100644
+index 31ff8f33..15d7ffe6 100644
 --- a/src/server/headless.rs
 +++ b/src/server/headless.rs
-@@ -2025,30 +2025,35 @@ impl HeadlessServer {
+@@ -2025,30 +2025,33 @@ impl HeadlessServer {
          ) else {
              return;
          };
@@ -163,13 +151,12 @@ index 31ff8f33..ccc10df0 100644
 -            &workspace_label,
 -            update.ws_idx,
 -            update.pane_id,
-+        self.forward_desktop_agent_notification(update.ws_idx, update.pane_id, agent_label, kind);
++        self.forward_desktop_agent_notification(update.ws_idx, agent_label, kind);
 +    }
 +
 +    fn forward_desktop_agent_notification(
 +        &mut self,
 +        ws_idx: usize,
-+        pane_id: crate::layout::PaneId,
 +        agent_label: &str,
 +        kind: crate::app::state::ToastKind,
 +    ) {
@@ -180,7 +167,6 @@ index 31ff8f33..ccc10df0 100644
 +            &self.app.state,
 +            &self.app.terminal_runtimes,
 +            ws_idx,
-+            pane_id,
 +            agent_label,
 +            kind,
          );
@@ -194,7 +180,7 @@ index 31ff8f33..ccc10df0 100644
          );
      }
  
-@@ -2064,16 +2069,26 @@ impl HeadlessServer {
+@@ -2064,16 +2067,21 @@ impl HeadlessServer {
              );
          }
  
@@ -221,16 +207,11 @@ index 31ff8f33..ccc10df0 100644
 +        else {
 +            return;
 +        };
-+        self.forward_desktop_agent_notification(
-+            ws_idx,
-+            delivery.pane_id,
-+            &delivery.agent_label,
-+            delivery.kind,
-+        );
++        self.forward_desktop_agent_notification(ws_idx, &delivery.agent_label, delivery.kind);
      }
  
      fn send_notify_to_foreground_client(
-@@ -2413,7 +2428,7 @@ impl HeadlessServer {
+@@ -2413,7 +2421,7 @@ impl HeadlessServer {
                              .state
                              .toast
                              .as_ref()
@@ -239,7 +220,7 @@ index 31ff8f33..ccc10df0 100644
                      } else {
                          toast_message_from_state_change(
                              &self.app.state,
-@@ -2429,11 +2444,12 @@ impl HeadlessServer {
+@@ -2429,11 +2437,12 @@ impl HeadlessServer {
                      None
                  };
  
@@ -255,7 +236,7 @@ index 31ff8f33..ccc10df0 100644
                      );
                  }
  
-@@ -2511,7 +2527,7 @@ impl HeadlessServer {
+@@ -2511,7 +2520,7 @@ impl HeadlessServer {
                              .state
                              .toast
                              .as_ref()
@@ -264,7 +245,7 @@ index 31ff8f33..ccc10df0 100644
                      } else {
                          toast_message_from_state_change(
                              &self.app.state,
-@@ -2527,11 +2543,12 @@ impl HeadlessServer {
+@@ -2527,11 +2536,12 @@ impl HeadlessServer {
                      None
                  };
  
@@ -280,7 +261,7 @@ index 31ff8f33..ccc10df0 100644
                      );
                  }
  
-@@ -3916,26 +3933,12 @@ impl HeadlessServer {
+@@ -3916,27 +3926,8 @@ impl HeadlessServer {
                          .get(&pane_after.attached_terminal_id)
                          .and_then(|terminal| terminal.effective_agent_label())
                      {
@@ -296,41 +277,44 @@ index 31ff8f33..ccc10df0 100644
 -                        let context = crate::app::actions::notification_context(
 -                            &self.app.state.workspaces[*ws_idx],
 -                            &workspace_label,
-+                        let agent_label = agent_label.to_owned();
-+                        self.forward_desktop_agent_notification(
-                             *ws_idx,
-                             *pane_id,
+-                            *ws_idx,
+-                            *pane_id,
 -                        );
 -                        self.send_notify_to_foreground_client(
 -                            toast_notify_kind(self.app.state.toast_config.delivery)
 -                                .expect("toast forwarding requires a client notification kind"),
 -                            format!("{agent_label} {event_text}"),
 -                            non_empty_body(&context),
-+                            &agent_label,
-+                            kind,
-                         );
+-                        );
++                        let agent_label = agent_label.to_owned();
++                        self.forward_desktop_agent_notification(*ws_idx, &agent_label, kind);
                      }
                  }
-@@ -11999,7 +12002,7 @@ next_tab = ""
+             }
+@@ -11999,8 +11990,8 @@ next_tab = ""
                  body,
              } => {
                  assert_eq!(kind, protocol::NotifyKind::SystemToast);
 -                assert_eq!(message, "pi needs attention");
+-                assert_eq!(body.as_deref(), Some("background · 1"));
 +                assert_eq!(message, "pi｜入力待ち");
-                 assert_eq!(body.as_deref(), Some("background · 1"));
++                assert_eq!(body.as_deref(), Some("WS 1 · background"));
              }
              other => panic!("expected delayed system toast, got {other:?}"),
-@@ -12087,7 +12090,7 @@ next_tab = ""
+         }
+@@ -12087,8 +12078,8 @@ next_tab = ""
                  body,
              } => {
                  assert_eq!(kind, protocol::NotifyKind::SystemToast);
 -                assert_eq!(message, "pi needs attention");
+-                assert_eq!(body.as_deref(), Some("active · 1"));
 +                assert_eq!(message, "pi｜入力待ち");
-                 assert_eq!(body.as_deref(), Some("active · 1"));
++                assert_eq!(body.as_deref(), Some("WS 1 · active"));
              }
              other => panic!("expected delayed system toast, got {other:?}"),
+         }
 diff --git a/src/server/notifications.rs b/src/server/notifications.rs
-index 4ce33a24..7a42fc8a 100644
+index 4ce33a24..b4f7d417 100644
 --- a/src/server/notifications.rs
 +++ b/src/server/notifications.rs
 @@ -26,7 +26,7 @@ pub(crate) fn toast_message_from_state_change(
@@ -342,7 +326,7 @@ index 4ce33a24..7a42fc8a 100644
      state
          .workspaces
          .iter()
-@@ -45,25 +45,18 @@ pub(crate) fn toast_message_from_state_change(
+@@ -45,25 +45,17 @@ pub(crate) fn toast_message_from_state_change(
                      previous_agent_label,
                      Some(agent_label),
                  )?;
@@ -353,7 +337,6 @@ index 4ce33a24..7a42fc8a 100644
 +                    state,
 +                    terminal_runtimes,
 +                    ws_idx,
-+                    pane_id,
                      agent_label,
 -                    toast_event_text(kind),
 -                    app::actions::notification_context(ws, &workspace_label, ws_idx, pane_id)
@@ -374,14 +357,14 @@ index 4ce33a24..7a42fc8a 100644
  #[cfg(test)]
  mod tests {
      #[cfg(unix)]
-@@ -146,8 +139,8 @@ mod tests {
+@@ -146,8 +138,8 @@ mod tests {
          );
  
          assert_eq!(
 -            message.as_deref(),
 -            Some("codex finished: __herdr_projects__ · 1")
 +            message,
-+            Some(("Codex｜応答完了".into(), "__herdr_projects__ · 1".into()))
++            Some(("Codex｜応答完了".into(), "WS 1 · __herdr_projects__".into()))
          );
  
          for (_, runtime) in terminal_runtimes.drain() {
