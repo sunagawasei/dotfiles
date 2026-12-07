@@ -373,6 +373,7 @@
   '';
 
   imports = [
+    ./gen-interface-jp.nix
     ./home_manager.nix
     ./homebrew.nix
   ];
