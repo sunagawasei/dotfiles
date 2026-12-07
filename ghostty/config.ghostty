@@ -3,7 +3,7 @@ theme = ghost-visor
 font-family = GeistMono Nerd Font
 font-family = Osaka
 font-family = Hiragino Kaku Gothic ProN
-font-size = 15
+font-size = 16
 adjust-cell-height = 10%
 
 working-directory = ~/.config
