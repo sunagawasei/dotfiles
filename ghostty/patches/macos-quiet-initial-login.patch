@@ -1,0 +1,180 @@
+diff --git a/src/Surface.zig b/src/Surface.zig
+index 369bb23..2b3b11d 100644
+--- a/src/Surface.zig
++++ b/src/Surface.zig
+@@ -649,14 +649,8 @@ pub fn init(
+     };
+
+     // The command we're going to execute
+-    const command: ?configpkg.Command = command: {
+-        if (app.first) {
+-            if (config.@"initial-command") |command| {
+-                break :command command;
+-            }
+-        }
+-        break :command config.command;
+-    };
++    const initial_command = if (app.first) config.@"initial-command" else null;
++    const command = initial_command orelse config.command;
+
+     // Start our IO implementation
+     // This separate block ({}) is important because our errdefers must
+@@ -687,6 +681,7 @@ pub fn init(
+         // Initialize our IO backend
+         var io_exec = try termio.Exec.init(alloc, .{
+             .command = command,
++            .quiet_login = initial_command != null,
+             .env = env,
+             .env_override = config.env,
+             .shell_integration = config.@"shell-integration",
+diff --git a/src/termio/Exec.zig b/src/termio/Exec.zig
+index df57e0f..da9f84f 100644
+--- a/src/termio/Exec.zig
++++ b/src/termio/Exec.zig
+@@ -567,6 +567,7 @@ pub const ThreadData = struct {
+
+ pub const Config = struct {
+     command: ?configpkg.Command = null,
++    quiet_login: bool = false,
+
+     /// The environment for the subprocess. init takes ownership of this
+     /// whether or not it succeeds, so the caller must not free it after
+@@ -830,6 +831,7 @@ const Subprocess = struct {
+         const args: []const [:0]const u8 = execCommand(
+             alloc,
+             shell_command,
++            cfg.quiet_login,
+             internal_os.passwd,
+         ) catch |err| switch (err) {
+             // If we fail to allocate space for the command we want to
+@@ -1844,6 +1846,7 @@ pub const ReadThread = struct {
+ fn execCommand(
+     alloc: Allocator,
+     command: configpkg.Command,
++    quiet_login: bool,
+     comptime passwdpkg: type,
+ ) (Allocator.Error || error{SystemError})![]const [:0]const u8 {
+     // If we're on macOS, we have to use `login(1)` to get all of
+@@ -1860,7 +1863,7 @@ fn execCommand(
+             break :darwin;
+         };
+
+-        const hush = if (passwd.home) |home| hush: {
++        const hush = quiet_login or if (passwd.home) |home| hush: {
+             var dir = std.Io.Dir.openDirAbsolute(global.io(), home, .{}) catch |err| {
+                 log.warn(
+                     "failed to open home dir, not checking for hushlogin err={}",
+@@ -2071,7 +2074,7 @@ test "execCommand darwin: shell command" {
+     defer arena.deinit();
+     const alloc = arena.allocator();
+
+-    const result = try execCommand(alloc, .{ .shell = "foo bar baz" }, struct {
++    const result = try execCommand(alloc, .{ .shell = "foo bar baz" }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             return .{
+                 .name = "testuser",
+@@ -2101,7 +2104,7 @@ test "execCommand darwin: direct command" {
+     const result = try execCommand(alloc, .{ .direct = &.{
+         "foo",
+         "bar baz",
+-    } }, struct {
++    } }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             return .{
+                 .name = "testuser",
+@@ -2117,6 +2120,25 @@ test "execCommand darwin: direct command" {
+     try testing.expectEqualStrings(result[4], "bar baz");
+ }
+
++test "execCommand darwin: quiet direct command" {
++    if (comptime !builtin.target.os.tag.isDarwin()) return error.SkipZigTest;
++
++    const testing = std.testing;
++    var arena = ArenaAllocator.init(testing.allocator);
++    defer arena.deinit();
++
++    const result = try execCommand(arena.allocator(), .{ .direct = &.{"herdr"} }, true, struct {
++        fn get(_: Allocator) !PasswdEntry {
++            return .{ .name = "testuser" };
++        }
++    });
++
++    const expected: []const [:0]const u8 = &.{
++        "/usr/bin/login", "-q", "-flp", "testuser", "herdr",
++    };
++    try testing.expectEqualDeep(expected, result);
++}
++
+ test "execCommand: shell command, empty passwd" {
+     if (comptime builtin.target.os.tag == .windows) return error.SkipZigTest;
+
+@@ -2128,6 +2150,7 @@ test "execCommand: shell command, empty passwd" {
+     const result = try execCommand(
+         alloc,
+         .{ .shell = "foo bar baz" },
++        false,
+         struct {
+             fn get(_: Allocator) !PasswdEntry {
+                 // Empty passwd entry means we can't construct a macOS
+@@ -2154,6 +2177,7 @@ test "execCommand: shell command, error passwd" {
+     const result = try execCommand(
+         alloc,
+         .{ .shell = "foo bar baz" },
++        false,
+         struct {
+             fn get(_: Allocator) !PasswdEntry {
+                 // Failed passwd entry means we can't construct a macOS
+@@ -2182,7 +2206,7 @@ test "execCommand: direct command, error passwd" {
+             "foo",
+             "bar baz",
+         },
+-    }, struct {
++    }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             // Failed passwd entry means we can't construct a macOS
+             // login command and falls back to POSIX behavior.
+@@ -2212,7 +2236,7 @@ test "execCommand: direct command, config freed" {
+         },
+     }).clone(command_alloc);
+
+-    const result = try execCommand(alloc, command, struct {
++    const result = try execCommand(alloc, command, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             // Failed passwd entry means we can't construct a macOS
+             // login command and falls back to POSIX behavior.
+@@ -2235,7 +2259,7 @@ test "execCommand windows: bare cmd.exe resolves via COMSPEC" {
+     defer arena.deinit();
+     const alloc = arena.allocator();
+
+-    const result = try execCommand(alloc, .{ .shell = "cmd.exe" }, struct {
++    const result = try execCommand(alloc, .{ .shell = "cmd.exe" }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             return .{};
+         }
+@@ -2257,7 +2281,7 @@ test "execCommand windows: bare non-cmd shell is passed through" {
+     defer arena.deinit();
+     const alloc = arena.allocator();
+
+-    const result = try execCommand(alloc, .{ .shell = "pwsh.exe" }, struct {
++    const result = try execCommand(alloc, .{ .shell = "pwsh.exe" }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             return .{};
+         }
+@@ -2275,7 +2299,7 @@ test "execCommand windows: shell with args is split on whitespace" {
+     defer arena.deinit();
+     const alloc = arena.allocator();
+
+-    const result = try execCommand(alloc, .{ .shell = "wsl ~" }, struct {
++    const result = try execCommand(alloc, .{ .shell = "wsl ~" }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             return .{};
+         }
+@@ -2297,7 +2321,7 @@ test "execCommand windows: direct command is passed through unchanged" {
+     const result = try execCommand(alloc, .{ .direct = &.{
+         "C:\\tools\\foo.exe",
+         "arg with spaces",
+-    } }, struct {
++    } }, false, struct {
+         fn get(_: Allocator) !PasswdEntry {
+             return .{};
+         }
