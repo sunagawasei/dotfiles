@@ -135,28 +135,22 @@ local highlights = {
   ["@markup.heading.4"] = { fg = colors.operator, bold = true },
   ["@markup.heading.5"] = { fg = colors.light_gray, bold = true },
   ["@markup.heading.6"] = { fg = colors.subdued_fg, bold = true },
-  -- Markdown 見出し背景: teal グラデーション（treesitter + render-markdown.nvim 共有）
+  -- Markdown の見出しは H1 に背景を付け、H2 以下は文字色で階層を示す。
   ["@markup.heading.1.markdown"] = { bg = colors.foreground_heading, fg = colors.bg, bold = true },
-  ["@markup.heading.2.markdown"] = { bg = colors.teal_bright,        fg = colors.bg, bold = true },
-  ["@markup.heading.3.markdown"] = { bg = colors.operator,       fg = colors.bg, bold = true },
-  ["@markup.heading.4.markdown"] = { bg = colors.fg,             fg = colors.bg, bold = true },
-  ["@markup.heading.5.markdown"] = { bg = colors.cloud_slate,        fg = colors.bg, bold = true },
-  ["@markup.heading.6.markdown"] = { bg = colors.light_gray,     fg = colors.bg, bold = true },
+  ["@markup.heading.2.markdown"] = { fg = colors.teal_bright, bold = true },
+  ["@markup.heading.3.markdown"] = { fg = colors.operator, bold = true },
+  ["@markup.heading.4.markdown"] = { fg = colors.fg, bold = true },
+  ["@markup.heading.5.markdown"] = { fg = colors.cloud_slate, bold = true },
+  ["@markup.heading.6.markdown"] = { fg = colors.light_gray, bold = true },
   -- render-markdown.nvim: インライン編集レンダリング用ハイライト
-  -- 見出し行背景: @markup.heading.<N>.markdown.bg と同じ teal グラデーション（palette 参照）
   RenderMarkdownH1Bg = { bg = colors.foreground_heading },
-  RenderMarkdownH2Bg = { bg = colors.teal_bright },
-  RenderMarkdownH3Bg = { bg = colors.operator },
-  RenderMarkdownH4Bg = { bg = colors.fg },
-  RenderMarkdownH5Bg = { bg = colors.cloud_slate },
-  RenderMarkdownH6Bg = { bg = colors.light_gray },
-  -- 見出しアイコン: teal 背景上で読みやすい黒
+  RenderMarkdownHeadingNoBackground = {},
   RenderMarkdownH1 = { fg = colors.bg, bold = true },
-  RenderMarkdownH2 = { fg = colors.bg, bold = true },
-  RenderMarkdownH3 = { fg = colors.bg, bold = true },
-  RenderMarkdownH4 = { fg = colors.bg, bold = true },
-  RenderMarkdownH5 = { fg = colors.bg, bold = true },
-  RenderMarkdownH6 = { fg = colors.bg, bold = true },
+  RenderMarkdownH2 = { fg = colors.teal_bright, bold = true },
+  RenderMarkdownH3 = { fg = colors.operator, bold = true },
+  RenderMarkdownH4 = { fg = colors.fg, bold = true },
+  RenderMarkdownH5 = { fg = colors.cloud_slate, bold = true },
+  RenderMarkdownH6 = { fg = colors.light_gray, bold = true },
   -- コードブロック
   RenderMarkdownCode       = { bg = colors.panel_bg },
   RenderMarkdownCodeInline = { bg = colors.panel_bg, fg = colors.fg },
@@ -182,7 +176,7 @@ local highlights = {
   ["@markup.list.checked"] = { fg = colors.teal_bright },
   ["@markup.list.unchecked"] = { fg = colors.light_gray },
   ["@markup.link"] = { fg = colors.teal_bright, underline = true },
-  ["@markup.link.label"] = { fg = colors.teal_bright },
+  ["@markup.link.label"] = { fg = colors.teal_bright, underline = true },
   ["@markup.link.url"] = { fg = colors.subdued_fg, underline = true },
   ["@markup.raw"] = { fg = colors.fg },
   ["@markup.raw.markdown_inline"] = { bg = colors.dark_shadow, fg = colors.fg },
@@ -409,6 +403,8 @@ local function set_transparent_bg()
   vim.api.nvim_set_hl(0, "ScrollbarGitDelete", { fg = colors.git_deleted })
 
   vim.api.nvim_set_hl(0, "MarkdownWrapMarker", { fg = colors.subdued_fg, bg = "none" })
+  vim.api.nvim_set_hl(0, "AerialBreadcrumbParent", { fg = colors.subdued_fg })
+  vim.api.nvim_set_hl(0, "AerialBreadcrumbCurrent", { fg = colors.highlight_white, bold = true })
 end
 
 -- 初回実行

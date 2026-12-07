@@ -55,7 +55,7 @@ require("gitsigns").setup({
   numhl = false,       -- 行番号ハイライトはOFF
   linehl = false,      -- 行ハイライトはOFF
   word_diff = true,    -- 単語差分をON（行内の変更箇所をハイライト）
-  current_line_blame = true, -- Blame表示をON
+  current_line_blame = false,
 
   -- Blame表示のオプション設定
   current_line_blame_opts = {

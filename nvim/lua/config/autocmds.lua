@@ -113,7 +113,12 @@ vim.api.nvim_create_autocmd("FileType", {
   callback = function()
     vim.opt_local.linebreak = false -- 空白の少ない日本語がチェックボックスの直後で折り返されるのを防ぐ
     vim.opt_local.showbreak = "NONE"
-    vim.opt_local.breakindent = false
+    vim.opt_local.breakindent = true
+    vim.opt_local.breakindentopt = "list:-1"
+    local task_pattern = [[^\s*[-*+]\s\+\[[ xX]\]\s\+\|]]
+    if not vim.startswith(vim.bo.formatlistpat, task_pattern) then
+      vim.bo.formatlistpat = task_pattern .. vim.bo.formatlistpat
+    end
     vim.opt_local.statuscolumn = "%C%s%{%v:virtnum > 0 ? '%=%#MarkdownWrapMarker#>%* ' : '%l '%}"
   end,
 })

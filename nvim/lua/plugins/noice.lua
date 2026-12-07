@@ -1,14 +1,7 @@
--- メッセージ・コマンドライン・LSP ドキュメントの UI
+-- コマンドライン・LSP ドキュメントの UI
 require("noice").setup({
   messages = {
-    view_error = "error_notification",
-  },
-  views = {
-    error_notification = {
-      view = "mini",
-      timeout = 10000,
-      zindex = 61, -- 通常の通知が重なってもエラーを手前に出す。
-    },
+    enabled = false, -- Neovim 標準のモード表示とメッセージを使う
   },
   lsp = {
     override = {
@@ -17,23 +10,9 @@ require("noice").setup({
       ["cmp.entry.get_documentation"] = true,
     },
   },
-  routes = {
-    {
-      filter = {
-        event = "msg_show",
-        any = {
-          { find = "%d+L, %d+B" },
-          { find = "; after #%d+" },
-          { find = "; before #%d+" },
-        },
-      },
-      view = "mini",
-    },
-  },
   presets = {
     bottom_search = true,
     command_palette = true,
-    long_message_to_split = true,
     lsp_doc_border = true,
   },
 })

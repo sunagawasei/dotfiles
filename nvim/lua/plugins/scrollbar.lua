@@ -26,6 +26,8 @@ require("scrollbar").setup({
   },
   scrollbar = {
     visibility = "all",
+    hide_if_all_visible = true,
+    unit = "screenline",
     throttle_ms = 100,
     mouse = false,
     hide_on_cursor = false,

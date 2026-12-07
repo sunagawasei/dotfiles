@@ -1,5 +1,18 @@
 require("which-key").setup({
   preset = "helix",
+  defer = function(context)
+    local defer = context.mode == "V" or context.mode == "<C-V>"
+    -- which-key が次の入力を待つ間にも標準のモード表示を描画する。
+    if defer and vim.o.showmode then
+      vim.schedule(function()
+        local mode = vim.api.nvim_get_mode().mode
+        if vim.o.showmode and (mode == "V" or mode == "\22") then
+          vim.cmd.redraw({ bang = true })
+        end
+      end)
+    end
+    return defer
+  end,
   spec = {
     {
       mode = { "n", "x" },

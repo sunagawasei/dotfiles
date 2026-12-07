@@ -28,26 +28,9 @@ func TestRepresentativeBackgroundResolution(t *testing.T) {
 	assertPair(t, pairs, "nvim.highlight.BlinkCmpKind", "foregrounds.subdued", "core.ui_shadow", false, verifycolors.ClassEnforced)
 	assertPair(t, pairs, "nvim.highlight.LspInlayHint", "foregrounds.subdued", "", true, verifycolors.ClassReportOnly)
 
-	modeBackgrounds := map[string]verifycolors.TokenRef{
-		"normal":   "foregrounds.subdued",
-		"insert":   "semantic.success",
-		"visual":   "teals.mid_bright",
-		"replace":  "purples.lavender",
-		"command":  "purples.muted_purple",
-		"terminal": "semantic.string",
-	}
-	for mode, background := range modeBackgrounds {
-		assertPair(
-			t,
-			pairs,
-			"nvim.lualine."+mode+".a",
-			"core.darkest_bg",
-			background,
-			false,
-			verifycolors.ClassEnforced,
-		)
-	}
-	for _, part := range []string{"a", "b", "c"} {
+	assertPair(t, pairs, "nvim.lualine.normal.b", "foregrounds.main", "", true, verifycolors.ClassReportOnly)
+	assertPair(t, pairs, "nvim.lualine.normal.c", "foregrounds.dim", "", true, verifycolors.ClassReportOnly)
+	for _, part := range []string{"b", "c"} {
 		assertPair(
 			t,
 			pairs,
@@ -111,15 +94,6 @@ func TestSyntaxAndUIRoleSeparation(t *testing.T) {
 		)
 	}
 
-	assertPair(
-		t,
-		pairs,
-		"nvim.lualine.command.a",
-		"core.darkest_bg",
-		"purples.muted_purple",
-		false,
-		verifycolors.ClassEnforced,
-	)
 	assertPair(
 		t,
 		pairs,
@@ -587,12 +561,12 @@ func TestUIAccentRolesAreSeparated(t *testing.T) {
 		"nvim.bufferline.close_button_selected",
 		"nvim.bufferline.pick",
 		"nvim.bufferline.pick_visible",
-		"nvim.bufferline.pick_selected",
 		"zsh.fzf.prompt",
 		"zsh.fzf.spinner",
 	} {
 		assertPair(t, pairs, consumerID, "ui.accent_fg", "", true, verifycolors.ClassReportOnly)
 	}
+	assertPair(t, pairs, "nvim.bufferline.pick_selected", "ui.accent_fg", "core.panel_bg", false, verifycolors.ClassEnforced)
 	assertPair(
 		t,
 		pairs,
@@ -1624,8 +1598,8 @@ func TestBufferlineRuntimeCoverageGapIsExplicit(t *testing.T) {
 			staticCount++
 		}
 	}
-	if staticCount != 37 {
-		t.Fatalf("static BufferLine pair count = %d, want 37", staticCount)
+	if staticCount != 38 {
+		t.Fatalf("static BufferLine pair count = %d, want 38", staticCount)
 	}
 	for _, note := range result.CoverageNotes {
 		if note.ID == "nvim.bufferline.runtime-default-groups" {

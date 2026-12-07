@@ -7,10 +7,12 @@ vim.g.markdown_recommended_style = 0
 local opt = vim.opt
 
 opt.autowrite = true
+opt.cmdheight = 1
 opt.completeopt = "menu,menuone,noselect"
 opt.conceallevel = 2
 opt.confirm = true
 opt.cursorline = true
+opt.cursorlineopt = "screenline,number"
 opt.expandtab = true
 opt.fillchars = {
   foldopen = "\u{f47c}",
@@ -41,9 +43,9 @@ opt.sessionoptions = { "buffers", "curdir", "tabpages", "winsize", "help", "glob
 opt.shiftround = true
 opt.shiftwidth = 2
 opt.shortmess:append({ W = true, I = true, c = true, C = true })
-opt.showmode = false
+opt.showmode = true
 opt.sidescrolloff = 8
-opt.signcolumn = "yes"
+opt.signcolumn = "auto:1-2"
 opt.smartindent = true
 opt.smoothscroll = true
 opt.spelllang = { "en" }
