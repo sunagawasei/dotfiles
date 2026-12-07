@@ -32,6 +32,9 @@ Claude Code と Codex に同じ種類の情報を送る操作は、既存のキ�
 - **隔離したTUI検証では、`XDG_CONFIG_HOME`に設定とlockfileをコピーし、`XDG_DATA_HOME`の`nvim/site/pack/core/opt`に各プラグインのcheckoutを実ディレクトリとして置く**。macOSでは`cp -cR`でコピーできる。Neovim 0.12の`vim.pack`は`opt`直下のsymlinkを不正なエントリとして取り除き、lockfileを書き換える
 - **flatten.nvim(nvim-remote系プラグイン全般)のhookは種別ごとに実行プロセスが違う**。`should_nest`はguest(新規起動したnvim)側、`pre_open`/`post_open`はhost(親neovim)側でRPC経由で実行される。別プロセスのLua VMなので`_G`グローバル変数でこれらの間の状態共有はできない（常にnilになる）。ウィンドウ特定等の状態は、host側フック同士(`pre_open`↔`post_open`)でのみ`_G`共有する
 
+- **標準のVisualモード表示は、`v`、`V`、`Ctrl+V`を押した直後に実際のTUIで確かめる。** which-keyは行選択と矩形選択で次のキー入力を待つため、標準のモード表示の描画が遅れる。対処は`lua/plugins/which-key.lua`の`defer`にある。Neovim本体のメッセージ履歴は`:messages`で確認する。
+- **render-markdown.nvimの見出し背景は新規起動で確かめる。** 既定の背景ハイライトを空にすると、プラグインの起動時に既定のリンクが設定される。背景を外す見出しには`heading.backgrounds`で専用の空ハイライトを指定する。
+
 ## トラブルシューティング
 
 Go の参照検索で `gopls` が `no package metadata` を返すときは、LSP ログでワークスペースの読み込みエラーを確認する。Go の要求バージョンで失敗している場合は、Neovim と同じ環境で `GOTOOLCHAIN=local go version` を実行して `PATH` 上の Go の版を調べ、ワークスペースルートでの `go version` と比べる。通常の `go version` は、自動で切り替わった場合に切り替え先の版を表示する。
