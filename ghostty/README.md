@@ -6,6 +6,8 @@ Ghostty 1.4.0 を macOS 向けにビルドし、[IME パッチ](patches/macos-us
 
 Xcode の macOS SDK と Metal Toolchain、Zig 0.17.0、gettext の `msgfmt` を用意する。Ghostty はタグ `v1.4.0`、コミット `83fb95624b0439ee660c2679b43b38c8b63769cd` を使う。
 
+アプリ専用設定のディレクトリ名は、ビルド時の `src/build_config.zig` の `bundle_id` で決まる。`Info.plist` の `CFBundleIdentifier` も同じ値に揃える。
+
 ```sh
 git clone --depth 1 --branch v1.4.0 https://github.com/ghostty-org/ghostty.git ghostty-build
 cd ghostty-build
@@ -28,6 +30,15 @@ codesign --verify --deep --strict "$app"
 ```
 
 ホームの `Applications/Ghostty IME.app` に配備する。Home Manager がアプリ専用の設定を配置し、アプリ内の IME と自動更新を無効にする。
+
+配備後は、通常起動で使う設定を読み戻す。`macos-use-ime = false` と `auto-update = off` が表示され、`initial-command` が Herdr を指すことを確認する。
+
+```sh
+"$HOME/Applications/Ghostty IME.app/Contents/MacOS/ghostty" +show-config --no-pager \
+  | rg '^(macos-use-ime|auto-update|initial-command) = '
+```
+
+Rift の割り当てを変更したら、`rift-cli query workspaces` で起動済みのウィンドウの所属も確認する。移動が必要なときは `rift-cli query windows` の `window_server_id` で対象を指定する。
 
 更新するときは新しい版にパッチを当て直し、直接入力、日本語配列の記号、Herdr のキー操作を確認する。
 
