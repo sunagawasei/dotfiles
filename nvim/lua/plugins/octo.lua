@@ -44,6 +44,7 @@ octo.load_buffer = function(lopts)
 end
 
 local picker = require("octo.picker")
+picker.users = require("utils.octo_users")
 
 -- Octo は一覧の起動時にアクションを組み立てる。Issue・PR 一覧だけで URL コピーを外す。
 local function with_list_actions(list, configure)
