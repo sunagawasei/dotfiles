@@ -74,6 +74,7 @@ in
       "notion"
       "raycast"
       # ターミナル
+      "ghostty"
       "wezterm@nightly"
       # フォント
       "font-geist"

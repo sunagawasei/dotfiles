@@ -47,7 +47,7 @@ in
     hyper = "Ctrl + Alt"
     hyper_shift = "Ctrl + Alt + Shift"
 
-    # Main=既定 / Development=WezTerm / Communication=Slack / Utilities=設定・VPN・ツール類
+    # Main=既定 / Development=Ghostty IME / Communication=Slack / Utilities=設定・VPN・ツール類
     [[virtual_workspaces.app_rules]]
     app_id = "com.google.Chrome"
     workspace = "Main"
@@ -69,7 +69,7 @@ in
     workspace = "Main"
 
     [[virtual_workspaces.app_rules]]
-    app_id = "com.github.wez.wezterm"
+    app_id = "com.sunagawasei.ghostty-ime"
     workspace = "Development"
 
     [[virtual_workspaces.app_rules]]

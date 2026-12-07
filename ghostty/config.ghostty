@@ -1,0 +1,54 @@
+theme = ghost-visor
+
+font-family = GeistMono Nerd Font
+font-family = Osaka
+font-family = Hiragino Kaku Gothic ProN
+font-size = 15
+adjust-cell-height = 10%
+
+working-directory = ~/.config
+window-inherit-working-directory = false
+macos-titlebar-style = hidden
+window-padding-x = 12
+window-padding-y = 10,0
+background-opacity = 0.70
+background-blur = 25
+# 背景ペインから転送された BEL でもシステム音を鳴らさない。
+bell-features = no-system, no-audio
+
+# Herdr がタブを管理するため、Ghostty のタブ操作を解除する。
+macos-option-as-alt = true
+keybind = cmd+t=unbind
+keybind = ctrl+tab=unbind
+keybind = ctrl+shift+tab=unbind
+keybind = cmd+shift+[=unbind
+keybind = cmd+shift+]=unbind
+keybind = cmd+digit_1=unbind
+keybind = cmd+1=unbind
+keybind = cmd+digit_2=unbind
+keybind = cmd+2=unbind
+keybind = cmd+digit_3=unbind
+keybind = cmd+3=unbind
+keybind = cmd+digit_4=unbind
+keybind = cmd+4=unbind
+keybind = cmd+digit_5=unbind
+keybind = cmd+5=unbind
+keybind = cmd+digit_6=unbind
+keybind = cmd+6=unbind
+keybind = cmd+digit_7=unbind
+keybind = cmd+7=unbind
+keybind = cmd+digit_8=unbind
+keybind = cmd+8=unbind
+keybind = cmd+9=unbind
+
+# JIS の入力と、エージェント入力欄での改行を揃える。
+keybind = IntlYen=text:\\
+keybind = shift+IntlYen=text:|
+keybind = shift+enter=text:\n
+
+keybind = cmd+p=toggle_command_palette
+keybind = ctrl+shift+p=toggle_command_palette
+keybind = ctrl+shift+r=reload_config
+keybind = cmd+w=close_tab:this
+# Cmd+F は履歴検索、Cmd+↑/↓ はシェルのプロンプト間移動。
+shell-integration = detect

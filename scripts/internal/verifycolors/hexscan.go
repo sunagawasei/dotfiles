@@ -15,6 +15,8 @@ var (
 	defaultScanFiles = []string{
 		"wezterm/wezterm.lua",
 		"wezterm/keybinds.lua",
+		"ghostty/config.ghostty",
+		"ghostty/themes/ghost-visor",
 		"nvim/lua/plugins/colorscheme.lua",
 		"nvim/lua/plugins/render-markdown.lua",
 		"nvim/lua/plugins/lualine.lua",

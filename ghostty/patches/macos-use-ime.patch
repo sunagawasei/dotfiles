@@ -1,0 +1,101 @@
+diff --git a/macos/Sources/Ghostty/Ghostty.Config.swift b/macos/Sources/Ghostty/Ghostty.Config.swift
+index 78cc902..511242b 100644
+--- a/macos/Sources/Ghostty/Ghostty.Config.swift
++++ b/macos/Sources/Ghostty/Ghostty.Config.swift
+@@ -383,6 +383,14 @@ extension Ghostty {
+             return MacDockDropBehavior(rawValue: str) ?? defaultValue
+         }
+ 
++        var macosUseIME: Bool {
++            guard let config = self.config else { return true }
++            var value = true
++            let key = "macos-use-ime"
++            _ = ghostty_config_get(config, &value, key, UInt(key.lengthOfBytes(using: .utf8)))
++            return value
++        }
++
+         var macosWindowShadow: Bool {
+             guard let config = self.config else { return false }
+             var v = false
+diff --git a/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift b/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift
+index cbec307..60b9bd6 100644
+--- a/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift	
++++ b/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift	
+@@ -1117,9 +1117,15 @@ extension Ghostty {
+             quickLook(with: event)
+         }
+ 
++        override var inputContext: NSTextInputContext? {
++            derivedConfig.macosUseIME ? super.inputContext : nil
++        }
++
+         override func keyDown(with event: NSEvent) {
+             guard let surface = self.surface else {
+-                self.interpretKeyEvents([event])
++                if derivedConfig.macosUseIME {
++                    self.interpretKeyEvents([event])
++                }
+                 return
+             }
+ 
+@@ -1171,6 +1177,21 @@ extension Ghostty {
+ 
+             let action = event.isARepeat ? GHOSTTY_ACTION_REPEAT : GHOSTTY_ACTION_PRESS
+ 
++            // Leave modifier translation and Kitty encoding on the usual path.
++            if !derivedConfig.macosUseIME {
++                if markedText.length > 0 {
++                    unmarkText()
++                }
++                lastPerformKeyEvent = nil
++                _ = keyAction(
++                    action,
++                    event: event,
++                    translationEvent: translationEvent,
++                    text: translationEvent.ghosttyCharacters
++                )
++                return
++            }
++
+             // By setting this to non-nil, we note that we're in a keyDown event. From here,
+             // we call interpretKeyEvents so that we can handle complex input such as Korean
+             // language.
+@@ -1861,6 +1882,7 @@ extension Ghostty {
+             let backgroundColor: Color
+             let backgroundOpacity: Double
+             let backgroundBlur: Ghostty.Config.BackgroundBlur
++            let macosUseIME: Bool
+             let macosWindowShadow: Bool
+             let windowTitleFontFamily: String?
+             let windowAppearance: NSAppearance?
+@@ -1870,6 +1892,7 @@ extension Ghostty {
+                 self.backgroundColor = Color(NSColor.windowBackgroundColor)
+                 self.backgroundOpacity = 1
+                 self.backgroundBlur = .disabled
++                self.macosUseIME = true
+                 self.macosWindowShadow = true
+                 self.windowTitleFontFamily = nil
+                 self.windowAppearance = nil
+@@ -1880,6 +1903,7 @@ extension Ghostty {
+                 self.backgroundColor = config.backgroundColor
+                 self.backgroundOpacity = config.backgroundOpacity
+                 self.backgroundBlur = config.backgroundBlur
++                self.macosUseIME = config.macosUseIME
+                 self.macosWindowShadow = config.macosWindowShadow
+                 self.windowTitleFontFamily = config.windowTitleFontFamily
+                 self.windowAppearance = .init(ghosttyConfig: config)
+diff --git a/src/config/Config.zig b/src/config/Config.zig
+index 19667ab..ff17b13 100644
+--- a/src/config/Config.zig
++++ b/src/config/Config.zig
+@@ -3526,6 +3526,10 @@ keybind: Keybinds = .{},
+ /// key, respectively.
+ @"macos-option-as-alt": ?inputpkg.OptionAsAlt = null,
+ 
++/// Whether the macOS terminal view sends keystrokes through the system
++/// input method. Disabling this does not change the selected input source.
++@"macos-use-ime": bool = true,
++
+ /// Whether to enable the macOS window shadow. The default value is true.
+ /// With some window managers and window transparency settings, you may
+ /// find false more visually appealing.

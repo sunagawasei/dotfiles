@@ -1,0 +1,45 @@
+# Ghostty IME
+
+Ghostty 1.4.0 を macOS 向けにビルドし、[IME パッチ](patches/macos-use-ime.patch) を適用する。Rift の Development は `com.sunagawasei.ghostty-ime` を開発端末として扱う。Ghostty IME を開くと、最初のタブで既存の Herdr セッションに接続する。
+
+## 再ビルド
+
+Xcode の macOS SDK と Metal Toolchain、Zig 0.17.0、gettext の `msgfmt` を用意する。Ghostty はタグ `v1.4.0`、コミット `83fb95624b0439ee660c2679b43b38c8b63769cd` を使う。
+
+```sh
+git clone --depth 1 --branch v1.4.0 https://github.com/ghostty-org/ghostty.git ghostty-build
+cd ghostty-build
+git apply "$HOME/.config/ghostty/patches/macos-use-ime.patch"
+sed -i '' 's/^pub const bundle_id = "com\.mitchellh\.ghostty";$/pub const bundle_id = "com.sunagawasei.ghostty-ime";/' src/build_config.zig
+PATH="/usr/bin:/bin:$PATH" zig build -Doptimize=ReleaseFast -Dxcframework-target=native
+```
+
+`zig-out/Ghostty.app` を `Ghostty IME.app` としてコピーし、コピーしたアプリに識別子と署名を設定する。
+
+```sh
+app="$PWD/Ghostty IME.app"
+ditto zig-out/Ghostty.app "$app"
+/usr/libexec/PlistBuddy \
+  -c 'Set :CFBundleIdentifier com.sunagawasei.ghostty-ime' \
+  -c 'Set :CFBundleName Ghostty IME' \
+  -c 'Set :CFBundleDisplayName Ghostty IME' "$app/Contents/Info.plist"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
+```
+
+ホームの `Applications/Ghostty IME.app` に配備する。Home Manager がアプリ専用の設定を配置し、アプリ内の IME と自動更新を無効にする。
+
+更新するときは新しい版にパッチを当て直し、直接入力、日本語配列の記号、Herdr のキー操作を確認する。
+
+## 操作
+
+- タブの作成・切り替え、コピーモード、クイックコピーは Herdr のキーを使う。
+- `Cmd+P` で Ghostty のコマンドパレットを開く。 `Cmd+F` で端末の履歴を検索する。
+- `Ctrl+Shift+Space` は Herdr の Quick Select でペインに表示中の候補をコピーする。
+
+新しい環境では Quick Select を導入し、起動中の Herdr に設定を再読み込みする。
+
+```sh
+herdr plugin install choplin/herdr-quickselect --ref 5e14c0097345adfed51153ec8ab6f3fd85421638
+herdr server reload-config
+```

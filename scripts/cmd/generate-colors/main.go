@@ -542,6 +542,7 @@ func generateOutputs(root, sourceName string, palette *colorPalette) ([]outputFi
 	}{
 		{filepath.Join(root, "nvim/lua/config/palette.lua"), paletteLuaTemplate},
 		{filepath.Join(root, "wezterm/colors.lua"), weztermLuaTemplate},
+		{filepath.Join(root, "ghostty/themes/ghost-visor"), ghosttyThemeTemplate},
 		{filepath.Join(root, "home-manager/colors.nix"), nixColorsTemplate},
 		{filepath.Join(root, "claude/themes/ghost-visor.json"), claudeThemeTemplate},
 		{filepath.Join(root, "bat/themes/ghost-visor.tmTheme"), batThemeTemplate},
@@ -549,7 +550,6 @@ func generateOutputs(root, sourceName string, palette *colorPalette) ([]outputFi
 		{filepath.Join(root, "nvim/generated/mkdp-markdown.css"), markdownPreviewMarkdownTemplate},
 		{filepath.Join(root, "nvim/generated/mkdp-highlight.css"), markdownPreviewHighlightTemplate},
 	}
-
 	files := make([]outputFile, 0, len(templates))
 	for _, item := range templates {
 		template := strings.ReplaceAll(item.template, "{{source}}", sourceName)
@@ -2376,4 +2376,35 @@ const colorSystemANSITemplate = `<!-- BEGIN GENERATED COLORS -->
 ` + "```" + `
 <!-- END GENERATED COLORS -->
 
+`
+
+const ghosttyThemeTemplate = `# ` + generatedNotice + `
+# Source: {{source}}
+foreground = {{foregrounds.main}}
+background = {{core.background}}
+cursor-color = {{foregrounds.main}}
+cursor-text = {{core.background}}
+selection-foreground = {{core.selection_fg}}
+selection-background = {{core.selection_bg}}
+search-foreground = {{core.darkest_bg}}
+search-background = {{teals.bright}}
+search-selected-foreground = {{core.darkest_bg}}
+search-selected-background = {{purples.lavender}}
+
+palette = 0={{ansi.black}}
+palette = 1={{ansi.red}}
+palette = 2={{ansi.green}}
+palette = 3={{ansi.yellow}}
+palette = 4={{ansi.blue}}
+palette = 5={{ansi.magenta}}
+palette = 6={{ansi.cyan}}
+palette = 7={{ansi.white}}
+palette = 8={{ansi.bright_black}}
+palette = 9={{ansi.bright_red}}
+palette = 10={{ansi.bright_green}}
+palette = 11={{ansi.bright_yellow}}
+palette = 12={{ansi.bright_blue}}
+palette = 13={{ansi.bright_magenta}}
+palette = 14={{ansi.bright_cyan}}
+palette = 15={{ansi.bright_white}}
 `

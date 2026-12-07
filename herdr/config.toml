@@ -62,6 +62,13 @@ previous_tab = ["prefix+p", "cmd+shift+[", "ctrl+shift+tab"]
 next_tab = ["prefix+n", "cmd+shift+]", "ctrl+tab"]
 switch_tab = "cmd+1..9"
 
+# herdr plugin install choplin/herdr-quickselect --ref 5e14c0097345adfed51153ec8ab6f3fd85421638
+[[keys.command]]
+key = "ctrl+shift+space"
+type = "plugin_action"
+command = "choplin.quickselect.copy"
+description = "ペインに表示されている候補をコピーする"
+
 [[keys.command]]
 key = "cmd+t"
 type = "shell"
