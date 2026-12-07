@@ -1,0 +1,12 @@
+diff --git a/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift b/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift
+index 60b9bd6..bec8b91 100644
+--- a/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift	
++++ b/macos/Sources/Ghostty/Surface View/SurfaceView_AppKit.swift	
+@@ -1816,7 +1816,6 @@ extension Ghostty {
+         func showUserNotification(title: String, body: String, requireFocus: Bool = true) {
+             let content = UNMutableNotificationContent()
+             content.title = title
+-            content.subtitle = self.title
+             content.body = body
+             content.sound = UNNotificationSound.default
+             content.categoryIdentifier = Ghostty.userNotificationCategory

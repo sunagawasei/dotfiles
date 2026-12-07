@@ -11,6 +11,7 @@ Xcode の macOS SDK と Metal Toolchain、Zig 0.17.0、gettext の `msgfmt` を�
 ```sh
 git clone --depth 1 --branch v1.4.0 https://github.com/ghostty-org/ghostty.git ghostty-build
 cd ghostty-build
+git apply "$HOME/.config/ghostty/patches/macos-omit-notification-subtitle.patch"
 git apply "$HOME/.config/ghostty/patches/macos-use-ime.patch"
 sed -i '' 's/^pub const bundle_id = "com\.mitchellh\.ghostty";$/pub const bundle_id = "com.sunagawasei.ghostty-ime";/' src/build_config.zig
 PATH="/usr/bin:/bin:$PATH" zig build -Doptimize=ReleaseFast -Dxcframework-target=native
