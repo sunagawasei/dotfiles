@@ -6,7 +6,6 @@ model_reasoning_effort = 'high'
 personality = 'pragmatic'
 project_doc_fallback_filenames = ['CLAUDE.md']
 sandbox_mode = 'workspace-write'
-service_tier = 'fast'
 web_search = 'live'
 
 [agents]
