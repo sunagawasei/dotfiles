@@ -16,10 +16,12 @@ herdrは flake input のソースへローカルパッチを当ててビルド�
 3. `home-manager/herdr.nix`の`patches`リストへ登録する(段1)。**`herdr-combined-frame-digest.patch`は必ず最後に置く。** 先行するUIパッチ全部の合成描画を固定するintegration fixtureなので、UIパッチを変えたらdigestを再生成する。並び順は開発branchのcommit順と一致させる。各パッチは親commit時点のツリーに対するdiffなので、順を崩すとoffset依存になる。
 4. パッチファイルと`herdr.nix`を`git add`する(段0)。Nix flakeはgit追跡ファイルしか見ないため、未追跡だと"Path ... is not tracked by Git"でNix評価が失敗する。
 5. `darwin-rebuild build --flake ~/.config`で評価とビルドだけ先に検証する(sudo不要)。
-6. 適用の指示を受けたら、`~/.config` で引数なしの `darwin-apply` を実行する(段2)。このMacではラッパーが呼ぶ `sudo darwin-rebuild switch --flake ~/.config` の呼び出し形に `NOPASSWD` が設定されている。sudo の認証状態はこのコマンド自体の結果で判断し、確認のための `sudo -v` や別パスのフレーク指定を先に挟まない。根拠は [nix-darwin の適用手順](../../../nix-darwin/CLAUDE.md#適用コマンド) を参照。
+6. 適用の指示を受けたら、`~/.config` で引数なしの `darwin-apply` を実行する(段2)。ユーザーには「パスワード入力なしで構成を反映する専用コマンド」と説明する。このMacではラッパーが呼ぶ `sudo darwin-rebuild switch --flake ~/.config` の呼び出し形に `NOPASSWD` が設定されている。sudo の認証状態はこのコマンド自体の結果で判断し、確認のための `sudo -v` や別パスのフレーク指定を先に挟まない。根拠は [nix-darwin の適用手順](../../../nix-darwin/CLAUDE.md#適用コマンド) を参照。
 7. 段3で稼働中の Herdr を確認する。稼働中のサーバーが旧バイナリの場合は、herdr serverを再起動して新バイナリを有効化する(段3)。**全pane が終了する重大操作なので、ここはユーザーが実行する。** `PROTOCOL_VERSION` が上がった適用では、再起動まで CLI が `protocol_mismatch` で全て偽を返し、herdr 依存の hook が止まる。メソッド追加だけで版を上げていない場合、既存コマンドは旧 server と通話し続け、新しいメソッドだけが `invalid_request`（unknown variant）になる。
 
 稼働バイナリが配備済みバイナリと一致した時点で反映完了とする。
+
+Ghostty IME のアプリも交換する場合、Herdr サーバーの再起動とアプリの入れ替えを別々に確認する。本人が終了を担当する場合は「終了したまま待つ」よう伝え、アプリの停止を確認してから署名検証済みのバンドルに交換する。交換後に起動を案内し、起動した実行ファイルが新しいバンドルのものかを照合する。
 
 ## 検査コマンド
 
