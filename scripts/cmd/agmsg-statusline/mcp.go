@@ -206,22 +206,26 @@ type limitWindow struct {
 
 func render(s codexSnapshot, details footerDetails, monthlyLabel string, now time.Time) object {
 	parts := []object{}
-	if label := details.workflow.label(now); label != "" {
-		parts = append(parts, coloredText("status-state", label))
+	appendPart := func(color, value string) {
+		if value == "" {
+			return
+		}
+		if len(parts) > 0 {
+			value = "│ " + value
+		}
+		parts = append(parts, coloredText(color, value))
 	}
+	appendPart("status-state", details.workflow.label(now))
 	items := s.Config.Items
 	if items == nil {
 		items = []string{"model-with-reasoning", "current-dir", "thread-name"}
 	}
 	for _, item := range items {
-		if value, color := s.item(item, details.branch); value != "" {
-			parts = append(parts, coloredText(color, value))
-		}
+		value, color := s.item(item, details.branch)
+		appendPart(color, value)
 	}
-	if monthlyLabel != "" {
-		parts = append(parts, coloredText("status-limit", monthlyLabel))
-	}
-	return object{"type": "row", "props": object{"gap": 2, "wrap": "wrap"}, "children": parts}
+	appendPart("status-limit", monthlyLabel)
+	return object{"type": "row", "props": object{"gap": 1, "wrap": "wrap"}, "children": parts}
 }
 
 func coloredText(color, value string) object {

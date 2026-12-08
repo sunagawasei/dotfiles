@@ -2348,17 +2348,17 @@ if [ "$BG_BUSY" = "1" ]; then
   runner="${C_BUSY}󰆍${BUSY_SUBAGENT_ROLE:+ $BUSY_SUBAGENT_ROLE}${RST}  "
 fi
 append_statusline_part "" "${runner}${C_MODEL}${MODEL}" "$C_MODEL"
-append_statusline_part "${C_MUTED} · " "${C_MUTED}Context ${C_PCT}${pct}%" "$C_PCT"
+append_statusline_part "${C_MUTED} │ " "${C_MUTED}Context ${C_PCT}${pct}%" "$C_PCT"
 location="${C_MODEL}${DIR_NAME}"
 if [ -n "$GIT_BRANCH" ]; then
-  location+="${C_MUTED} / ${C_MODEL}${GIT_BRANCH}"
+  location+="${C_MUTED} │ ${C_MODEL}${GIT_BRANCH}"
 fi
 append_statusline_part "${C_MUTED} │ " "$location" "$C_MODEL"
 if [ -n "$spend_used_int" ]; then
-  append_statusline_part "${C_MUTED} · " "${C_SPEND}Month ${spend_used_int}%" "$C_SPEND"
+  append_statusline_part "${C_MUTED} │ " "${C_SPEND}Month ${spend_used_int}%" "$C_SPEND"
 fi
 if [ -n "$AGMSG_STATUS" ]; then
-  append_statusline_part "${C_MUTED} · " "${RST}${AGMSG_STATUS}" "$RST"
+  append_statusline_part "${C_MUTED} │ " "${RST}${AGMSG_STATUS}" "$RST"
 fi
 # END GENERATED COLORS: SEGMENTS
 `
