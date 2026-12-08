@@ -26,6 +26,7 @@ peach = "#BEB8D8" # herdr 0.8.0では未使用
 # END GENERATED COLORS
 [ui.toast]
 delivery = "terminal"
+terminal_in_active_tab = true
 # 一瞬のIdle誤判定(画面再描画時の検出揺れ)によるfinished誤発火を吸収する。
 # 配送前に同一state/agentの再検証が走るため、5秒以内に復帰すれば通知されない
 delay_seconds = 5

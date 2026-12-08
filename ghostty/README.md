@@ -2,6 +2,8 @@
 
 Ghostty 1.4.0 を macOS 向けにビルドし、[IME パッチ](patches/macos-use-ime.patch) と [起動時のログイン表示を抑えるパッチ](patches/macos-quiet-initial-login.patch) を適用する。Rift の Development は `com.sunagawasei.ghostty-ime` を開発端末として扱う。Ghostty IME を開くと、最初のタブで `Last login:` を表示せずに既存の Herdr セッションに接続する。
 
+Herdr の通知は、表示中のタブで発生したものも Ghostty IME に送る。Ghostty IME は [前面通知パッチ](patches/macos-show-foreground-notifications.patch) により、操作中のウィンドウでも端末通知のバナーを表示する。
+
 ## 再ビルド
 
 Xcode の macOS SDK と Metal Toolchain、Zig 0.17.0、gettext の `msgfmt` を用意する。Ghostty はタグ `v1.4.0`、コミット `83fb95624b0439ee660c2679b43b38c8b63769cd` を使う。
@@ -12,6 +14,7 @@ Xcode の macOS SDK と Metal Toolchain、Zig 0.17.0、gettext の `msgfmt` を�
 git clone --depth 1 --branch v1.4.0 https://github.com/ghostty-org/ghostty.git ghostty-build
 cd ghostty-build
 git apply "$HOME/.config/ghostty/patches/macos-omit-notification-subtitle.patch"
+git apply "$HOME/.config/ghostty/patches/macos-show-foreground-notifications.patch"
 git apply "$HOME/.config/ghostty/patches/macos-use-ime.patch"
 git apply "$HOME/.config/ghostty/patches/macos-quiet-initial-login.patch"
 sed -i '' 's/^pub const bundle_id = "com\.mitchellh\.ghostty";$/pub const bundle_id = "com.sunagawasei.ghostty-ime";/' src/build_config.zig

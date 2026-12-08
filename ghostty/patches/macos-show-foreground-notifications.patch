@@ -1,0 +1,13 @@
+diff --git a/macos/Sources/Ghostty/Ghostty.App.swift b/macos/Sources/Ghostty/Ghostty.App.swift
+index b9dc4b2..1707d84 100644
+--- a/macos/Sources/Ghostty/Ghostty.App.swift
++++ b/macos/Sources/Ghostty/Ghostty.App.swift
+@@ -1610,7 +1610,7 @@ extension Ghostty {
+                 guard let surfaceView = self.surfaceView(from: surface) else { return }
+                 guard let title = String(cString: n.title!, encoding: .utf8) else { return }
+                 guard let body = String(cString: n.body!, encoding: .utf8) else { return }
+-                showDesktopNotification(surfaceView, title: title, body: body)
++                showDesktopNotification(surfaceView, title: title, body: body, requireFocus: false)
+
+             default:
+                 assertionFailure()

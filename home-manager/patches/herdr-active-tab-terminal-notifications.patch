@@ -1,0 +1,235 @@
+diff --git a/src/app/actions.rs b/src/app/actions.rs
+index ab774ce5..86e4b211 100644
+--- a/src/app/actions.rs
++++ b/src/app/actions.rs
+@@ -3182,7 +3182,8 @@ impl AppState {
+             active_tab_suppresses_notifications(is_active_tab, self.outer_terminal_focus);
+
+         let client_notification_kind = notification_toast_for_effective_state_change(
+-            suppress_active_tab_notifications,
++            self.toast_config
++                .suppresses_client_toast(suppress_active_tab_notifications),
+             change,
+         );
+         let sound = notification_sound_for_effective_state_change(
+@@ -3290,7 +3291,10 @@ impl AppState {
+             }
+         };
+         let toast = (!is_active_tab).then(build_toast);
+-        let client_notification = (!suppress_active_tab_notifications).then(build_toast);
++        let client_notification = (!self
++            .toast_config
++            .suppresses_client_toast(suppress_active_tab_notifications))
++        .then(build_toast);
+
+         if toast.is_none() && client_notification.is_none() && sound.is_none() {
+             return None;
+diff --git a/src/config/model.rs b/src/config/model.rs
+index 2baffa4f..6e48feed 100644
+--- a/src/config/model.rs
++++ b/src/config/model.rs
+@@ -208,6 +208,7 @@ fn parse_right_click_passthrough_modifier(value: &str) -> Option<Option<KeyModif
+ pub struct ToastConfig {
+     pub delivery: ToastDelivery,
+     pub delay_seconds: u64,
++    pub terminal_in_active_tab: bool,
+     pub herdr: HerdrToastConfig,
+     pub clipboard: ClipboardToastConfig,
+ }
+@@ -1155,11 +1156,19 @@ impl UiConfig {
+     }
+ }
+
++impl ToastConfig {
++    pub fn suppresses_client_toast(&self, suppressed_by_active_tab: bool) -> bool {
++        suppressed_by_active_tab
++            && !(self.delivery == ToastDelivery::Terminal && self.terminal_in_active_tab)
++    }
++}
++
+ impl Default for ToastConfig {
+     fn default() -> Self {
+         Self {
+             delivery: ToastDelivery::Off,
+             delay_seconds: 1,
++            terminal_in_active_tab: false,
+             herdr: HerdrToastConfig::default(),
+             clipboard: ClipboardToastConfig::default(),
+         }
+@@ -1194,6 +1203,7 @@ impl<'de> Deserialize<'de> for ToastConfig {
+             delivery: Option<ToastDelivery>,
+             enabled: Option<bool>,
+             delay_seconds: Option<u64>,
++            terminal_in_active_tab: bool,
+             herdr: HerdrToastConfig,
+             clipboard: ClipboardToastConfig,
+         }
+@@ -1214,6 +1224,7 @@ impl<'de> Deserialize<'de> for ToastConfig {
+         Ok(Self {
+             delivery,
+             delay_seconds,
++            terminal_in_active_tab: raw.terminal_in_active_tab,
+             herdr: raw.herdr,
+             clipboard: raw.clipboard,
+         })
+@@ -1765,6 +1776,7 @@ mouse_scroll_lines = 0
+ [ui.toast]
+ delivery = "terminal"
+ delay_seconds = 2
++terminal_in_active_tab = true
+
+ [ui.toast.herdr]
+ position = "top-left"
+@@ -1776,6 +1788,7 @@ position = "top-center"
+         let config: Config = toml::from_str(toml).unwrap();
+         assert_eq!(config.ui.toast.delivery, ToastDelivery::Terminal);
+         assert_eq!(config.ui.toast.delay_seconds, 2);
++        assert!(config.ui.toast.terminal_in_active_tab);
+         assert_eq!(config.ui.toast.herdr.position, ToastHerdrPosition::TopLeft);
+         assert!(!config.ui.toast.clipboard.enabled);
+         assert_eq!(
+@@ -1789,6 +1802,7 @@ position = "top-center"
+         let config = Config::default();
+         assert_eq!(config.ui.toast.delivery, ToastDelivery::Off);
+         assert_eq!(config.ui.toast.delay_seconds, 1);
++        assert!(!config.ui.toast.terminal_in_active_tab);
+         assert_eq!(
+             config.ui.toast.herdr.position,
+             ToastHerdrPosition::BottomRight
+diff --git a/src/server/headless.rs b/src/server/headless.rs
+index 15d7ffe6..3c25987a 100644
+--- a/src/server/headless.rs
++++ b/src/server/headless.rs
+@@ -2020,7 +2020,10 @@ impl HeadlessServer {
+             return;
+         }
+         let Some(kind) = crate::app::actions::notification_toast_for_pane_state_update(
+-            suppress_active_tab_notifications,
++            self.app
++                .state
++                .toast_config
++                .suppresses_client_toast(suppress_active_tab_notifications),
+             update,
+         ) else {
+             return;
+@@ -2427,7 +2430,10 @@ impl HeadlessServer {
+                             &self.app.state,
+                             &self.app.terminal_runtimes,
+                             pane_id_val,
+-                            suppress_active_tab_notifications,
++                            self.app
++                                .state
++                                .toast_config
++                                .suppresses_client_toast(suppress_active_tab_notifications),
+                             prev_state,
+                             next_state,
+                             prev_agent_label.as_deref(),
+@@ -2526,7 +2532,10 @@ impl HeadlessServer {
+                             &self.app.state,
+                             &self.app.terminal_runtimes,
+                             pane_id_val,
+-                            suppress_active_tab_notifications,
++                            self.app
++                                .state
++                                .toast_config
++                                .suppresses_client_toast(suppress_active_tab_notifications),
+                             prev_state,
+                             next_state,
+                             prev_agent_label.as_deref(),
+@@ -3912,7 +3921,10 @@ impl HeadlessServer {
+             {
+                 if let Some(kind) =
+                     crate::app::actions::notification_toast_for_state_change_with_agent_labels(
+-                        suppress_active_tab_notifications,
++                        self.app
++                            .state
++                            .toast_config
++                            .suppresses_client_toast(suppress_active_tab_notifications),
+                         *prev_state,
+                         new_state,
+                         prev_agent_label.as_deref(),
+@@ -11998,6 +12010,84 @@ next_tab = ""
+         assert!(server.app.state.pending_agent_notifications.is_empty());
+     }
+
++    #[test]
++    fn active_tab_completion_forwards_terminal_notification_when_enabled() {
++        for delay_seconds in [0, 1] {
++            let mut server = test_headless_server();
++            let workspace = crate::workspace::Workspace::test_new("active");
++            let pane_id = workspace.tabs[0].root_pane;
++            server.app.state.workspaces = vec![workspace];
++            server.app.state.ensure_test_terminals();
++            server.app.state.active = Some(0);
++            server.app.state.mode = crate::app::Mode::Terminal;
++            server.app.state.toast_config.delivery = crate::config::ToastDelivery::Terminal;
++            server.app.state.toast_config.delay_seconds = delay_seconds;
++            server.app.state.toast_config.terminal_in_active_tab = true;
++            server.app.state.sound.enabled = false;
++
++            let (client_tx, client_control_rx, _client_rx) = test_client_writer();
++            server.clients.insert(
++                1,
++                ClientConnection::new(
++                    (80, 24),
++                    crate::kitty_graphics::HostCellSize::default(),
++                    crate::terminal_theme::TerminalTheme::default(),
++                    Some(true),
++                    1,
++                    RenderEncoding::SemanticFrame,
++                    Some(client_tx),
++                ),
++            );
++            server.foreground_client_id = Some(1);
++            server.sync_foreground_client_state();
++
++            for state in [
++                crate::detect::AgentState::Working,
++                crate::detect::AgentState::Idle,
++            ] {
++                assert!(
++                    server.handle_internal_event_with_forwarding(AppEvent::StateChanged {
++                        pane_id,
++                        agent: Some(crate::detect::Agent::Pi),
++                        state,
++                        visible_blocker: false,
++                        visible_working: state == crate::detect::AgentState::Working,
++                        process_exited: false,
++                        observed_at: Instant::now(),
++                    })
++                );
++            }
++
++            if delay_seconds > 0 {
++                assert!(client_control_rx.try_recv().is_err());
++                let deadline = server
++                    .app
++                    .state
++                    .next_pending_agent_notification_deadline()
++                    .expect("pending completion notification");
++                assert!(server.handle_scheduled_tasks_headless(deadline, false));
++            }
++
++            match read_server_message(
++                client_control_rx
++                    .recv_timeout(Duration::from_millis(100))
++                    .expect("terminal completion notification"),
++            ) {
++                ServerMessage::Notify {
++                    kind,
++                    message,
++                    body,
++                } => {
++                    assert_eq!(kind, protocol::NotifyKind::Toast);
++                    assert_eq!(message, "pi｜応答完了");
++                    assert_eq!(body.as_deref(), Some("WS 1 · active"));
++                }
++                other => panic!("expected terminal notification, got {other:?}"),
++            }
++            assert!(client_control_rx.try_recv().is_err());
++        }
++    }
++
+     #[test]
+     fn delayed_active_tab_unfocused_agent_notification_forwards_after_deadline() {
+         let mut server = test_headless_server();
