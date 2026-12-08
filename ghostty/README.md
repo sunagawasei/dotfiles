@@ -1,6 +1,6 @@
 # Ghostty IME
 
-Ghostty 1.4.0 を macOS 向けにビルドし、[IME パッチ](patches/macos-use-ime.patch) と [起動時のログイン表示を抑えるパッチ](patches/macos-quiet-initial-login.patch) を適用する。Rift の Development は `com.sunagawasei.ghostty-ime` を開発端末として扱う。Ghostty IME を開くと、最初のタブで `Last login:` を表示せずに既存の Herdr セッションに接続する。
+Ghostty 1.4.0 を macOS 向けにビルドし、[IME パッチ](patches/macos-use-ime.patch) と [起動時のログイン表示を抑えるパッチ](patches/macos-quiet-initial-login.patch) を適用する。Rift の Development は `com.sunagawasei.ghostty-ime` を開発端末として扱う。Ghostty IME を開くと通常のシェルが起動する。Herdr を使うときはシェルで `herdr` を実行する。
 
 Herdr の通知は、表示中のタブで発生したものも Ghostty IME に送る。Ghostty IME は [前面通知パッチ](patches/macos-show-foreground-notifications.patch) により、操作中のウィンドウでも端末通知のバナーを表示する。
 
@@ -36,7 +36,7 @@ codesign --verify --deep --strict "$app"
 
 ホームの `Applications/Ghostty IME.app` に配備する。Home Manager がアプリ専用の設定を配置し、アプリ内の IME と自動更新を無効にする。
 
-配備後は、通常起動で使う設定を読み戻す。`macos-use-ime = false` と `auto-update = off` が表示され、`initial-command` が Herdr を指すことを確認する。
+配備後は、通常起動で使う設定を読み戻す。`macos-use-ime = false` と `auto-update = off` が表示され、`initial-command` の行がないことを確認する。
 
 ```sh
 "$HOME/Applications/Ghostty IME.app/Contents/MacOS/ghostty" +show-config --no-pager \
