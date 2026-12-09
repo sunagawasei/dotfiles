@@ -140,7 +140,8 @@ in
         # コアダンプファイルを作成しない
         limit coredumpsize 0
         # flow control無効化（Ctrl+S/Ctrl+Qによる端末停止を防止、zeno ^x^sに必要）
-        stty -ixon
+        # Ctrl+Z の誤入力で実行中のコマンドが一時停止しないようにする
+        stty -ixon susp undef
       '')
       (lib.mkOrder 1000 ''
         # ---- プラグインマネージャー (Zinit) ----
