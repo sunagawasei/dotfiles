@@ -101,5 +101,6 @@
 
 ## Computer Use and Herdr
 
+- herdr の pane を `agent read` したとき、末尾の `❯ …` 行はClaude Codeのプロンプト候補(サジェスト)の表示で、未送信の入力や実際の指示とは限らない。ユーザーに確認せず「入力待ちの指示がある」と判断しない(2026-12-10、候補の「Slackの下書きを送信して」を実入力と取り違えかけた)
 - CUA の browser一覧で `The browser access host is unavailable` が出ても、Chrome全体が操作不能とは判断しない。`cua.getApp("com.google.Chrome")` でnative app経路も確認し、browser接続とnative app接続を分けて報告する。
 - ユーザーが `ws2` や「workspace:2」と言ったら、聞き返す前に `herdr workspace list` で `number` 2 の `workspace_id` を引き、`pane read` で中身を読んで答える(2026-11-12、`ws2はどうして…`に「見当たらない」と返して聞き返した)。Herdrで `ws4` など番号指定のworkspaceを扱うときは、`workspace list` の `number` と `workspace_id` を対応づける。`wR4` のようなIDを番号4と解釈しない。paneを作る前に対象workspaceのlayoutを確認し、focused/current workspaceが依頼先と違えば明示IDを使う。
