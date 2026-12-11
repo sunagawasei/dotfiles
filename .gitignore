@@ -224,7 +224,6 @@ claude/hooks/*
 !claude/hooks/assign-pr-author.sh
 !claude/skills/
 claude/skills/*
-!claude/skills/context-loader/
 !claude/skills/commit/
 !claude/skills/issue-draft/
 !claude/skills/wrapup/

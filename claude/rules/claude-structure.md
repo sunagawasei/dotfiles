@@ -2,193 +2,57 @@
 paths:
   - "**/.claude/**"
   - "**/CLAUDE.md"
+  - "**/AGENTS.md"
   - "**/claude/rules/**"
   - "**/claude/skills/**"
   - "**/claude/docs/**"
   - "**/claude/agents/**"
 ---
 
-# Claude Code構造規約
+# エージェント定義ファイルの構造規約
 
-このルールは、Claude Code構造ファイル（rules、skills、agents、docs、CLAUDE.md）を編集する際に自動的に適用されます。
+Claude Code・Codex・Cursor で共有する定義ファイル（`CLAUDE.md` / `AGENTS.md` / `rules` / `skills` / `agents` / `docs`）を編集するときに適用する。
 
-グローバル設定（`~/.claude/`。`$CLAUDE_CONFIG_DIR` で変更可）は全プロジェクト共通、プロジェクト固有設定（`<project>/.claude/`）は個別プロジェクト用。両者とも`rules/` `skills/` `docs/`の同じ構造を持つ。
+- グローバル設定（`~/.config/claude/`、`~/.claude` から symlink）は全プロジェクト共通、プロジェクト設定（`<project>/.claude/`）は個別プロジェクト用。
+- 正本は Claude 側に置き、Codex は `$CODEX_HOME/claude-rules.md` と `project_doc_fallback_filenames = ["CLAUDE.md"]`、Cursor は `CLAUDE.md` / `AGENTS.md` 自動読込と `~/.agents/skills/` で共有する。機械置換による複製を作らない。
 
-## クイックリファレンス
+## 使い分け基準
 
-### Rules（ルール）
+| 仕組み | 用途 | サイズ・制約 |
+|---|---|---|
+| `CLAUDE.md` / `AGENTS.md` | 毎セッション必要な前提・検証コマンド・非標準慣習・踏んだ罠 | **200 行未満**（Codex 連結上限 32 KiB）。長いほど遵守率が下がる |
+| `CLAUDE.local.md` | プロジェクト固有の個人ローカル値（プロファイル名・個人パス等） | リポジトリルートに置き、手動で `.gitignore` へ登録 |
+| `rules/*.md` | 特定ファイル種別・作業種別に自動適用する規約 | `paths:` frontmatter 推奨。kebab-case 命名 |
+| `skills/<name>/SKILL.md` | `/skill-name` で呼ぶ多段ワークフロー、30 行超の手順・参照 | 呼び出し時まで本文は読まれない。`name` / `description` frontmatter 必須 |
+| `docs/*.md` | 包括的な詳細リファレンス | frontmatter なし・長文可。kebab-case 命名 |
+| `memory/` | セッション横断の学び・進行状況・外部情報ポインタ | `MEMORY.md` は先頭 **200 行または 25 KB** で切り捨て |
+| hooks / deny ルール | 絶対に守らせたい決定的ガード | 非決定的な `CLAUDE.md` への強調重ねより確実 |
 
-**目的**: `paths:`のパターンに基づいて自動適用されるガイドライン（frontmatter必須）
+## `CLAUDE.md` に残すもの・削るもの
 
-**ポイント**:
-- kebab-case命名（例: `golang.md`, `commit-messages.md`）
-- 簡潔に保つ（目安は末尾「ベストプラクティス」参照）
+- **削る（コードベースから導出できる）**: ディレクトリツリー、依存一覧、標準的な build/test/lint コマンド、ソースから写した型や API シグネチャ、一般的なベストプラクティス、CI/linter が機械的に強制している規約。
+- **残す（コードから導出できない）**: 踏んだ罠（「X すると黙って Y になる」）、設計判断とその理由、言語・ツールの既定と異なる非標準の慣習、安全上の禁止事項、ブランチ・PR・コミット作法、ドメイン用語、推測できない検証コマンド、詳細ドキュメントへのポインタ。
+- `.claude/CLAUDE.md` はルートの `CLAUDE.md` と同じ共有スコープであり、個人ローカル値の置き場にしない（個人値は `CLAUDE.local.md`）。
 
-### Skills（スキル）
+## グローバルスキルの追跡と同期
 
-**目的**: `/skill-name`で呼び出し可能な手続き型ワークフロー
+- `claude/skills/` へ新規追加・改名・削除するときは、ルート `.gitignore` の allowlist（`!claude/skills/<name>/`）を必ず更新する（既定 ignore のため未登録だと追跡漏れになる）。
+- 3 エージェントで共有するグローバルスキルは `~/.agents/skills/<name>` からも symlink する。
 
-**構造**:
-```yaml
----
-name: skill-name
-description: Brief one-line description
----
+## フックの登録検査（`~/.config` 限定）
 
-# スキルタイトル
-
-## 概要
-## ワークフロー
-## 使用例
-```
-
-**ポイント**:
-- ディレクトリ構造: `skills/[name]/SKILL.md`
-- オプション: `references/`サブディレクトリでテンプレート提供
-- kebab-case命名（例: `wrapup`, `split-commits`）
-- ステップバイステップのワークフロー
-- グローバル（`claude/skills/`）への新規追加時とリネーム時は`.gitignore`のallowlist（`!claude/skills/<name>/`）登録が必須。`claude/skills/*`が既定ignoreのため、未登録だと黙って未追跡になる（`git status --short`で`??`と出ることを確認）。リネームでは旧名のallowlist行を新名へ書き換える
-
-### Docs（ドキュメント）
-
-**目的**: 包括的な参照ドキュメント
-
-**構造**:
-```markdown
-# ドキュメントタイトル
-
-[詳細な説明]
-```
-
-**ポイント**:
-- Frontmatterなし（純粋なMarkdown）
-- 長文OK（詳細な説明向け）
-- kebab-case命名（例: `tool-configurations.md`, `git-workflow.md`）
-
-### CLAUDE.md
-
-**目的**: このリポジトリで作業するClaude Codeへの指針。網羅的なドキュメントではない
-
-**削る / 残す判定基準**:
-- **削る（コードベースから導出可能）**: ディレクトリ構造・技術スタックや依存一覧・標準的なbuild/test/lintコマンド・ソースからコピーしたAPIシグネチャ/型/スキーマ・アーキ概要・モデルが既に従う一般的ベストプラクティス・lint設定やCIが機械的に強制しているルール
-- **残す（コードベースから導出できない）**: gotchaと失敗契約（「Xすると黙ってYになる」）・設計判断とその理由・言語やツールの既定と異なる非標準の慣習・エージェントへの安全上の禁止事項・リポジトリの作法（ブランチ命名・PR規約・コミット形式）・ドメイン用語集・推測できないbuild/testコマンド（非標準スクリプト・必須フラグ・環境変数）・他所にあるコンテキストへのポインタ
-
-**構造**（gotcha中心）:
-```markdown
-# CLAUDE.md
-
-## リポジトリ概要
-
-[このリポジトリが何のためのものか。1〜3行]
-
-## 踏んだ罠
-
-[「Xすると黙ってYになる」型の失敗契約]
-
-## 標準と違う慣習
-
-[言語/ツールの既定と異なる非標準の慣習。コードだけ読むと誤解する箇所]
-
-## 推測できないコマンド
-
-[非標準スクリプト・必須フラグ・環境変数・事前準備。標準的な呼び出しは書かない]
-
-## 安全上の禁止事項
-
-[触ってはいけないファイル、してはいけない操作]
-
-## 関連ドキュメント
-
-[詳細ドキュメントへのポインタ]
-```
-
-**書かない**: ディレクトリツリー、依存一覧、標準コマンド、アーキ概要、一般的ベストプラクティス — これらは`ls`とマニフェストから導出できるため
-
-**ポイント**:
-- Frontmatterなし
-- 簡潔に保つ（目安は末尾「ベストプラクティス」参照）
-- 詳細は`.claude/`に分離
-
-### CLAUDE.local.md（個人ローカル用）
-
-**目的**: プロジェクト固有だが git にコミットしない個人メモ（ローカル環境のプロファイル名・個人パス等）
-
-**ポイント**:
-- リポジトリルートに置く。`CLAUDE.md` と並んで自動読込される（公式サポート、[docs/memory](https://code.claude.com/docs/en/memory)）
-- **`.gitignore` への追加は手動**（自動では ignore されない）
-- `.claude/CLAUDE.md` は root `CLAUDE.md` と同一の「Project instructions」スコープ（チーム共有・コミット前提）であり、ローカル専用の置き場としては使わない
-
-## 各ファイル種別の骨格
-
-### Rule
-
-```yaml
----
-paths:
-  - "**/*.go"
-  - "**/go.mod"
----
-
-# ルールタイトル
-
-[内容]
-```
-
-### Skill
-
-```
-skills/[name]/SKILL.md
-skills/[name]/references/   # オプション
-```
-
-```yaml
----
-name: skill-name
-description: 一行説明
----
-
-# スキルタイトル
-```
-
-### Doc
-
-```markdown
-# ドキュメントタイトル
-
-[内容]
-```
-
-## フックの登録（repoに入らない）
-
-フック本体は `claude/hooks/cmd/<name>/` で追跡されるが、**登録先の `claude/settings.json` は
-個人のパスを含むため .gitignore 対象**で、repoに入らない。clone直後やsettings再生成では
-登録が無い状態になる。
-
-現在 repo が前提としているフックと、登録が生きているかの検査:
+フック本体は `claude/hooks/cmd/<name>/` で追跡されるが、登録先の `claude/settings.json` は `.gitignore` 対象のため、クローン直後や設定再生成時は未登録になり得る。`claude/` 配下を編集したときは次でビルドと登録を検査する。
 
 ```bash
-cd claude/hooks && go build -o . ./...   # バイナリを作る（claude/hooks/直下・gitignore対象）
+cd claude/hooks && go build -o . ./...
 cd scripts && go run ./cmd/verify-claude-hooks
 ```
 
-検査は `PreToolUse:Bash -> bounded-background` / `PostToolUse:Write|Edit|MultiEdit|NotebookEdit
--> add_newline` / `Notification:idle_prompt -> herdr-notify` の3件について、登録の有無、
-登録された command 文字列が期待パスと完全一致すること、バイナリの実在、および
-`bounded-background` が実行時に呼ぶ `bg-deadline` の実在を見る。欠けていれば次に打つコマンドを出す。
+検査対象は `PreToolUse:Bash -> bounded-background`、`PostToolUse:Write|Edit|MultiEdit|NotebookEdit -> add_newline`、`Notification:idle_prompt -> herdr-notify` の 3 件と `bg-deadline` の実在。`mtime` 比較による簡易検査であり、ソース一致の厳密保証ではない。`claude/` 配下変更時の完了報告には出力を貼る（`config-change` スキル規定）。
 
-ビルドが古くないかは `cmd/<name>/*.go` の mtime とバイナリの mtime の比較で見る。
-**これは「ソースに対応するビルドである」ことの保証ではない**。ビルド後にソースを編集した、という
-典型的な順序を検出するだけで、古いバイナリを後から touch したりコピーした場合は通る。
+## 記述の原則
 
-`bounded-background` は background 実行の Bash に期限を強制するガードで、**消えても何も起きない**
-ため、この検査以外に気づく手段が無い。`claude/` 配下を触るタスクの完了報告には出力を貼る
-（`config-change` skill に規定）。
-
-## ベストプラクティス
-
-1. **単一責任**: 1ファイル = 1つの規約/ワークフロー
-2. **簡潔に**: 読む側が必要な判断をできる最小限に保つ。詳細は`references/`や`docs/`へ切り出す（Docsは長文OK・制限なし）
-3. **例示は最小限**: 骨格が伝わる1例に留める。良い例/悪い例の対比や網羅的なサンプルは探索空間を狭めるので置かない
-4. **テストする**: 作成後、必ず動作確認
-5. **DRY原則**: 重複を避け、参照を使用
-6. **段階的開示**: 基本→詳細の順で情報提供
+1. **単一責任**: 1 ファイルに 1 つの規約またはワークフローを収める。
+2. **簡潔さと段階的開示**: 最小限の要点だけを本体に置き、詳細やテンプレートは `references/` や `docs/` へ逃がす。
+3. **適切な日本語**: 主語と述語を明確にし、1 箇条に複数論点を詰め込まない。例示は骨格が伝わる 1 例に留める。
+4. **DRY**: 同じ規約を複数ファイルに複製せず、正本へのポインタで参照する。

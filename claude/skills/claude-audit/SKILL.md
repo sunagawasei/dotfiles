@@ -1,92 +1,75 @@
 ---
 name: claude-audit
-description: skill/rule/CLAUDE.md/メモリの棚卸しと公式ベストプラクティスへの準拠化。グローバルと全プロジェクトの重複・矛盾・陳腐化をsonnet並列で検出・整理し、公式一次情報に基づき全CLAUDE.mdの構成・サイズを是正、メイン(Fable/Opus)が検証・適用する定期メンテナンス
+description: Claude Code・Codex・Cursor の定義ファイル（CLAUDE.md / AGENTS.md / rules / skills）とメモリを棚卸しし、重複・矛盾・陳腐化の解消と公式ベストプラクティスへの準拠化を行う定期メンテナンス。
 argument-hint: "[memory <絶対dir> ... [--confirm]]"
 ---
 
-# Claude資産の棚卸し
+# エージェント資産の棚卸し
 
-委譲するサブエージェントは断りのない限り `model: sonnet`。メイン(Fable/Opus)は検証と適用に徹する。
+委譲するサブエージェントは断りのない限り `model: sonnet`。メインは検証と適用に徹する。
 
 ## モード
 
-- **引数なし = フル棚卸し**。下記「実行手順」の段0〜4をすべて通す。月1回程度の定期メンテナンス
-- **`memory <絶対dir> ...` = スコープ限定**。指定したmemory dirだけを対象に、整合性(重複・索引↔実体・`[[link]]`解決)だけを見る。段0(公式一次情報のWeb調査)と段2(全CLAUDE.mdの是正)は飛ばす。`/wrapup`から呼ばれる経路がこれ
-  - **段3のメイン検証は飛ばさない**。班の報告はこのモードでもgrep/存在確認でスポットチェックする
-  - `--confirm`なし = 提示せず適用する。`--confirm`あり = 候補一覧を出して採否を取ってから適用する
-  - **対象dirの検証**(1つでも欠けたら何も変更せず`invalid target`を返す): 絶対パスであること / `cd <dir> && pwd -P`の結果が`~/.config/claude/projects/*/memory`にマッチすること / 直下に`MEMORY.md`が実在すること
-  - 呼び出し元へ返す区分: `修正した` / `attic退避した` / `未対応(判断が要る)` / `invalid target`
-  - commitはしない(呼び出し元が行う)
+- **引数なし（フル棚卸し）**: 以下の段 0〜4 をすべて実行する（月 1 回程度の定期メンテナンスや、設定肥大化で出力品質が落ちたと感じたとき）。
+- **`memory <絶対dir> ...`（スコープ限定）**: 指定した memory ディレクトリのみを対象に、整合性（重複・索引と実体・`[[link]]` 解決）だけを検査・修正する。段 0 と段 2 は省略する（`/wrapup` から呼ばれる経路）。
+  - 段 3 のメイン検証は省略しない。
+  - `--confirm` なしは確認せず適用、`--confirm` ありは候補一覧を提示して採否を取ってから適用する。
+  - **対象ディレクトリ検証**（1 つでも満たさなければ変更せず `invalid target` を返す）: 絶対パスであること、`cd <dir> && pwd -P` が `~/.config/claude/projects/*/memory` に一致すること、直下に `MEMORY.md` が存在すること。
+  - 返却区分: `修正した` / `attic退避した` / `未対応(判断が要る)` / `invalid target`。commit は呼び出し元が行う。
 
-グローバル設定と全プロジェクトのClaude資産(CLAUDE.md・rules・skills・メモリ)から、重複ルール・矛盾する指示・陳腐化した記述を洗い出して整理する。あわせて公式ベストプラクティスに照らして全CLAUDE.mdの構成・サイズを是正する。目安: 月1回、モデル移行期、または「設定が増えて出力の質が落ちた」と感じた時。
+## 棚卸しの対象
 
-## 対象の列挙
-
-1. グローバル: `~/.config/claude/{CLAUDE.md,rules/,skills/,agents/,commands/}` + グローバルメモリ(`~/.config/claude/projects/-Users-s23159--config/memory/`)
-2. プロジェクト: `ls ~/.config/claude/projects/` でメモリ持ちを列挙し、対応する実ディレクトリの存在を確認。**消滅済みプロジェクトのメモリは削除候補として報告**(勝手に消さない)。注意: プロジェクトスラッグはパス中の `_`(アンダースコア)や `/`(ネスト)も `-` に変換されるため、スラッグから機械的に復元したパスが不在でも即「消滅」と断定しない。`ls ~/work ~/poc` の実名と突き合わせる(例: `-work-value-domain-management` の実体は `work/value_domain_management`、`-work-tky02-cn-down-backlog-cn-list-updater` の実体は `work/tky02-cn-down-backlog/cn-list-updater`)
-3. 各実在プロジェクトの `CLAUDE.md` / `.claude/`(rules・skills・docs。settings系は読むだけ)
+1. **グローバル**: `~/.config/claude/{CLAUDE.md,rules/,skills/,agents/,commands/}`、`~/.config/codex/{AGENTS.md,rules/,memories/}`、`~/.agents/skills/`、`~/.cursor/skills/`、グローバルメモリ（`~/.config/claude/projects/-Users-s23159--config/memory/`）。
+2. **プロジェクト別メモリ**: `~/.config/claude/projects/` 配下のメモリを列挙し、対応する実ディレクトリを `~/work`・`~/poc`・`~/.config` と突き合わせる（スラッグは `_` や `/` も `-` に変わるため機械判定で即断しない）。消滅済み・一時 worktree 由来のメモリは退避候補として報告し、無断削除しない。
+3. **プロジェクト定義**: 各実在プロジェクトの `CLAUDE.md` / `CLAUDE.local.md` / `AGENTS.md` / `.claude/` / `.cursor/rules/`。チーム共有・上流リポジトリの tracked ファイルは方針確認なしに書き換えない。
 
 ## 検出観点
 
-- **重複**: メモリ同士 / メモリとrule・CLAUDE.md / プロジェクトとグローバル(例: datadog.md)の二重記録 → 1箇所に統合し、他方は削除または参照化
-- **矛盾**: 新旧方針の食い違い(同一ファイル内の残骸も)、実構成との乖離(参照先ファイル・スキル・コマンドの存在を`ls`/`glob`で確認)
-- **陳腐化**: 「未コミット」「〜予定」「作業中」等の状態記述を`git log`/`status`と突き合わせ。削除済みツールへの言及
-- **整合性**: MEMORY.mdインデックス↔ファイルの同期、`[[リンク]]`の解決、frontmatter nameとファイル名の一致(snake_case統一)
-- **公式準拠**: CLAUDE.mdの行数超過、rule/skillの非公式frontmatterフィールド、公式の使い分け基準(下記フェーズ0)からの逸脱
+- **重複**: メモリ同士、メモリと規約、エージェント間（Claude / Codex / Cursor）の二重管理 → 正本へ統合し、他方は参照化または退避。
+- **矛盾・乖離**: 新旧方針の食い違い、存在しないファイル・スキル・コマンドへの参照、機械置換による破損記述。
+- **陳腐化**: 「未コミット」「予定」「作業中」などの状態記述を `git log` / `git status` と照合。廃止ツールへの言及。
+- **整合性**: `MEMORY.md` の索引と実ファイル、`[[link]]` の解決、frontmatter の `name` / `description` とファイル名の一致。
+- **公式準拠・日本語品質**: `CLAUDE.md` / `AGENTS.md` の行数・サイズ超過、非公式 frontmatter、読みにくい長文箇条や不自然な日本語の是正。
 
 ## 実行手順
 
-### 0. 公式最新推奨の確認
+### 0. 公式一次情報の確認
 
-- `claude-code-guide`エージェントに、CLAUDE.md/rules/skills関連の**公式一次情報**を調査させる: code.claude.com/docsの`memory` / `features-overview` / `large-codebases`ページ、Anthropic公式ブログ(Steering Claude Code等)。**記憶で答えさせずWebFetch/WebSearchで現物確認**させる
-- 得るもの: 推奨サイズ(2026-07時点は「CLAUDE.mdは200行未満・毎セッション必要な事実のみ」)、使い分け基準(30行超の手順→skill、path固有→rules、確実に実行させたいもの→hook)、公式frontmatterフィールド(ruleは`paths:`のみ)、アンチパターン
-- 以降のフェーズはこの調査結果を基準に判断する(数値は時期により更新されうるため、記憶で決め打ちせず毎回この確認をやり直す)
+記憶で決め打ちせず、Web 検索や公式ドキュメント取得で Claude Code・Codex・Cursor の最新推奨仕様（`CLAUDE.md` / `AGENTS.md` の上限、`MEMORY.md` の上限、rules / skills / hooks の使い分け、frontmatter 仕様）を確認し、以降の評価基準にする。
 
-### 1. sonnet班の並列起動
+### 1. サブエージェントの並列監査
 
-- プロジェクトを作業量バランスでグループ化(メモリ50件超は単独班)し、general-purposeサブエージェントを並列起動
-- プロンプトに必ず含める: 担当範囲の絶対パス(メモリdirのslugも) / 上記の検出観点 / 適用範囲(メモリ更新・統合・MEMORY.md同期・明確な誤りの修正) / **安全ルール**(git commit/push禁止・ソースコード本体変更禁止・削除は「repoに記録済み/統合済み/明確に陳腐化」のみ・迷ったら残して報告) / 報告フォーマット(修正した点・削除統合した点・未対応の提案)
+プロジェクトを作業量でグループ化（メモリ 50 件超は単独班）し、並列で重複・矛盾・陳腐化を洗い出す。各班への指示には担当パス、検出観点、適用範囲、安全ルール（`git commit` / `push` 禁止、ソース本体変更禁止、迷ったら残して報告）を含める。
 
-### 2. 全CLAUDE.mdの洗い出しと是正
+### 2. 定義ファイルの網羅点検と是正
 
-フェーズ0で確認した基準をもとに、CLAUDE.md単体にフォーカスした是正パスをsonnet班に実施させる。
+```bash
+find ~/work ~/poc ~/.config -maxdepth 4 \( -name 'CLAUDE.md' -o -name 'AGENTS.md' \) \
+  -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/attic/*'
+```
 
-- 網羅列挙(サブディレクトリ・`.claude/CLAUDE.md`含む):
-  ```bash
-  find ~/work ~/poc ~/.config -maxdepth 4 -name 'CLAUDE.md' -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/attic/*'
-  ```
-  各ファイルの行数を測定。upstream管理ファイル(symlink等。例: herdrの`CLAUDE.md`→`AGENTS.md`)は対象外
-- **基準超過(目安200行超)**: スリム化。原則は「情報は削除でなく移設」— 詳細・手順・リファレンスを`.claude/docs/`や既存参照ドキュメントへロスレス移設して1行参照化。ルート/サブ/`.claude`間の二重ロード重複は一本化
-- **基準内(目安200行以内)**: 軽量点検のみ — (a)30行超の手順ブロック→移設 (b)明白な重複 (c)実構成との乖離、の3基準。**問題なければ触らない**(無理に変更を作らない)
-- 非公式frontmatterフィールド(過去の例: ruleの`trigger:`)が見つかったら、対象ファイル本体だけでなく**生成テンプレート(add-rule references等)からも**除去する
+- 上流管理の symlink（例: herdr の `CLAUDE.md -> AGENTS.md`）やチーム共有 tracked ファイルは対象外（問題があれば報告のみ）。
+- **基準超過（目安 200 行超）**: 情報は削除ではなく `.claude/docs/` や既存参照文書へロスレス移設して 1 行参照化する。
+- **基準内（200 行以内）**: 30 行超の手順ブロック、明白な重複、実構成との乖離、不自然な日本語だけを点検し、問題なければ触らない。
 
-### 3. メイン(Fable/Opus)の検証 — 必須・省略禁止
+### 3. メイン検証（省略禁止）
 
-- 班の「編集した」報告は鵜呑みにしない。**全報告をgrep/存在確認で実物スポットチェック**する(2026-07-04に「修正したと報告したが未適用」の実例)
-- 削除の根拠(「グローバルruleと重複」等)は、引用元の記述が実在するか自分で確認する
-- ステップ2の追加検証: 行数再測定、移設先ファイルの存在確認、移設元への参照残存・内容欠落がないか確認
-- メモリ整合性スイープを機械実行する。判定規則(索引と実体の突き合わせ・`ARCHIVED`の扱い・上限判定・未解決リンク)は`memcheck`が持ち、`/wrapup`も同じものを呼ぶ。ここに規則を複製しない:
+- サブエージェントの編集報告は鵜呑みにせず、実ファイルを grep / 存在確認でスポットチェックする。
+- 全メモリディレクトリで `memcheck` を実行する（未配備なら `cd ~/.config/scripts && go build -o ~/.local/bin/memcheck ./cmd/memcheck`）。
 
 ```bash
 for d in ~/.config/claude/projects/*/memory; do echo "## $d"; memcheck check "$d"; echo "exit=$?"; done
 ```
 
-  - 終了コード1は要対応、0は要対応なし。**3（対象が不正）と4（読取失敗）は検査できていない**ので、問題なしとは扱わず「検査不能」と報告する。`memory`が空のdir（`MEMORY.md`が無い）は3になる
-  - 出力行の意味と対応は`/wrapup`段5の`memcheck check`の項と同じ。`UNDECIDED`は漏れと断定せず件数の報告に留める
-  - `memcheck`が無いときは`cd ~/.config/scripts && go build -o ~/.local/bin/memcheck ./cmd/memcheck`で配備する
-
-索引へ行を足したあとに`memcheck check`をもう一度かけ、`NEAR_LIMIT`・`OVER_LIMIT`が出ないことを確認する。超えるなら行を増やさず既存行へ統合する(超過分は毎セッション黙って捨てられる)。
+- 終了コード 0 は問題なし、1 は要対応、3・4 は検査不能として扱う（問題なしとみなさない）。索引の追加・編集後は再実行し、`NEAR_LIMIT`・`OVER_LIMIT` が消えたことを確認する。
 
 ### 4. ユーザー判断と適用
 
-- 判断が分かれるもの(削除可否・公開可否・方針矛盾の解消方法)は**AskUserQuestionでまとめて確認**
-- git非追跡ファイルの整理は削除でなく退避(可逆)を選ぶ。退避先は`~/.config/claude/attic/<YYYY-MM-DD>/<元の相対パス>`(`/wrapup`と同じ場所。散らばると復元時にどちらを見るか分からなくなる)
-- dotfiles(`~/.config`)の変更はユーザー承認後、commitエージェントでコミット。他リポジトリはcommitしない(working treeに残して報告)
+- 判断が分かれる項目（削除可否・公開可否・方針矛盾の解消）は `AskUserQuestion` で確認する。
+- Git 非追跡ファイルの整理は削除ではなく `~/.config/claude/attic/<YYYY-MM-DD>/<元の相対パス>` へ退避する（`/wrapup` と同じ場所）。
+- `~/.config` の変更はレビュー後にコミットする。他のリポジトリはコミットせず working tree に残して報告する。
 
-## 定期トリガー
+## 運用メモ
 
-- 手動: `/claude-audit`
-- `/wrapup`段5から`memory <絶対dir>`付きで自動起動される(条件はwrapup側が判断する)
-- 定期化したい場合はCronCreateで月次スケジュールに載せる(例: 毎月1日に`/claude-audit`)
-
-このskillはグローバル(`~/.config/claude/skills/`)に置く。同名のskillをどこかのプロジェクトの`.claude/skills/`に作ると、personalが優先されるためそちらは黙って隠れる。
+- 手動実行は `/claude-audit`、`/wrapup` 段 5 からは `memory <絶対dir>` 付きで自動起動される。
+- グローバル（`~/.config/claude/skills/`）に置く。同名スキルをプロジェクトの `.claude/skills/` に置くと個人側が優先されて隠れるため注意する。
