@@ -1,52 +1,38 @@
-# CLAUDE.md
+# Neovim 設定規約
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Neovim 0.12 の組み込みプラグイン管理 `vim.pack` で動作する個人設定。
 
-## リポジトリ概要
+## プラグイン管理（`vim.pack`）
 
-Neovim 0.12の組み込みプラグイン管理`vim.pack`で動く自前の設定。個人用で、日本語コメントを含む。
+- プラグイン一覧・読み込み順・build hook は `lua/config/pack.lua` に集約する。`lua/plugins/<name>.lua` は設定とキーマップを登録する副作用専用モジュールで、spec は返さない。
+- バージョンは `nvim-pack-lock.json`（Git 管理）で固定する。
+- プラグインは起動時に全件読み込む（例外は `pipeline.nvim` で、起動を約 220ms 遅らせるため初回 `:Pipeline` まで遅延）。
+- **追加**: `pack.lua` の `plugins` に `{ "owner/repo" }`（フル URL 不要）を足し、`modules` に依存順でモジュール名を足す。`NVIM_PACK_LOCK_UPDATE=1 nvim` を 1 回起動して `nvim-pack-lock.json` の差分を commit する。
+- **削除**: `plugins` と `modules` から外し、`NVIM_PACK_LOCK_UPDATE=1 nvim` 起動後に `:lua vim.pack.del({ "<name>" })` を実行して lock 差分を commit する。別環境へ反映する際は通常起動前に `stdpath("data")/site/pack/core/opt/` から旧 checkout を退避する（残っていると `vim.pack` が lock を修復と称して再登録し、次回起動で全設定が止まる）。
+- **更新**: 通常起動で `:lua vim.pack.update()` を実行して差分確認のうえ適用する（不整合で停止したセッションでは呼ばない）。
+- **不整合からの復旧**（修正後に再起動）:
+  - 一覧と lock の不一致: 全モジュールと `:PackBuild` が停止。一覧を直すか `git restore nvim/nvim-pack-lock.json` で戻す。
+  - checkout と lock rev の不一致: 該当 setup と自動 build が停止。`git -C ~/.local/share/nvim/site/pack/core/opt/<name> checkout <rev>` で戻し、必要な `:PackBuild fff.nvim` / `:PackBuild markdown-preview.nvim` / `:PackBuild nvim-treesitter` を手動実行する。
+- `fff` のバイナリ未生成時は `FFF*` コマンドが通知だけの代役として動作する。
 
-## プラグインの管理
+## エージェント送信キー
 
-- プラグインの一覧・読み込み順・build hookは`lua/config/pack.lua`にだけある。`lua/plugins/<name>.lua`は設定とキーを書く副作用だけのモジュールで、specを返さない
-- 版は`nvim-pack-lock.json`で固定する(git管理)。初回起動で lock の commit から全プラグインを入れる
-- プラグインは起動時にすべて読み込む。例外はpipeline.nvimで、setupが起動を約220ms遅らせるため最初の`:Pipeline`まで読まない
-- 追加: `pack.lua`の`plugins`に`{ "owner/repo" }`を足し(`https://github.com/`は自動で付く。フルURLは入れない)、`modules`に`lua/plugins/<name>.lua`の名前を足す(順序が依存関係になる)。`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動すると lock に入る。`nvim-pack-lock.json`の差分をcommitする
-- 削除: `plugins`と`modules`から外し、`NVIM_PACK_LOCK_UPDATE=1 nvim`で1度起動してから`:lua vim.pack.del({ "<name>" })`を実行する。lockの削除差分をcommitする
-  - 削除済みの lock を適用する環境では、通常起動の前に旧 checkout を `stdpath("data")/site/pack/core/opt/` の外へ退避する。checkout が残ると `vim.pack` が `Repaired corrupted lock data` と通知して lock に再登録し、その次の通常起動で全モジュールの設定が止まる。通常起動後は lock に旧項目が戻っていないことを確認する
-- 更新: 通常起動で`:lua vim.pack.update()`を実行し、差分を確認して適用する。自動更新はしない。止まったセッション(下記)では呼ばない(lock 側の取得元から同期が始まる)
-- 止まったときの復旧は2種類ある。どちらも直したあと再起動する
-  - `plugins`の一覧と lock が食い違う: 全モジュールと`:PackBuild`が止まる。一覧を直すか、`git restore nvim/nvim-pack-lock.json`で lock を戻す
-  - checkout の commit と lock の rev が食い違う: 該当プラグインのモジュールの setup と、そのセッション中の自動 build がすべて止まる。checkout を lock の rev に戻す(`git -C ~/.local/share/nvim/site/pack/core/opt/<name> checkout <rev>`)。再起動しても飛ばされた build は再実行されないので、`:PackBuild fff.nvim`・`:PackBuild markdown-preview.nvim`・`:PackBuild nvim-treesitter`を必要なものだけ手で実行する(引数はこの登録名どおり)
-- fffのbinaryが無い間は`FFF*`コマンドが通知だけの代役になり、binaryができると本物に替わる
-
-Claude Code と Codex に同じ種類の情報を送る操作は、既存のキーを共通で使う。宛先は Herdr workspace を基準に決め、両方いる場合は選択する。Claude Code へは IDE 接続(WebSocket)があればそれで、無ければ同じ workspace の Claude pane へ Herdr で貼り付ける(Codex と同じ経路)。対応キーは [Codex の設定ガイド](../codex/README.md#配備ユーザー層) を参照する。
+Claude Code と Codex への送信操作は共通キーを使い、Herdr workspace を基準に宛先を選ぶ（両方起動中は選択）。Claude Code へは IDE 接続（WebSocket）があればそちら、なければ Herdr で貼り付ける。対応キーは `codex/README.md` を参照。
 
 ## 踏んだ罠
 
-- pipeline.nvimはローカルの`.github/workflows/`が無いとGitHub Actionsを認識しない。GitHub上に実行履歴があっても一覧は表示されない。
-- Terraform lint(terraform_validate)は`lua/plugins/lint.lua`で配線しない(tflintは`lua/plugins/lsp.lua`のLSPとして動く)
-- k8s manifestのスキーマ補完は未対応。SchemaStoreはfileMatchベースで素のmanifestを拾わないため、per-bufferでのスキーマ切替が要る
-- **Nixの`wrapNeovim`は起動時に`--cmd "lua vim.g.loaded_..._provider=0;..."`を`$@`の前に固定注入する**。`vim.v.argv`をargv[2]から素朴に走査してフラグ判定するロジックは、この`--cmd`を常にユーザーのフラグと誤検知する。`--cmd`はNixラッパーの固定payload文字列と厳密一致する場合だけpayloadとともにスキップし、不一致なら出現順に依存せずその場でnestする。未知の`--cmd`をhostへfail-openさせない設計である（`nvim/lua/util/flatten_classify.lua`参照）
-- **Neovim 0.12は対話的TUI起動時にTUI（親）とembed core（子）の2プロセス構成になる**。子プロセスのLuaから見える`vim.v.argv`には常に`--embed`が入る。headlessは単一プロセス構成でこの形にならないため、argv形状に依存する検証はTUI起動でしか意味を持たない
-- **隔離したTUI検証では、`XDG_CONFIG_HOME`に設定とlockfileをコピーし、`XDG_DATA_HOME`の`nvim/site/pack/core/opt`に各プラグインのcheckoutを実ディレクトリとして置く**。macOSでは`cp -cR`でコピーできる。Neovim 0.12の`vim.pack`は`opt`直下のsymlinkを不正なエントリとして取り除き、lockfileを書き換える
-- **flatten.nvim(nvim-remote系プラグイン全般)のhookは種別ごとに実行プロセスが違う**。`should_nest`はguest(新規起動したnvim)側、`pre_open`/`post_open`はhost(親neovim)側でRPC経由で実行される。別プロセスのLua VMなので`_G`グローバル変数でこれらの間の状態共有はできない（常にnilになる）。ウィンドウ特定等の状態は、host側フック同士(`pre_open`↔`post_open`)でのみ`_G`共有する
-
-- **標準のVisualモード表示は、`v`、`V`、`Ctrl+V`を押した直後に実際のTUIで確かめる。** which-keyは行選択と矩形選択で次のキー入力を待つため、標準のモード表示の描画が遅れる。対処は`lua/plugins/which-key.lua`の`defer`にある。Neovim本体のメッセージ履歴は`:messages`で確認する。
-- **render-markdown.nvimの見出し背景は新規起動で確かめる。** 既定の背景ハイライトを空にすると、プラグインの起動時に既定のリンクが設定される。背景を外す見出しには`heading.backgrounds`で専用の空ハイライトを指定する。
+- `pipeline.nvim` はローカルに `.github/workflows/` がないと GitHub Actions を認識しない。
+- Terraform lint（`terraform_validate`）は `lua/plugins/lint.lua` に配線しない（`tflint` は `lua/plugins/lsp.lua` の LSP で動かす）。
+- k8s manifest のスキーマ補完は SchemaStore が素の manifest を拾わないため未対応（per-buffer 切替が必要）。
+- **Nix `wrapNeovim` の `--cmd` 注入**: 起動時に `--cmd "lua vim.g.loaded_..._provider=0;..."` が `$@` の前に固定注入されるため、`vim.v.argv` の素朴なフラグ判定は誤検知する。`nvim/lua/util/flatten_classify.lua` のように固定 payload と厳密一致する場合のみスキップし、未知の `--cmd` は nest させる。
+- **Neovim 0.12 の 2 プロセス構成**: 対話 TUI 起動時は TUI（親）と embed core（子）に分かれ、子 Lua の `vim.v.argv` に `--embed` が入る。headless 起動では単一プロセスになるため、argv 形状の検証は実 TUI で行う。
+- **隔離 TUI 検証**: `XDG_CONFIG_HOME` に設定と lockfile をコピーし、`XDG_DATA_HOME/nvim/site/pack/core/opt` には各プラグイン checkout を実ディレクトリでコピーする（macOS は `cp -cR`）。`vim.pack` は `opt` 直下の symlink を不正扱いして削除・lock 書き換えする。
+- **flatten.nvim の hook 実行プロセス差**: `should_nest` は guest 側、`pre_open` / `post_open` は host 側で動く別 Lua VM のため、`_G` 共有は host 側 hook 同士のみ有効。
+- **Visual モード表示**: `v` / `V` / `Ctrl+V` の表示遅延は `which-key` の待機が原因（`lua/plugins/which-key.lua` の `defer` で対処）。検証は実 TUI と `:messages` で行う。
+- **`render-markdown.nvim` の見出し背景**: 既定の背景ハイライトを空にすると起動時に既定リンクが張られる。背景を外すには `heading.backgrounds` に専用の空ハイライトを指定し、新規起動で確かめる。
 
 ## トラブルシューティング
 
-Go の参照検索で `gopls` が `no package metadata` を返すときは、LSP ログでワークスペースの読み込みエラーを確認する。Go の要求バージョンで失敗している場合は、Neovim と同じ環境で `GOTOOLCHAIN=local go version` を実行して `PATH` 上の Go の版を調べ、ワークスペースルートでの `go version` と比べる。通常の `go version` は、自動で切り替わった場合に切り替え先の版を表示する。
-
-ルートに `go.work` があり、`go.mod` がサブディレクトリにある構成では、Go 1.26.2 は `GO111MODULE=auto` のときに `go.work` によるツールチェーンの切り替えを飛ばす。`gopls` はパッケージの読み込みに `GO111MODULE=auto` を使う。この挙動は Go 1.27 で修正された。Home Manager が配備した Go の版を確認し、新しい Neovim で参照検索を再試行する。 [Go の修正 Issue](https://github.com/golang/go/issues/76728)
-
-`utils.codex_herdr` の変更を起動中の Neovim に反映するには、モジュールを読み直してキーマップを再登録する。既存のキーマップは読み込み時の関数を保持している。
-
-```vim
-:lua package.loaded["utils.codex_herdr"] = nil; require("utils.codex_herdr").setup_keymaps()
-```
-
-キーマップ競合確認は`:map`/`:nmap`/`:verbose map`。
-
-同じモード・同じスコープのキーは、後に定義した方が勝つ。モジュールの読み込み順は`pack.lua`の`modules`で決まり、`config/keymaps.lua`は`pack`の後に読む。バッファローカルのキー(FileType等で登録するもの)はグローバルより優先し、登録の発火順も関係する。実マッピングが期待と違うときは`:verbose map <lhs>`で定義元を見る。
+- **`gopls` が `no package metadata` を返す**: LSP ログと `GOTOOLCHAIN=local go version` を確認する。ルートに `go.work`・サブディレクトリに `go.mod` の構成では Go 1.26.2 が `GO111MODULE=auto` でツールチェーン切替を飛ばす問題があり、Go 1.27 で修正済み（[golang/go#76728](https://github.com/golang/go/issues/76728)）。
+- **`utils.codex_herdr` の即時再読込**: `:lua package.loaded["utils.codex_herdr"] = nil; require("utils.codex_herdr").setup_keymaps()`
+- **キーマップ競合確認**: `:verbose map <lhs>`。同一モード・スコープでは `pack.lua` の `modules` で後に読んだ定義が勝ち、`config/keymaps.lua` は `pack` の後に読む。バッファローカルはグローバルより優先する。

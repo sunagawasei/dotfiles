@@ -1,24 +1,24 @@
 # AGENTS.md
 
-macOS上の開発ツール設定を管理する個人用dotfiles。stow等の自動化ツールは使わず手動管理。
+macOS 上の開発ツール設定を管理する個人用 dotfiles。stow 等の自動化ツールは使わず手動と Nix で管理する。
 
 ## 言語
 
-すべての応答は日本語で行う。
+応答はすべて日本語で行う。
 
-## 標準と違う慣習
+## 標準と異なる慣習
 
-- 配色は `colors/ghost-visor.toml` が唯一のソース。wezterm・nvim・home-manager・lazygit・gh-dash・vim・statusline・`COLOR-SYSTEM.md` は `cd scripts && go run ./cmd/generate-colors` で生成する。派生側を直接編集しない
-- Nix / home-manager の反映は `darwin-apply`（`sudo darwin-rebuild switch --flake ~/.config` のラッパー）
-- シェルの既定利用者は AI。ツールを足すときは `home-manager/tools/<name>.nix` を1ファイル置き、パッケージと設定を同じファイルに書く(消せば設定も消える)。書き分けは `my.human`(人間だけ。エイリアス・プラグイン)/ `my.ai`(AI だけ)/ `my.env`(両方)/ `my.skills`(同梱 SKILL.md を Claude Code と Codex へリンク)。エイリアスは迷ったら `my.human`
-- 新規ファイルは `git add` してから rebuild する。flakeはgit追跡ファイルしか見ないため、未追跡だとNix評価が失敗する
+- 配色は `colors/ghost-visor.toml` を唯一の正本とし、派生ファイルは `cd scripts && go run ./cmd/generate-colors` で生成する（派生側を直接編集しない）。
+- Nix / home-manager の反映は `darwin-apply`（`sudo darwin-rebuild switch --flake ~/.config` のラッパー）を使う。
+- シェルの既定利用者は AI。ツールを追加するときは `home-manager/tools/<name>.nix` を 1 ファイル置き、パッケージと設定を同居させる。書き分けは `my.human`（人間向けエイリアス・プラグイン）/ `my.ai`（AI 向け）/ `my.env`（両方）/ `my.skills`（同梱 `SKILL.md` を Claude Code と Codex へリンク）。迷うエイリアスは `my.human` に置く。
+- 新規ファイルは `git add` してから rebuild する（flake は Git 追跡ファイルしか見ない）。
 
-## 記録の義務
+## コミット規約
 
-- コミットは Conventional Commits（`<type>(<scope>): <subject>`）。本文の言語と粒度は `git log` の既存スタイルに合わせる
+- Conventional Commits（`<type>(<scope>): <subject>`）形式に従い、文体と粒度は `git log` の既存履歴に合わせる。
 
 ## 関連ドキュメント
 
-- `CLAUDE.md` — Claude Code向けの指針
+- `CLAUDE.md` — 開発コマンド・`darwin-rebuild` の罠・Git 運用の詳細
 - `COLOR-SYSTEM.md` — カラーシステムのガイドライン
-- `nvim/CLAUDE.md` — Neovim設定の詳細
+- `nvim/CLAUDE.md` — Neovim 設定の詳細

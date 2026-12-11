@@ -11,52 +11,16 @@ paths:
 
 # カラーシステム規約
 
-## 単一ソースの原則
+`colors/ghost-visor.toml`（テーマ: Ghost Visor）を唯一の正本とし、派生設定ファイル（WezTerm・Neovim・home-manager・LazyGit・gh-dash・Vim・statusline・`COLOR-SYSTEM.md`）は直接編集せず生成スクリプトで更新する。詳細は `COLOR-SYSTEM.md` と `.claude/skills/color-validation/SKILL.md` を参照。
 
-**`colors/ghost-visor.toml`を真実の単一ソースとする**
+## 階層と優先順位
 
-派生設定ファイルを直接編集せず、このファイルを変更して generator を実行してください。
+- **背景階層**: `#0C1226`（外枠・タブバー）→ `#1A2340`（作業領域）→ `#1F2745`（ポップアップ・非アクティブ）→ `#332E56`（サイドバー・フロート）→ `#9385C8`（選択強調）
+- **文字優先度**: `#F8FCFD`（強調）→ `#96D7F5`（数値・アクティブ）→ `#CDE9F5`（標準本文）→ `#ABA4C4`（補助情報）
 
-## カラーテーマ
+## 変更後の必須検証
 
-**Ghost Visor** - 紫紺の背景に地平の紫とマゼンタを重ね、シアンを補助アクセントに置くパレット
-
-## 適用範囲
-
-以下の設定ファイルで一貫性のあるカラーを使用：
-
-- WezTerm (`wezterm/wezterm.lua`)
-- Neovim (`nvim/lua/plugins/colorscheme.lua`)
-- LazyGit (`lazygit/config.yml`)
-- gh-dash (`gh-dash/config.yml`)
-- Zsh (プロンプトとシンタックスハイライト)
-
-## カラー選択ルール
-
-詳細なガイドラインは`COLOR-SYSTEM.md`を参照してください。
-
-### 背景の階層構造
-
-1. `#0C1226` (Deepest): 外枠、タブバー背景
-2. `#1A2340` (Main): エディタ、ターミナル作業領域
-3. `#332E56` (Panel): サイドバー、フロート
-4. `#1F2745` (UI Layer): ポップアップ、非アクティブ領域
-5. `#9385C8` (Selection): アクティブ選択、ハイライト
-
-### テキストの優先順位
-
-1. `#F8FCFD` (Critical): アクティブな強調
-2. `#96D7F5` (High): 数値、アクティブ要素
-3. `#CDE9F5` (Standard): メインテキスト
-4. `#ABA4C4` (Low): 補助情報
-
-## バリデーション必須
-
-inventoryは各pairの出所を`Source: <file>:<line>`で持つため、**色を1つも変えなくても、色を含むファイル
-（`home-manager/tools/hunk.nix`・`wezterm/keybinds.lua`等）に行が増減しただけでdrift、移動・改名するとgenerate-color-inventoryが開けず落ちる(`scripts/internal/verifycolors/sourceinventory/`の参照パスも直す)**。
-色以外の理由でそれらを編集したときも下記を流すこと（怠ると`--check`が後で落ちる）。
-
-カラー変更後は必ず以下を実行して整合性を確認：
+色定義を変えなくても、色を参照するファイル（`home-manager/tools/hunk.nix`・`wezterm/keybinds.lua` 等）の行数が変わると `Source: <file>:<line>` がずれて drift する（移動・改名時は `scripts/internal/verifycolors/sourceinventory/` の参照パスも更新する）。編集後は必ず次をすべて通す。
 
 ```bash
 cd scripts
@@ -68,17 +32,4 @@ go run ./cmd/verify-cvd-pairs
 go run ./cmd/verify-colors
 ```
 
-### report-only集合の差分確認・手書きoverrideの出所
-
-手順の正本は `.claude/skills/color-validation/SKILL.md`（「段8: report-only集合の差分確認」「手書きoverrideの出所と再検証」）。
-report-onlyは非強制集合なので、fixture凍結で強制しない。
-
-## 一貫性要件
-
-- 全アプリケーション間でカラーの一貫性を保つ
-- 新しいカラー値を追加する場合は `colors/ghost-visor.toml` を更新
-- `scripts/cmd/generate-colors/main.go` で派生設定を再生成
-- `go run ./cmd/generate-colors --check` で生成漏れがないことを確認
-- `scripts/cmd/generate-color-inventory/main.go` で検査inventoryを再生成
-- `go run ./cmd/generate-color-inventory --check` でinventoryの生成漏れがないことを確認
-- `go run ./cmd/verify-colors` でuse-site pair、描画profile、未知HEX、CVDレポートを統合検証
+report-only 集合の差分比較と手書き override の出所管理は `.claude/skills/color-validation/SKILL.md` に従う（report-only は非強制集合のため fixture 凍結しない）。

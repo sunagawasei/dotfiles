@@ -1,21 +1,21 @@
 ---
 name: nvim-usage-audit
-description: usage-tracker.jsonの実測でnvimの未使用キー・プラグインを棚卸しする手順
+description: usage-tracker.json の実測データから Neovim の未使用キー・プラグインを棚卸しして撤去する手順。
 ---
 
-# nvim使用状況の棚卸し
+# Neovim 使用状況の棚卸し
 
-`nvim/lua/config/usage-tracker.lua` が貯めた実測データ（`~/.local/share/nvim/usage-tracker.json`）から、未使用のキーバインド・プラグインを判定して撤去する。
+`nvim/lua/config/usage-tracker.lua` が記録した実測データ（`~/.local/share/nvim/usage-tracker.json`）から、未使用のキーバインドとプラグインを判定して撤去する。
 
 ## 鉄則
 
-**0回の原因を「使っていない」と「そもそも到達できない」に必ず分ける。** 1回目（2026-08-11）はこれで配線バグを2件発見した。neotestは1ヶ月押しても起動できない状態で、octoの3キーは起動ごとに勝者が変わる衝突だった。数字だけで撤去すると原因を取り違える。
+**使用回数 0 回の原因を「使っていない」と「そもそも到達できない（配線バグ・キー衝突）」に必ず分ける。** 回数だけで撤去すると、到達不能なバグを見逃して消してしまう。
 
 ## ワークフロー
 
-### 1. 実マッピング表を取る
+### 1. 実マッピング表を採取する
 
-`references/audit.lua` を使う。起動済みのnvimが持つ全modeのマッピングと、開いたバッファのローカルマッピングを書き出し、トラッカーのカウントと並べる。プラグインは起動時にすべて読み込むので（`nvim/CLAUDE.md`）、読み込み待ちのための操作は要らない。
+`references/audit.lua` で起動済み Neovim の全モードマッピングとバッファローカルマッピングを抽出し、トラッカーの実測値と並べる。ファイルタイプ別キーを拾うため、必ず各ファイルタイプの実ファイルを 1 つ開いて回す。
 
 ```bash
 DUMP_OUT=/tmp/audit.json TRACKER=~/.local/share/nvim/usage-tracker.json \
@@ -23,44 +23,38 @@ DUMP_OUT=/tmp/audit.json TRACKER=~/.local/share/nvim/usage-tracker.json \
   <実ファイル> -c 'luafile <path>/references/audit.lua' -c 'qa!'
 ```
 
-**実ファイルを1つ開くこと。** ファイルタイプ別のバッファローカルのキー（markdownのキー等）は、そのファイルを開かないと載らない。ファイルタイプごとに開いて回す。
+### 2. `lhsraw`（hex）基準で突き合わせる
 
-### 2. lhsraw基準で突き合わせる
-
-トラッカーは `mode:display` で数える。**表記文字列で突き合わせると誤判定する** — `<S-h>` と `H` は同一キー（`nvim_replace_termcodes` で確認できる）。必ず `lhsraw` をhex化して結合キーにする。
-
-同様に `<C-/>` は0回に見えるが、端末はCtrl+/を `<C-_>` として送るため実体は使われている。**別名ペアは0回でも撤去してはいけない。**
+トラッカーは `mode:display` で記録するため、表記文字列で突合すると `<S-h>` と `H` などを誤判定する。必ず `lhsraw` を hex 化して結合キーにする。端末が `<C-_>` として送る `<C-/>` のような別名ペアは、片方が 0 回でも撤去しない。
 
 ### 3. 曖昧なキーは自動判定から外す
 
-同一 `(mode, lhsraw)` に複数の定義がある、またはバッファローカルのキーは、どの定義が実行されたか帰属できない。未使用リストから外して別枠で人間が判断する。
+同一 `(mode, lhsraw)` に複数定義があるもの、またはバッファローカル定義は帰属を一意に決められないため、別枠で人が判断する。
 
-### 4. 定義元を探して撤去する
+### 4. 定義元を特定して撤去する
 
-`require` 経由で読み込んだLuaの定義は、定義元がすべて `init.lua` に潰れる（`nvim_get_keymap` の `sid`）。定義元は `rg -n --fixed-strings '<lhs>' nvim/lua` か desc で探す。
+`require` 経由の定義は `nvim_get_keymap` の `sid` が `init.lua` に潰れるため、`rg -n --fixed-strings '<lhs>' nvim/lua` や `desc` で定義元を探す。
 
-- **自前定義**（`lua/plugins/<name>.lua`、`lua/config/keymaps.lua`） → 該当行を直接消す
-- **プラグインが自分で張るキー**（`vim.keymap.set` をプラグイン側が呼ぶもの） → 消したい読み込み側のファイル（`lua/plugins/<name>.lua`）の setup の後に `vim.keymap.del` を書く。設定で止められるプラグインは設定で止める
-- **Neovim本体・同梱ftplugin由来のキー** → `vim.keymap.del` かftpluginの無効化が要る。まず本当に消したいかを本人に確認する
+- **自前定義**（`lua/plugins/<name>.lua`・`lua/config/keymaps.lua`）: 該当行を削除する。
+- **プラグイン自身が張るキー**: 該当プラグインの `setup` の後ろで `vim.keymap.del` するか、設定オプションで無効化する。
+- **Neovim 本体・同梱 ftplugin 由来**: 削除要否を本人に確認してから `vim.keymap.del` または ftplugin 無効化を行う。
 
-### 5. 検証は「消えたか」ではなく「遷移したか」で見る
+### 5. 「消えたか」ではなく「期待先へ遷移したか」で検証する
 
-同じキーを別の定義が持っていると、消した後にそちらが生きる（プラグイン側の既定のキー、ftpluginのキー）。**キーの有無ではなく、期待するrhs・descへ遷移したかを合格条件にする。**
+別定義が後ろに残っている場合、削除後にそちらが有効になる。適用前後で手順 1 の表を比較し、期待する `rhs`・`desc` へ遷移したことと削除件数が完全一致することを確認する。
 
-適用前後で手順1の表を取り、期待した削除件数とちょうど一致すること・想定外の増減がないことを確認する。
+### 6. コミットメッセージに削除台帳を残す
 
-### 6. 削除台帳をコミットメッセージに残す
-
-削除したキーは押しても記録されないため、次回の棚卸しでは検出できない。キー・最終使用日・削除理由・代替手段をコミットメッセージに残すのが唯一の記録になる。
+削除したキーは以降のトラッカーに出なくなるため、キー・最終使用日・削除理由・代替手段をコミットメッセージへ必ず記録する。
 
 ## 落とし穴
 
-- **`--startuptime` は `--headless` より前に置く**。後ろだとログが書かれない
-- **検証で起動するnvimには必ず `--cmd 'let g:usage_tracker_disable = 1'`**。付け忘れると計測データを汚染する
-- **`vim.keymap.set` のラップで出自を取ろうとしない**。ラップを呼ぶ側のファイルが記録されるだけで、定義元の特定にならない
-- 現行トラッカーの `build_registry` は全modeを1エントリに併合しdesc/scopeを持たない。レジストリを永続化する拡張をするなら、この構造から作り直しが要る
+- `--startuptime` は `--headless` より前に置く（後ろだとログが出力されない）。
+- 検証用 Neovim には必ず `--cmd 'let g:usage_tracker_disable = 1'` を付けて計測データの汚染を防ぐ。
+- `vim.keymap.set` のラップでは呼び出しラッパーしか記録されないため定義元特定に使わない。
+- 現行の `build_registry` は全モードを 1 エントリへ併合し `desc` / `scope` を持たない。永続レジストリ化する場合はこの構造から作り直す必要がある。
 
 ## 関連
 
 - 経緯と残課題: メモリ `project_nvim_usage_tracker.md`
-- vim.packの運用と罠: `nvim/CLAUDE.md`
+- `vim.pack` の運用と罠: `nvim/CLAUDE.md`

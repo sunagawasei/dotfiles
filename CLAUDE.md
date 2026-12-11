@@ -1,70 +1,49 @@
-# CLAUDE.md
+# dotfiles リポジトリ規約
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+macOS 上の開発ツール設定を管理する個人用 dotfiles リポジトリ。stow などの自動化ツールは使わず手動と Nix（nix-darwin / home-manager）で管理する。
 
-## リポジトリ概要
+## アーキテクチャと単一ソース
 
-macOS上の開発ツール設定を管理する個人用dotfilesリポジトリ。stowなどの自動化ツールは使わず手動管理。
+- **カラーシステム**: `colors/ghost-visor.toml` を唯一の正本とし、派生ファイル（WezTerm・Neovim・home-manager・LazyGit・gh-dash・Vim・statusline・`COLOR-SYSTEM.md`）は生成スクリプトで更新する（詳細は `COLOR-SYSTEM.md`）。色関連ファイル、または色を参照するファイルの行数が変わる編集をしたら `.claude/skills/color-validation/SKILL.md` の検証を必ず通す。
+- **herdr ローカルパッチ**: `home-manager/patches/` や `home-manager/herdr.nix` を変更するときは `claude/skills/herdr-deploy/SKILL.md` の配備手順を通す（commit しただけでは稼働バイナリは変わらない）。
+- **公開用設定の再生成**:
+  - `claude/settings.json` は `.gitignore` 対象。変更時は `cd scripts && go run ./cmd/publish-claude-settings` で個人パスや社内識別子を除いた `claude/settings.public.json` を再生成して commit する（個人値が残ると出力せず失敗する）。
+  - `codex/config.toml` も `.gitignore` 対象。変更時は `cd scripts && go run ./cmd/publish-codex-settings` で `codex/config.public.toml` を再生成して commit する。
 
-## アーキテクチャ
-
-### カラーシステム（単一ソース原則）
-
-`colors/ghost-visor.toml` が **唯一の真実のソース**。全アプリの配色はここから派生する（wezterm / nvim / lazygit / zsh）。詳細は `COLOR-SYSTEM.md`。
-
-カラー関連ファイルを変更したら `color-validation` skill の検証手順を必ず通す。
-
-### herdrのローカルパッチ
-
-herdr(ターミナルマルチプレクサ)は flake input のソースへローカルパッチを当てて配備する。パッチ、`home-manager/patches/`、`home-manager/herdr.nix` を触るときは `claude/skills/herdr-deploy/SKILL.md` の配備手順を必ず通す。commitしただけでは稼働バイナリは変わらない。
-
-## 開発コマンド
-
-settings.json は ignore 対象で repo に入らない。公開用は個人パス・社内識別子を除いた `claude/settings.public.json` を `cd scripts && go run ./cmd/publish-claude-settings` で再生成して commit する(settings.json を変えたら再生成。個人値が残ると出力せず失敗する)。
-
-Codex も実設定 `codex/config.toml` は ignore 対象。変更後は `cd scripts && go run ./cmd/publish-codex-settings` で `codex/config.public.toml` を再生成して commit する。公開対象のキーだけを抽出し、通知コマンド・環境変数の実値・MCP・プロジェクト一覧・アプリの状態は含めない。
+## 開発・配備コマンド
 
 ```bash
-# Claude Code hooks（Goソース変更後は必ず両方）
+# Claude Code hooks（Go ソース変更後はテストとビルドの両方）
 cd claude/hooks && go test ./... && go build -o . ./...
 
-# herdrのAlt+J/K/D/U。Codexはwheel/Page、cursorはホストscrollbackをpane scroll、他はAlt透過。
-# Goソース変更後に再配置する(herdr/config.tomlが~/.local/bin/herdr-codex-scrollを呼ぶ)
+# herdr 用スクロール制御 CLI（~/.local/bin/herdr-codex-scroll）
 cd scripts && go test ./cmd/herdr-codex-scroll && go build -o ~/.local/bin/herdr-codex-scroll ./cmd/herdr-codex-scroll
 
-# wrapup skillが使う、現在のセッションのユーザー発言を取り出すCLI(Claude Codeはrecallアーカイブ、Codexはrolloutファイル)。Goソース変更後に再配置する(skillが~/.local/bin/wrapup-recallを呼ぶ)
+# wrapup 用セッション発言取得 CLI（~/.local/bin/wrapup-recall）
 cd scripts && go build -o ~/.local/bin/wrapup-recall ./cmd/wrapup-recall
 
-# メモリdirのMEMORY.md索引と実体の整合を検査するCLI。wrapupとclaude-auditが呼ぶ。Goソース変更後に再配置する
+# メモリ索引・リンク整合性検査 CLI（~/.local/bin/memcheck）
 cd scripts && go build -o ~/.local/bin/memcheck ./cmd/memcheck
 
-# Chromeの起動をRiftの管理下へ入れる常駐プログラム。Goソース変更後に再配置する(home-manager/tools/rift.nixのlaunchd agentが~/.local/bin/rift-chrome-nudgeを呼ぶ。再配置後はlaunchctl kickstart -k gui/$(id -u)/com.sunagawasei.rift-chrome-nudge)
+# Chrome 起動を Rift 管理下へ入れる常駐プログラム（再配置後は launchctl kickstart -k gui/$(id -u)/com.sunagawasei.rift-chrome-nudge）
 cd scripts && go build -o ~/.local/bin/rift-chrome-nudge ./cmd/rift-chrome-nudge
 
-# nix-darwin / home-manager の反映（ユーザー・Claude共通。Claudeも実行できる）
+# nix-darwin / home-manager の反映（Claude も直接実行可。詳細は nix-darwin/CLAUDE.md）
 darwin-apply
 ```
 
-`darwin-apply` は `sudo darwin-rebuild switch --flake ~/.config` のラッパー。flake attrを
-省略しているため、hostname（`scutil --get LocalHostName`）でdarwin-rebuildが解決する。
-`Bash(sudo:*)` denyに掛からない名前にすることでClaudeにも開放している（詳細は`nix-darwin/CLAUDE.md`）。
+## `darwin-rebuild` の既知の罠
 
-### darwin-rebuild の既知事象
+- **新規ファイルは `git add` してから rebuild する**: flake は Git 追跡ファイルしか見ないため、未追跡だと Nix 評価が失敗する。
+- **`brew bundle --cleanup` は Homebrew 7.0 で無効化済み**: `homebrew.onActivation.cleanup` は `"none"` にし、掃除は `extraFlags = [ "--force-cleanup" ]` で行う（`--cleanup` を渡すと switch 全体が中断し home-manager が適用されない）。
+- **untrusted tap のエラーは無害ではない**: `Error: Refusing to load formula ...` で switch 全体が止まり home-manager が未適用になる。`/run/current-system` のリンク先更新で確認し、`brew trust <tap>`（または `--formula`）で解消してから再実行する。
+- **pkg 型 cask は先に手動インストールする**: `brew info --cask --json=v2 <name>` の artifacts に `pkg` がある cask（`karabiner-elements` / `azookey` / `microsoft-remote-desktop`）は未導入だと非対話 `brew bundle` が sudo プロンプトで止まるため、先に `brew install --cask` を対話実行する。
+- **事前ビルド検証（sudo 不要）**: 適用前に `darwin-rebuild build --flake ~/.config` で評価・ビルドエラーを潰せる。
+- **反映確認の方法**: commit 前後や dirty tree では system ハッシュが変わるため、ハッシュ一致ではなく `command -v <cmd>` + `realpath`、または `nix-store -qR /run/current-system | grep <pkg>` → `nix-store -q --deriver <path>` でパッケージ単位の反映を確認する。
 
-- **新規ファイル（`home-manager/patches/` 等）は `git add` してから rebuild する** — flakeはgit追跡ファイルしか見ないため、未追跡だと "Path ... is not tracked by Git" でNix評価が失敗する
-- **`brew bundle --cleanup` は Homebrew 7.0 で無効化された** — 渡すと "Calling the --cleanup switch is disabled!" で `darwin-rebuild switch` 全体が中断し、home-manager側の変更が一切適用されない。`homebrew.onActivation.cleanup` は `"none"` にし、掃除は `extraFlags = [ "--force-cleanup" ]` 側に任せる（2026-09-17実例）
-- **brew bundle の untrusted tap `Error: Refusing to load formula ...`は無害ではない** — `darwin-rebuild switch`全体をそこで中断させ、home-manager側の変更（activation）が一切適用されないまま終わる（2026-07-07実例）。`/run/current-system`のリンク先ハッシュが更新されているかで検知できる。`brew trust <tap>`（または`brew trust --formula <formula>`）で解消してから再実行する
-- **Pkg型のcaskは先に手動インストールしてから`casks`へ追加する** — 未インストール状態だとactivationの非対話`brew bundle`がsudoプロンプトで止まる。`brew install --cask <name>`を対話実行して通しておけば、以降のactivationは既インストールのno-op扱いになる。判別は`brew info --cask --json=v2 <name>`のartifactsに`pkg`があるか（該当: `karabiner-elements` / `azookey` / `microsoft-remote-desktop`）
-- **sudo不要で評価・ビルドのみ検証できる**: `darwin-rebuild build --flake ~/.config` — システムには適用せず、Nix評価エラーやビルド失敗を先に潰せる。実際に適用する前の下調べに使う
-- **commit前のbuildとcommit後のbuild/switchではsystemハッシュが変わる**（flake self revがdarwin-version.jsonに焼き込まれるため。dirty treeとcommit済みtreeでも変わる）。パッケージ反映の検証はsystemハッシュの一致比較ではなく `nix-store -qR /run/current-system | grep <pkg>` → `nix-store -q --deriver <path>` でパッケージ単位のderivationを確認する。単に反映有無を見るだけなら `command -v <cmd>` + `realpath` がより直接的（`useUserPackages = true` でもユーザーパッケージは`/run/current-system`のclosureに含まれる。「含まれないので前者は使えない」という指摘は実測で誤り）
+## Git 運用とコミット規約
 
-## Git運用
-
-このリポジトリの変更はcommitまで自分で行う(承認を待たない)。diffは自分でレビューしてから、自分が変更したファイルだけをpathspecでcommitする(無関係な既存の未commit変更は含めない)。pushも承認を待たず自分で行う(2026-10-19にユーザーが許可)。
-
-## コード規約
-
-**コミットメッセージ**: Conventional Commits形式 `<type>(<scope>): <subject>`
-
-- **type**: `feat` / `fix` / `docs` / `refactor` / `perf` / `chore`
-- **scope**: `nvim` / `wezterm` / `theme` / `zsh` / `fish` / `git` / `scripts` / `docs` / `claude`
+- このリポジトリの変更は、自分で diff をレビューしたうえで自分が変更したファイルだけを pathspec 指定で commit・push まで行う（承認待ち不要。無関係な既存の未 commit 変更は含めない）。
+- コミットメッセージは Conventional Commits 形式 `<type>(<scope>): <subject>` を使う。
+  - `type`: `feat` / `fix` / `docs` / `refactor` / `perf` / `chore`
+  - `scope`: `nvim` / `wezterm` / `theme` / `zsh` / `fish` / `git` / `scripts` / `docs` / `claude` / `codex` / `herdr`
