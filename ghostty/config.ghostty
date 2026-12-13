@@ -46,6 +46,9 @@ keybind = IntlYen=text:\\
 keybind = shift+IntlYen=text:|
 keybind = shift+enter=text:\n
 
+# Ctrl+Z の誤入力で Codex が一時停止するのを防ぐ。
+keybind = ctrl+z=ignore
+
 keybind = cmd+p=toggle_command_palette
 keybind = ctrl+shift+p=toggle_command_palette
 keybind = ctrl+shift+r=reload_config
