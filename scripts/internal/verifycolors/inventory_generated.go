@@ -8106,7 +8106,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/zsh.nix:395",
+		Source:     "home-manager/zsh.nix:397",
 	},
 	{
 		ConsumerID: "zsh.fzf.spinner",
@@ -8115,7 +8115,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "home-manager/zsh.nix:395",
+		Source:     "home-manager/zsh.nix:397",
 	},
 }
 

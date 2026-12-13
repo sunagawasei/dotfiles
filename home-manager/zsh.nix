@@ -130,6 +130,8 @@ in
         for p in "$HOME/.nix-profile/bin" "/etc/profiles/per-user/$USER/bin"; do
           [ -d "$p" ] && export PATH="$p:$PATH"
         done
+        # Ctrl+Z の誤入力によるジョブの一時停止は AI の端末でも防ぐ。
+        [[ -t 0 ]] && stty susp undef
 
         # AI のシェルは素の zsh のまま使う。エイリアス・プラグイン・プロンプトは人間だけ
         is_human || return 0
@@ -140,8 +142,7 @@ in
         # コアダンプファイルを作成しない
         limit coredumpsize 0
         # flow control無効化（Ctrl+S/Ctrl+Qによる端末停止を防止、zeno ^x^sに必要）
-        # Ctrl+Z の誤入力で実行中のコマンドが一時停止しないようにする
-        stty -ixon susp undef
+        stty -ixon
       '')
       (lib.mkOrder 1000 ''
         # ---- プラグインマネージャー (Zinit) ----
