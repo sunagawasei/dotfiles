@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
@@ -339,9 +340,7 @@ func loadFixtureInputs(t *testing.T) (map[verifycolors.TokenRef]string, []byte, 
 
 func cloneValues(values map[verifycolors.TokenRef]string) map[verifycolors.TokenRef]string {
 	clone := make(map[verifycolors.TokenRef]string, len(values))
-	for key, value := range values {
-		clone[key] = value
-	}
+	maps.Copy(clone, values)
 	return clone
 }
 
