@@ -47,10 +47,7 @@ func codexInput(key string, viewportRows int) (string, bool) {
 // cursorScroll is the host-viewport movement for a cursor pane.
 // Up reveals older lines. A page is the pane height, matching Claude's full page.
 func cursorScroll(key string, viewportRows int) (direction string, lines int, ok bool) {
-	page := viewportRows
-	if page < 1 {
-		page = 1
-	}
+	page := max(1, viewportRows)
 	switch key {
 	case "alt+j":
 		return "down", 1, true
