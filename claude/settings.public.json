@@ -50,7 +50,6 @@
     "CLAUDE_AFK_TIMEOUT_MS": "86400000",
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/.config/claude/mods/task-board",
     "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS": "5000",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
@@ -83,23 +82,8 @@
       {
         "hooks": [
           {
-            "command": "~/.config/claude/hooks/task-board-session-guard",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "Edit|MultiEdit"
-      },
-      {
-        "hooks": [
-          {
             "command": "bash ~/.claude/hooks/assign-pr-author.sh",
             "timeout": 30,
-            "type": "command"
-          },
-          {
-            "command": "~/.config/claude/hooks/task-board-nudge",
-            "timeout": 5,
             "type": "command"
           }
         ],
@@ -116,16 +100,6 @@
           }
         ],
         "matcher": "Bash"
-      },
-      {
-        "hooks": [
-          {
-            "command": "~/.config/claude/hooks/task-board-session-guard",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "Write"
       }
     ],
     "SessionStart": [

@@ -2,6 +2,8 @@
 
 作業ペインの下に概要を出し、全件を同じ Herdr ワークスペースの別タブで開く。Claude Code、Codex、Cursor Agent は、指定した同じタスク一覧を共有できる。
 
+エージェント向けの共通手順は [task-board スキル](../../../claude/skills/task-board/SKILL.md) を参照。
+
 ## 一覧を開く
 
 Herdr の作業ペインで、対象のリポジトリや worktree のディレクトリから実行する。
@@ -16,6 +18,8 @@ task-board attach --list .claude/tasks/feature.json
 - 概要にフォーカスして `Enter` を押すと全件タブへ移る。作業ペインからは `⌘J` で全件へ移り、全件からは `⌘J` または `Esc` で作業ペインに戻る。
 - 全件タブでは `j` / `k` で選択し、`1` / `2` / `3` で未着手、進行中、完了に更新する。未着手のタスクは `u` / `d` で順序を変更できる。
 - `task-board detach` は、作業ペインに紐づいた概要と全件タブを閉じる。
+
+概要は `attach` したペインに表示され、その後は一覧の変更を自動で読み直す。既に紐づいている一覧は `task-board visible` で確認できる。
 
 ## 既存の一覧を使う
 
@@ -35,4 +39,4 @@ task-board set --list .claude/tasks/feature.json T1 'done (テスト済み)'
 task-board move --list .claude/tasks/feature.json T2 up
 ```
 
-共有一覧では、並べ替えや状態更新に CLI または全件タブを使う。Claude Code の `task_set` で一覧名を指定したときや、Herdr に一覧を紐づけた作業ペインで commit・merge のタスク印を付けたときも、同じ保存処理を使う。共有一覧の状態は会話から推定しない。Herdr が一覧を表示しているペインでは、Claude Code の mod は同じ概要を省き、`/board` の全件表示からは確認できる。
+共有一覧の状態変更と並べ替えには、各エージェントとも CLI または全件タブを使う。完了の判断は、作業結果を確認したエージェントか利用者が行う。

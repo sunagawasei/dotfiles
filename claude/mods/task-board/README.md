@@ -1,6 +1,6 @@
 # task-board
 
-Herdr の共有タスク一覧は、同じ JSON 形式を Claude Code、Codex、Cursor Agent から扱う。[Herdr での使い方](../../../scripts/cmd/task-board/README.md) を参照。
+この mod は従来のセッション別タスク一覧向けの互換用実装。標準の表示と更新は [Herdr の task-board](../../../scripts/cmd/task-board/README.md) を使う。以下は mod を個別に読み込んだ場合の仕様。
 
 プロジェクトの `.claude/tasks/*.json` を読み、タスクの一覧をプロンプト上の帯に表示する Claude Code の mod。
 表示するだけで、Task ツールの登録やプロンプトの変更はしない。エージェントの動作には影響しない。

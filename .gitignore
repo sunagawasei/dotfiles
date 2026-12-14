@@ -232,6 +232,7 @@ claude/skills/*
 !claude/skills/japanese-tech-writing/
 !claude/skills/cognitive-rhythm-writing/
 !claude/skills/herdr/
+!claude/skills/task-board/
 !claude/skills/herdr-english-reply/
 !claude/skills/split-commits/
 !claude/skills/handoff/
