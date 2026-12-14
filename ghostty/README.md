@@ -59,3 +59,15 @@ Rift の割り当てを変更したら、`rift-cli query workspaces` で起動�
 herdr plugin install choplin/herdr-quickselect --ref 5e14c0097345adfed51153ec8ab6f3fd85421638
 herdr server reload-config
 ```
+
+### Herdr のタブ切り替えを検証する
+
+macOS 版 Ghostty では、`Ctrl+Tab` を `unbind` しても端末へ届かない場合がある。
+Ghostty IME の設定では `Ctrl+Tab` と `Ctrl+Shift+Tab` を CSI u で明示的に送る。 [Ghostty の報告](https://github.com/ghostty-org/ghostty/issues/7051) · [設定](config.ghostty)
+
+1. Ghostty IME で設定を再読み込みし、同じバイナリの `+list-keybinds --plain` で両キーの割り当てを確認する。
+2. タブが2つあるテスト用の Herdr を Ghostty IME で起動する。
+   Ghostty の AppleScript でテスト用端末に `send key "tab" modifiers "control"` と `send key "tab" modifiers "control,shift"` を順に送る。
+   各入力の後にテスト用セッションを指定して `herdr --session <名前> workspace list` を実行し、`active_tab_id` が次のタブへ移ってから元に戻ることを確認する。
+3. roBa と macOS のキー処理まで含める場合は、実機で `Lang1+R` と `Lang1+W` を押して同じ切り替えを確認する。
+   AppleScript のキー入力は Ghostty に直接届く。
