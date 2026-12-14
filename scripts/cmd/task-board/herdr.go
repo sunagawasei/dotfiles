@@ -98,7 +98,7 @@ func newHerdr() (herdr, error) {
 		if err != nil {
 			return h, err
 		}
-		for _, line := range strings.Split(string(status), "\n") {
+		for line := range strings.SplitSeq(string(status), "\n") {
 			if value, ok := strings.CutPrefix(line, "socket: "); ok {
 				h.socket = value
 				break
