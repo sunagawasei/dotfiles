@@ -632,7 +632,7 @@ func validateTablesWithFixture(values map[verifycolors.TokenRef]string, fixture 
 		return fmt.Errorf("waivers count = %d, want 3", len(waivers))
 	}
 	expectedANSI := make(map[string]bool, 360)
-	for first := 0; first < len(ansiNames); first++ {
+	for first := range len(ansiNames) {
 		for second := first + 1; second < len(ansiNames); second++ {
 			for _, vision := range visions {
 				expectedANSI[triple(ansiNames[first], ansiNames[second], vision)] = true

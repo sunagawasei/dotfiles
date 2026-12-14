@@ -173,7 +173,7 @@ func terminalSize() (int, int) {
 }
 
 func initialBinding(h herdr, owner string) (binding, error) {
-	for i := 0; i < 30; i++ {
+	for range 30 {
 		b, err := readBinding(h.bindingPath(owner))
 		if err == nil && b.Path != "" {
 			return b, nil
