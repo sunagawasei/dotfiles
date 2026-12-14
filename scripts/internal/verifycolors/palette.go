@@ -2,7 +2,7 @@ package verifycolors
 
 import (
 	"fmt"
-	"sort"
+	"slices"
 
 	"github.com/sunagawasei/dotfiles/scripts/internal/colorutil"
 	"github.com/sunagawasei/dotfiles/scripts/internal/palette"
@@ -52,7 +52,7 @@ func (p *Palette) SortedTokens() []TokenRef {
 	for token := range values {
 		tokens = append(tokens, token)
 	}
-	sort.Slice(tokens, func(i, j int) bool { return tokens[i] < tokens[j] })
+	slices.Sort(tokens)
 	return tokens
 }
 

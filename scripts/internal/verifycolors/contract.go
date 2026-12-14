@@ -2,6 +2,7 @@ package verifycolors
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -141,9 +142,7 @@ func ValidateContract(contract Contract, palette *Palette) (ContractSummary, err
 			summary.Unclassified = append(summary.Unclassified, token)
 		}
 	}
-	sort.Slice(summary.Unclassified, func(i, j int) bool {
-		return summary.Unclassified[i] < summary.Unclassified[j]
-	})
+	slices.Sort(summary.Unclassified)
 	summary.ReferencedToken = len(referenced)
 	if len(summary.Unclassified) > 0 {
 		problems = append(problems, fmt.Sprintf("unclassified palette tokens: %s", joinTokenRefs(summary.Unclassified)))
