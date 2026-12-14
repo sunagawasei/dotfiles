@@ -291,7 +291,6 @@ func TestNamedKindAllowlistRejectsReplacementPair(t *testing.T) {
 func TestMinimumSeparationUsesLegacyTokenValues(t *testing.T) {
 	values, fixture, legacyValues := loadFixtureInputs(t)
 	legacyValues = cloneValues(legacyValues)
-	legacyValues["semantic.info"] = legacyValues["semantic.info"]
 	legacyValues["semantic.info"] = "#000000"
 	if err := validateTablesWithFixture(values, fixture, legacyValues); err == nil {
 		t.Fatal("minimum separation legacy token mismatch accepted")
