@@ -1,3 +1,4 @@
+// Package colorutil provides sRGB color parsing, conversion, and WCAG contrast calculations.
 package colorutil
 
 import (
