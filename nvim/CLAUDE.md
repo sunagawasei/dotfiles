@@ -31,6 +31,7 @@ Claude Code と Codex への送信操作は共通キーを使い、Herdr workspa
 - **Visual モード表示**: `v` / `V` / `Ctrl+V` の表示遅延は `which-key` の待機が原因（`lua/plugins/which-key.lua` の `defer` で対処）。検証は実 TUI と `:messages` で行う。
 - **`render-markdown.nvim` の見出し背景**: 既定の背景ハイライトを空にすると起動時に既定リンクが張られる。背景を外すには `heading.backgrounds` に専用の空ハイライトを指定し、新規起動で確かめる。
 - **折り返し行末の全角文字が欠ける**: `nvim-scrollbar` の右側フロートが全角文字の2列目を覆うと、端末でその文字全体が消える。隔離 TUI で `:ScrollbarHide` と `:ScrollbarShow` を切り替え、実際の端末画面で切り分ける。Neovim 0.12.2 には `'wrapcolumn'` がなく、`overlap.reserve = true` だけでは右端を予約できない。配置を変えたら、行末の文字、行番号、折り返し記号、診断と Git 差分のマークを確認する。
+- **カーソル移動で別ペインがチラつく**: `nvim-scrollbar` が左側に余白を取る設定で、短いペインのバー全体を隠すと、更新のたびに `statuscolumn` の予約と解除が起きる。短い折り返しペインも余白を維持し、つまみだけを隠す。隔離 TUI で長い文書と全行が収まる文書を並べ、長い側を同じ回数だけカーソル移動してプラグインの `nvim__redraw()` 呼び出しを比較する。
 
 ## トラブルシューティング
 
