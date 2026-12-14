@@ -8,15 +8,39 @@ lint.linters_by_ft = {
   tf = {},
 }
 
--- go.modなしのディレクトリからNeovimを起動するとgolangci-lintが誤ったディレクトリで
--- 実行されエラーになるため、バッファからgo.modを探してcwdを補正する
-local function go_cwd()
-  local buf = vim.api.nvim_buf_get_name(0)
-  if buf == "" then
-    return nil
+local function go_lint_target(file, gomod)
+  if not gomod then
+    return file
   end
-  local gomod = vim.fs.find("go.mod", { upward = true, path = vim.fs.dirname(buf) })[1]
-  return gomod and vim.fs.dirname(gomod) or nil
+  for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
+    if line:match("^%s*package%s") then
+      break
+    end
+    if line:match("^%s*//go:build%s+ignore%s*$") then
+      return file
+    end
+  end
+  return vim.fs.dirname(file)
+end
+
+local function go_lint_options()
+  local file = vim.api.nvim_buf_get_name(0)
+  if file == "" then
+    return {}
+  end
+
+  local gomod = vim.fs.find("go.mod", { upward = true, path = vim.fs.dirname(file) })[1]
+  local target = go_lint_target(file, gomod)
+  return {
+    cwd = gomod and vim.fs.dirname(gomod) or nil,
+    wrap_linter = function(linter)
+      if linter.name == "golangcilint" and linter.args and #linter.args > 0 then
+        -- nvim-lint の既定の検査対象は、Neovim の cwd を基準に決まる。
+        linter.args[#linter.args] = target
+      end
+      return linter
+    end,
+  }
 end
 
 local timer = assert(vim.uv.new_timer())
@@ -27,7 +51,7 @@ local function run()
   end
   vim.list_extend(names, lint.linters_by_ft["*"] or {})
   if #names > 0 then
-    lint.try_lint(names, { cwd = vim.bo.filetype == "go" and go_cwd() or nil })
+    lint.try_lint(names, vim.bo.filetype == "go" and go_lint_options() or nil)
   end
 end
 
