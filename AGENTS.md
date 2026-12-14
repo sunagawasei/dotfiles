@@ -12,6 +12,7 @@ macOS 上の開発ツール設定を管理する個人用 dotfiles。stow 等の
 - Nix / home-manager の反映は `darwin-apply`（`sudo darwin-rebuild switch --flake ~/.config` のラッパー）を使う。
 - シェルの既定利用者は AI。ツールを追加するときは `home-manager/tools/<name>.nix` を 1 ファイル置き、パッケージと設定を同居させる。書き分けは `my.human`（人間向けエイリアス・プラグイン）/ `my.ai`（AI 向け）/ `my.env`（両方）/ `my.skills`（同梱 `SKILL.md` を Claude Code と Codex へリンク）。迷うエイリアスは `my.human` に置く。
 - 新規ファイルは `git add` してから rebuild する（flake は Git 追跡ファイルしか見ない）。
+- Issue の起票と優先度の見直しには [Issue のラベル](CLAUDE.md#issue-のラベル) の規約を適用する。
 
 ## コミット規約
 

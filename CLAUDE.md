@@ -47,3 +47,10 @@ darwin-apply
 - コミットメッセージは Conventional Commits 形式 `<type>(<scope>): <subject>` を使う。
   - `type`: `feat` / `fix` / `docs` / `refactor` / `perf` / `chore`
   - `scope`: `nvim` / `wezterm` / `theme` / `zsh` / `fish` / `git` / `scripts` / `docs` / `claude` / `codex` / `herdr`
+
+## Issue のラベル
+
+- 起票時に種類を示すラベル（`bug`、`enhancement`、`documentation`、`question` など）と `priority:` ラベルを各 1 つ付ける。起票後に GitHub で付与結果を確認する。
+- 優先度は放置したときの影響、発生頻度、対応コストで決める。`priority: urgent` は即時対応、`priority: high` は次の着手候補、`priority: medium` は通常の着手候補、`priority: low` は後回しにできる項目に付ける。
+- 対象領域に合う既存の `category:` ラベルも付ける。Herdr の設定や連携には `category: herdr`、エージェントの作業手順やスキルには `category: agent-workflow` を使う。
+- 外部依存の解消を待つ Issue には `blocked` を併記し、着手できる状態になったら外す。
