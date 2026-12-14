@@ -32,9 +32,20 @@ require("scrollbar").setup({
     mouse = false,
     hide_on_cursor = false,
     layout = { columns = { { "thumb", "marks" } } },
-    -- 折り返し位置を変えず、マークもつまみもない行では下の文字を見せる。
+    -- 右側に置くときは本文の幅を保ち、空のスクロールバーの下を透かす。
     overlap = { reserve = false, show_through = 1 },
     thumb = { text = " ", blend = 0, highlight = { bg = colors.thumb } },
+    profiles = {
+      {
+        match = {
+          when = function(context)
+            return vim.wo[context.winid].wrap
+          end,
+        },
+        -- 折り返すウィンドウでは本文に重ならないよう行番号の左に置く。
+        placement = { anchor = "NW", gutter = "outer" },
+      },
+    },
   },
   marks = {
     Error = { highlight = { fg = colors.error }, text = { "-", "=" } },
