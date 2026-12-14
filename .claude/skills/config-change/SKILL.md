@@ -9,10 +9,11 @@ description: dotfiles 設定変更の標準ワークフロー（編集・検証�
 
 ## 1. 編集と対象別の検証
 
+- **Home Manager 管理の設定**は、実効設定の読込元を確認してから Nix 側の定義を編集する。Git 設定は `git config --show-origin --get-regexp '<対象キー>'` で読込元を確認する。
 - **Neovim**: `:checkhealth`、`:ConformInfo`、`:messages` でエラーがないか確認。プラグインの build hook が止まった場合は `:PackBuild` を実行（詳細は `nvim/CLAUDE.md`）。
 - **WezTerm**: 再起動して設定反映とキーバインド競合を確認。
 - **カラーシステム（色参照ファイルの行数変更を含む）**: `.claude/skills/color-validation/SKILL.md` の生成・検証コマンドを通す。
-- **Zsh / Nix（`home-manager/`・`nix-darwin/`）**: 新規ファイルは先に `git add` し、`darwin-rebuild build --flake ~/.config` で事前検証してから `darwin-apply` で反映する。
+- **Zsh / Nix（`home-manager/`・`nix-darwin/`）**: 新規ファイルは先に `git add` し、`darwin-rebuild build --flake ~/.config` で事前検証する。反映前に `nix store diff-closures /run/current-system ./result` で、現在のシステムと比べて一緒に適用されるパッケージ更新を確認する。反映には `darwin-apply` を使う。
 - **Raycast 拡張**: `cd raycast/extensions/<name> && npm run lint && npm run build`。
 - **Claude Code（`claude/` 配下）**: 変更時は次を実行し、**出力を完了報告へ貼る**。
 
