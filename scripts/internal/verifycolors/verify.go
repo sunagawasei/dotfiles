@@ -1,3 +1,4 @@
+// Package verifycolors checks color usage, contrast, and distinguishability across color vision profiles.
 package verifycolors
 
 type VerifyConfig struct {

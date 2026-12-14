@@ -1,3 +1,4 @@
+// Package sourceinventory extracts color usage from configuration and generates the verification inventory.
 package sourceinventory
 
 import (

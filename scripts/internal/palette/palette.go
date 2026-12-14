@@ -1,3 +1,4 @@
+// Package palette loads color palettes from TOML and resolves palette file paths.
 package palette
 
 import (

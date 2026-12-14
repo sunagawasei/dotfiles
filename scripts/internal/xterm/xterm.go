@@ -1,3 +1,4 @@
+// Package xterm resolves xterm-256 color indices and finds the closest palette entry for an RGB color.
 package xterm
 
 import (

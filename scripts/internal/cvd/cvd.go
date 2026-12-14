@@ -1,3 +1,4 @@
+// Package cvd simulates color vision deficiencies and measures color differences in CIELAB.
 package cvd
 
 import (
