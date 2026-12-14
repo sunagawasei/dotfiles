@@ -140,10 +140,11 @@ func run(args []string) error {
 			return errors.New("move direction must be up or down")
 		}
 	case "attach":
-		if _, err := loadBoard(path); err != nil {
+		b, err := loadBoard(path)
+		if err != nil {
 			return err
 		}
-		return attach(path, ownerPane(*pane))
+		return attach(path, ownerPane(*pane), stripRows(b))
 	}
 	return errors.New(usage)
 }

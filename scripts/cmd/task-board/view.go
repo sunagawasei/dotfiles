@@ -15,12 +15,14 @@ import (
 )
 
 const (
-	reset  = "\x1b[0m"
-	faint  = "\x1b[2m"
-	cyan   = "\x1b[36m"
-	green  = "\x1b[32m"
-	bold   = "\x1b[1m"
-	strike = "\x1b[9m"
+	reset        = "\x1b[0m"
+	faint        = "\x1b[2m"
+	cyan         = "\x1b[36m"
+	green        = "\x1b[32m"
+	bold         = "\x1b[1m"
+	strike       = "\x1b[9m"
+	minStripRows = 2
+	maxStripRows = 8
 )
 
 func terminalText(s string, width int) string {
@@ -92,10 +94,10 @@ func stripView(b board, rows, cols int) []string {
 			recent = t
 		}
 	}
-	if recent.ID != "" && rows > 2 {
+	remaining := append(active, open...)
+	if recent.ID != "" && (rows > 2 || rows == 2 && len(remaining) == 0) {
 		lines = append(lines, taskRow(recent, cols, false))
 	}
-	remaining := append(active, open...)
 	visible := max(0, min(len(remaining), 5, rows-len(lines)))
 	if len(remaining) > visible {
 		visible = max(0, min(visible, rows-len(lines)-1))
@@ -107,6 +109,10 @@ func stripView(b board, rows, cols int) []string {
 		lines = append(lines, faint+terminalText(fmt.Sprintf("  … +%d pending", omitted), cols)+reset)
 	}
 	return lines
+}
+
+func stripRows(b board) int {
+	return max(minStripRows, len(stripView(b, maxStripRows, 80)))
 }
 
 func orderedTasks(b board) []task {
@@ -213,6 +219,8 @@ func runView(h herdr, owner string, full bool) error {
 	var selected, screen, notice string
 	var b board
 	var previous map[string]task
+	type stripSize struct{ rows, cols, wanted int }
+	var sized stripSize
 	reload := func() {
 		rows, cols := terminalSize()
 		var lines []string
@@ -251,6 +259,13 @@ func runView(h herdr, owner string, full bool) error {
 				lines[len(lines)-1] = terminalText("  "+notice, cols)
 			}
 		}
+		if !full {
+			size := stripSize{rows, cols, stripRows(b)}
+			if size != sized {
+				sized = size
+				h.sizeStrip(binding, rows, size.wanted)
+			}
+		}
 		next := strings.Join(lines, "\r\n")
 		if next != screen {
 			fmt.Print("\x1b[H\x1b[2J", next)
@@ -264,6 +279,7 @@ func runView(h herdr, owner string, full bool) error {
 			if sig != syscall.SIGWINCH {
 				return nil
 			}
+			sized = stripSize{}
 		case <-ticker.C:
 		case key, ok := <-keys:
 			if !ok {

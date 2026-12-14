@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net"
 	"os"
 	"os/exec"
@@ -27,6 +28,48 @@ type paneInfo struct {
 	Terminal  string `json:"terminal_id"`
 	Tab       string `json:"tab_id"`
 	Workspace string `json:"workspace_id"`
+}
+
+type paneRect struct {
+	X, Y, Width, Height int
+}
+
+type tabLayout struct {
+	Zoomed bool
+	Panes  []struct {
+		ID   string `json:"pane_id"`
+		Rect paneRect
+	}
+}
+
+func (l tabLayout) rect(id string) paneRect {
+	for _, pane := range l.Panes {
+		if pane.ID == id {
+			return pane.Rect
+		}
+	}
+	return paneRect{}
+}
+
+type layoutNode struct {
+	Type      string
+	Direction string
+	PaneID    string `json:"pane_id"`
+	First     *layoutNode
+	Second    *layoutNode
+}
+
+func (n *layoutNode) stripSplit(owner, strip string, path []bool) ([]bool, bool) {
+	if n == nil || n.Type != "split" || n.First == nil || n.Second == nil {
+		return nil, false
+	}
+	if n.Direction == "down" && n.First.PaneID == owner && n.Second.PaneID == strip {
+		return path, true
+	}
+	if found, ok := n.First.stripSplit(owner, strip, append(path, false)); ok {
+		return found, true
+	}
+	return n.Second.stripSplit(owner, strip, append(path, true))
 }
 
 type binding struct {
@@ -126,6 +169,10 @@ func (h herdr) focus(p paneInfo) error {
 	if !h.exists(p) {
 		return errors.New("the task board's pane is no longer available")
 	}
+	return h.socketRequest("pane.focus", map[string]string{"pane_id": p.ID}, nil)
+}
+
+func (h herdr) socketRequest(method string, params, result any) error {
 	conn, err := net.DialTimeout("unix", h.socket, 2*time.Second)
 	if err != nil {
 		return err
@@ -133,15 +180,16 @@ func (h herdr) focus(p paneInfo) error {
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(3 * time.Second))
 	req := struct {
-		ID     string            `json:"id"`
-		Method string            `json:"method"`
-		Params map[string]string `json:"params"`
-	}{"task-board", "pane.focus", map[string]string{"pane_id": p.ID}}
+		ID     string `json:"id"`
+		Method string `json:"method"`
+		Params any    `json:"params"`
+	}{"task-board", method, params}
 	if err := json.NewEncoder(conn).Encode(req); err != nil {
 		return err
 	}
 	var reply struct {
-		Error *struct{ Message string }
+		Error  *struct{ Message string }
+		Result json.RawMessage
 	}
 	if err := json.NewDecoder(conn).Decode(&reply); err != nil {
 		return err
@@ -149,7 +197,54 @@ func (h herdr) focus(p paneInfo) error {
 	if reply.Error != nil {
 		return errors.New(reply.Error.Message)
 	}
+	if result != nil {
+		return json.Unmarshal(reply.Result, result)
+	}
 	return nil
+}
+
+func (h herdr) layout(pane string) (tabLayout, error) {
+	var result struct{ Layout tabLayout }
+	err := h.socketRequest("pane.layout", map[string]string{"pane_id": pane}, &result)
+	return result.Layout, err
+}
+
+func stripRatio(total, stripHeight int) float64 {
+	if total <= 0 {
+		return 0.8
+	}
+	return min(0.9, max(0.5, 1-float64(stripHeight)/float64(total)))
+}
+
+func (h herdr) sizeStrip(b binding, rows, wanted int) {
+	layout, err := h.layout(b.Strip.ID)
+	if err != nil || layout.Zoomed {
+		return
+	}
+	owner, strip := layout.rect(b.Owner.ID), layout.rect(b.Strip.ID)
+	if owner.Height == 0 || strip.Height == 0 || owner.X != strip.X || owner.Width != strip.Width || owner.Y+owner.Height != strip.Y {
+		return
+	}
+	frame := strip.Height - rows
+	if frame < 0 || frame > 2 {
+		// Without a Herdr client the PTY can still have the unsplit terminal height.
+		frame = 2
+	}
+	total := owner.Height + strip.Height
+	ratio := stripRatio(total, wanted+frame)
+	if strip.Height == total-int(math.Round(float64(float32(total)*float32(ratio)))) {
+		return
+	}
+	var exported struct {
+		Layout struct{ Root *layoutNode }
+	}
+	if h.socketRequest("layout.export", map[string]string{"pane_id": b.Strip.ID}, &exported) != nil {
+		return
+	}
+	// Only resize the split made for this pair, even if either pane was subsequently moved.
+	if path, ok := exported.Layout.Root.stripSplit(b.Owner.ID, b.Strip.ID, []bool{}); ok {
+		_ = h.socketRequest("layout.set_split_ratio", map[string]any{"pane_id": b.Strip.ID, "path": path, "ratio": ratio}, nil)
+	}
 }
 
 func (h herdr) bindingPath(owner string) string {
@@ -227,7 +322,7 @@ func (h herdr) start(pane, mode, owner string) error {
 	return err
 }
 
-func attach(path, owner string) error {
+func attach(path, owner string, wanted int) error {
 	h, err := newHerdr()
 	if err != nil {
 		return err
@@ -245,23 +340,11 @@ func attach(path, owner string) error {
 			strip = b.Strip
 			return nil
 		}
-		var result struct {
-			Layout struct {
-				Panes []struct {
-					ID   string `json:"pane_id"`
-					Rect struct{ Height int }
-				}
-			}
-		}
-		if err := h.request(&result, "pane", "layout", "--pane", owner); err != nil {
+		layout, err := h.layout(owner)
+		if err != nil {
 			return err
 		}
-		ratio := 0.8
-		for _, pane := range result.Layout.Panes {
-			if pane.ID == owner && pane.Rect.Height > 0 {
-				ratio = min(0.9, max(0.5, 1-10/float64(pane.Rect.Height)))
-			}
-		}
+		ratio := stripRatio(layout.rect(owner).Height, wanted+2)
 		var split struct{ Pane paneInfo }
 		if err := h.request(&split, "pane", "split", "--pane", owner, "--direction", "down",
 			"--ratio", strconv.FormatFloat(ratio, 'f', 3, 64), "--cwd", filepath.Dir(filepath.Dir(filepath.Dir(path))), "--no-focus"); err != nil {
