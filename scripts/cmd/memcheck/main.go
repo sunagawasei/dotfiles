@@ -21,6 +21,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/sunagawasei/dotfiles/scripts/internal/reportoutput"
 )
 
 const (
@@ -213,39 +215,48 @@ func unresolved(dir string, files []string) ([]string, error) {
 	return out, nil
 }
 
-func printReport(w io.Writer, r report) {
+func printReport(w *reportoutput.Writer, r report) {
 	for _, f := range r.NotIndexed {
-		fmt.Fprintln(w, "NOT_INDEXED", f)
+		w.Println("NOT_INDEXED", f)
 	}
 	for _, f := range r.Dangling {
-		fmt.Fprintln(w, "DANGLING", f)
+		w.Println("DANGLING", f)
 	}
 	for _, f := range r.Duplicate {
-		fmt.Fprintln(w, "DUPLICATE", f)
+		w.Println("DUPLICATE", f)
 	}
 	switch {
 	case r.over():
-		fmt.Fprintf(w, "OVER_LIMIT lines=%d bytes=%d\n", r.Lines, r.Bytes)
+		w.Printf("OVER_LIMIT lines=%d bytes=%d\n", r.Lines, r.Bytes)
 	case r.near():
-		fmt.Fprintf(w, "NEAR_LIMIT lines=%d bytes=%d\n", r.Lines, r.Bytes)
+		w.Printf("NEAR_LIMIT lines=%d bytes=%d\n", r.Lines, r.Bytes)
 	}
 	if len(r.Undecided) > 0 {
-		fmt.Fprintf(w, "UNDECIDED %d (no ARCHIVED and near the limit: omissions cannot be told from leaks)\n", len(r.Undecided))
+		w.Printf("UNDECIDED %d (no ARCHIVED and near the limit: omissions cannot be told from leaks)\n", len(r.Undecided))
 	}
 	for _, p := range r.Unresolved {
-		fmt.Fprintln(w, "UNRESOLVED", p)
+		w.Println("UNRESOLVED", p)
 	}
-	fmt.Fprintf(w, "SUMMARY lines=%d bytes=%d archived=%t\n", r.Lines, r.Bytes, r.HasArchived)
+	w.Printf("SUMMARY lines=%d bytes=%d archived=%t\n", r.Lines, r.Bytes, r.HasArchived)
 }
 
-func run(args []string, home string, stdout, stderr io.Writer) int {
+func run(args []string, home string, writer, stderr io.Writer) (exitCode int) {
+	stdout := reportoutput.New(writer)
+	defer func() {
+		if err := stdout.Err(); err != nil {
+			_, _ = fmt.Fprintln(stderr, "memcheck: write report:", err)
+			if exitCode == exitOK {
+				exitCode = exitReadFail
+			}
+		}
+	}()
 	if len(args) != 2 || (args[0] != "check" && args[0] != "pairs") {
-		fmt.Fprintln(stderr, "usage: memcheck check <dir> | pairs <dir>")
+		_, _ = fmt.Fprintln(stderr, "usage: memcheck check <dir> | pairs <dir>")
 		return exitUsage
 	}
 	dir, err := validateTarget(args[1], home)
 	if err != nil {
-		fmt.Fprintf(stderr, "memcheck: invalid target %s: %v\n", args[1], err)
+		_, _ = fmt.Fprintf(stderr, "memcheck: invalid target %s: %v\n", args[1], err)
 		return exitInvalid
 	}
 	if args[0] == "pairs" {
@@ -255,17 +266,17 @@ func run(args []string, home string, stdout, stderr io.Writer) int {
 			pairs, err = unresolved(dir, files)
 		}
 		if err != nil {
-			fmt.Fprintln(stderr, "memcheck:", err)
+			_, _ = fmt.Fprintln(stderr, "memcheck:", err)
 			return exitReadFail
 		}
 		for _, p := range pairs {
-			fmt.Fprintln(stdout, p)
+			stdout.Println(p)
 		}
 		return exitOK
 	}
 	r, err := check(dir)
 	if err != nil {
-		fmt.Fprintln(stderr, "memcheck:", err)
+		_, _ = fmt.Fprintln(stderr, "memcheck:", err)
 		return exitReadFail
 	}
 	printReport(stdout, r)

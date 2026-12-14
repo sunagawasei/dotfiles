@@ -69,7 +69,7 @@ var extensionPattern = regexp.MustCompile(`^[a-z0-9+_-]+(?:\.[a-z0-9+_-]+)*$`)
 func main() {
 	check := flag.Bool("check", false, "check whether generated files are up to date")
 	flag.Usage = func() {
-		fmt.Fprintf(flag.CommandLine.Output(), "Usage: %s [--check] [palette.toml]\n", os.Args[0])
+		_, _ = fmt.Fprintf(flag.CommandLine.Output(), "Usage: %s [--check] [palette.toml]\n", os.Args[0])
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -759,10 +759,10 @@ func printUnifiedDiff(path string, actual, expected []byte) error {
 	if err != nil {
 		return fmt.Errorf("create diff input: %w", err)
 	}
-	defer os.Remove(actualFile.Name())
+	defer func() { _ = os.Remove(actualFile.Name()) }()
 	if _, err := actualFile.Write(actual); err != nil {
-		actualFile.Close()
-		return fmt.Errorf("write diff input: %w", err)
+		closeErr := actualFile.Close()
+		return fmt.Errorf("write diff input: %w", errors.Join(err, closeErr))
 	}
 	if err := actualFile.Close(); err != nil {
 		return fmt.Errorf("close diff input: %w", err)
@@ -772,10 +772,10 @@ func printUnifiedDiff(path string, actual, expected []byte) error {
 	if err != nil {
 		return fmt.Errorf("create diff input: %w", err)
 	}
-	defer os.Remove(expectedFile.Name())
+	defer func() { _ = os.Remove(expectedFile.Name()) }()
 	if _, err := expectedFile.Write(expected); err != nil {
-		expectedFile.Close()
-		return fmt.Errorf("write diff input: %w", err)
+		closeErr := expectedFile.Close()
+		return fmt.Errorf("write diff input: %w", errors.Join(err, closeErr))
 	}
 	if err := expectedFile.Close(); err != nil {
 		return fmt.Errorf("close diff input: %w", err)

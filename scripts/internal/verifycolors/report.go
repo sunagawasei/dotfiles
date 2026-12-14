@@ -5,9 +5,12 @@ import (
 	"io"
 	"sort"
 	"strings"
+
+	"github.com/sunagawasei/dotfiles/scripts/internal/reportoutput"
 )
 
-func WriteReport(writer io.Writer, verification Verification) {
+func WriteReport(output io.Writer, verification Verification) error {
+	writer := reportoutput.New(output)
 	summary := verification.ContractSummary
 	total := summary.Enforced + summary.ReportOnly + summary.Waived
 	enforcedPercent := 0.0
@@ -21,46 +24,29 @@ func WriteReport(writer io.Writer, verification Verification) {
 		}
 	}
 
-	fmt.Fprintln(writer, "=== COLOR CONTRACT SCOPE ===")
-	fmt.Fprintf(
-		writer,
-		"ENFORCED     %d / %d pairs (%.1f%%): opaque primary truecolor pairs; AA 4.5 is an exit-code gate\n",
+	writer.Println("=== COLOR CONTRACT SCOPE ===")
+	writer.Printf("ENFORCED     %d / %d pairs (%.1f%%): opaque primary truecolor pairs; AA 4.5 is an exit-code gate\n",
 		summary.Enforced,
 		total,
 		enforcedPercent,
 	)
-	fmt.Fprintf(
-		writer,
-		"REPORT-ONLY  %d / %d pairs: ambient/environment-dependent pairs; ratios are observations, not guarantees\n",
+	writer.Printf("REPORT-ONLY  %d / %d pairs: ambient/environment-dependent pairs; ratios are observations, not guarantees\n",
 		summary.ReportOnly,
 		total,
 	)
-	fmt.Fprintf(
-		writer,
-		"WAIVED       %d / %d pairs: excluded only with a recorded alternate-cue or intentional-dimming reason\n",
+	writer.Printf("WAIVED       %d / %d pairs: excluded only with a recorded alternate-cue or intentional-dimming reason\n",
 		summary.Waived,
 		total,
 	)
-	fmt.Fprintf(
-		writer,
-		"Effective report-only profile results below 4.5: %d (do not affect exit status)\n",
+	writer.Printf("Effective report-only profile results below 4.5: %d (do not affect exit status)\n",
 		reportBelow,
 	)
-	fmt.Fprintln(
-		writer,
-		"IMPORTANT: exit 0 means the enforced subset has no AA failures; it does NOT mean every on-screen color is AA.",
-	)
-	fmt.Fprintln(
-		writer,
-		"cterm note: index selection uses xterm-256; indices 0-15 resolve through the WezTerm custom ANSI palette, so other terminals are not guaranteed.",
-	)
-	fmt.Fprintln(
-		writer,
-		"surface note: each ratio is a guarantee only for the named environment profile; static values do not observe wallpaper, window position, or blur.",
-	)
-	fmt.Fprintln(writer)
+	writer.Println("IMPORTANT: exit 0 means the enforced subset has no AA failures; it does NOT mean every on-screen color is AA.")
+	writer.Println("cterm note: index selection uses xterm-256; indices 0-15 resolve through the WezTerm custom ANSI palette, so other terminals are not guaranteed.")
+	writer.Println("surface note: each ratio is a guarantee only for the named environment profile; static values do not observe wallpaper, window position, or blur.")
+	writer.Println()
 
-	fmt.Fprintln(writer, "=== USE-SITE PAIRS ===")
+	writer.Println("=== USE-SITE PAIRS ===")
 	for _, result := range verification.Evaluation.Results {
 		writeProfileResult(writer, result)
 	}
@@ -68,21 +54,17 @@ func WriteReport(writer io.Writer, verification Verification) {
 		if pair.Class != ClassWaived {
 			continue
 		}
-		fmt.Fprintf(
-			writer,
-			"[WAIVED] %s role=%s reason=%s source=%s\n",
+		writer.Printf("[WAIVED] %s role=%s reason=%s source=%s\n",
 			pair.ConsumerID,
 			pair.Role,
 			pair.Reason,
 			pair.Source,
 		)
 	}
-	fmt.Fprintln(writer)
+	writer.Println()
 
-	fmt.Fprintln(writer, "=== TOKEN COVERAGE ===")
-	fmt.Fprintf(
-		writer,
-		"referenced=%d dispositioned=%d unclassified=%d\n",
+	writer.Println("=== TOKEN COVERAGE ===")
+	writer.Printf("referenced=%d dispositioned=%d unclassified=%d\n",
 		summary.ReferencedToken,
 		summary.Disposition,
 		len(summary.Unclassified),
@@ -92,40 +74,34 @@ func WriteReport(writer io.Writer, verification Verification) {
 		return dispositions[i].Token < dispositions[j].Token
 	})
 	for _, disposition := range dispositions {
-		fmt.Fprintf(
-			writer,
-			"[%s] %s reason=%s\n",
+		writer.Printf("[%s] %s reason=%s\n",
 			disposition.Kind,
 			disposition.Token,
 			disposition.Reason,
 		)
 	}
-	fmt.Fprintln(writer)
+	writer.Println()
 
-	fmt.Fprintln(writer, "=== COVERAGE NOTES ===")
-	fmt.Fprintf(writer, "count=%d\n", len(verification.Contract.Coverage))
+	writer.Println("=== COVERAGE NOTES ===")
+	writer.Printf("count=%d\n", len(verification.Contract.Coverage))
 	for _, note := range verification.Contract.Coverage {
-		fmt.Fprintf(writer, "[NOTE] %s reason=%s source=%s\n", note.ID, note.Reason, note.Source)
+		writer.Printf("[NOTE] %s reason=%s source=%s\n", note.ID, note.Reason, note.Source)
 	}
-	fmt.Fprintln(writer)
+	writer.Println()
 
-	fmt.Fprintln(writer, "=== UNKNOWN HEX LITERALS ===")
-	fmt.Fprintf(writer, "checked_files=%d unknown_colors=%d\n", verification.HexScan.Checked, countUnknownColors(verification.HexScan))
+	writer.Println("=== UNKNOWN HEX LITERALS ===")
+	writer.Printf("checked_files=%d unknown_colors=%d\n", verification.HexScan.Checked, countUnknownColors(verification.HexScan))
 	for _, issue := range verification.HexScan.Issues {
-		fmt.Fprintf(writer, "[NG] %s: %s\n", issue.Path, strings.Join(issue.Colors, ", "))
+		writer.Printf("[NG] %s: %s\n", issue.Path, strings.Join(issue.Colors, ", "))
 	}
-	fmt.Fprintln(writer)
+	writer.Println()
 
-	fmt.Fprintln(writer, "=== ANSI CVD SCREEN (REPORT-ONLY) ===")
-	fmt.Fprintf(
-		writer,
-		"DeltaE76 >= %.0f is a project-specific screening threshold, not a WCAG requirement. Enforced semantic pairs=%d; initial set is empty because no color-only distinction could be justified.\n",
+	writer.Println("=== ANSI CVD SCREEN (REPORT-ONLY) ===")
+	writer.Printf("DeltaE76 >= %.0f is a project-specific screening threshold, not a WCAG requirement. Enforced semantic pairs=%d; initial set is empty because no color-only distinction could be justified.\n",
 		CVDDeltaEThreshold,
 		verification.CVD.Enforced,
 	)
-	fmt.Fprintf(
-		writer,
-		"matrix_pairs=%d below_screen=%d (do not affect exit status)\n",
+	writer.Printf("matrix_pairs=%d below_screen=%d (do not affect exit status)\n",
 		len(verification.CVD.Results),
 		verification.CVD.BelowScreen,
 	)
@@ -134,9 +110,7 @@ func WriteReport(writer io.Writer, verification Verification) {
 		if result.BelowScreen {
 			status = "below-screen"
 		}
-		fmt.Fprintf(
-			writer,
-			"[REPORT-ONLY %s] %s %s/%s DeltaE76=%.2f\n",
+		writer.Printf("[REPORT-ONLY %s] %s %s/%s DeltaE76=%.2f\n",
 			status,
 			result.Type,
 			result.First,
@@ -144,12 +118,10 @@ func WriteReport(writer io.Writer, verification Verification) {
 			result.DeltaE,
 		)
 	}
-	fmt.Fprintln(writer)
+	writer.Println()
 
-	fmt.Fprintln(writer, "=== FINAL SUMMARY ===")
-	fmt.Fprintf(
-		writer,
-		"enforced_pass=%d enforced_ng=%d report_only_results=%d report_only_below_4.5=%d waived_pairs=%d policy_failures=%d\n",
+	writer.Println("=== FINAL SUMMARY ===")
+	writer.Printf("enforced_pass=%d enforced_ng=%d report_only_results=%d report_only_below_4.5=%d waived_pairs=%d policy_failures=%d\n",
 		verification.Evaluation.EnforcedPass,
 		verification.Evaluation.EnforcedNG,
 		verification.Evaluation.ReportOnly,
@@ -157,9 +129,10 @@ func WriteReport(writer io.Writer, verification Verification) {
 		verification.Evaluation.Waived,
 		verification.PolicyFailures(),
 	)
+	return writer.Err()
 }
 
-func writeProfileResult(writer io.Writer, result ProfileResult) {
+func writeProfileResult(writer *reportoutput.Writer, result ProfileResult) {
 	status := "PASS"
 	if !result.Pass {
 		status = "BELOW-AA"
@@ -187,9 +160,7 @@ func writeProfileResult(writer io.Writer, result ProfileResult) {
 	if result.Class != result.DeclaredClass {
 		effective = fmt.Sprintf(" declared=%s", result.DeclaredClass)
 	}
-	fmt.Fprintf(
-		writer,
-		"[%s %s] %s profile=%s role=%s %s %s ratio=%.2f%s\n",
+	writer.Printf("[%s %s] %s profile=%s role=%s %s %s ratio=%.2f%s\n",
 		classLabel,
 		status,
 		result.ConsumerID,

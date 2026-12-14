@@ -48,7 +48,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return exitInput
 	}
 	if flags.NArg() != 0 {
-		fmt.Fprintf(stderr, "verify-colors: unexpected positional arguments: %s\n", strings.Join(flags.Args(), " "))
+		_, _ = fmt.Fprintf(stderr, "verify-colors: unexpected positional arguments: %s\n", strings.Join(flags.Args(), " "))
 		return exitInput
 	}
 
@@ -57,7 +57,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	if palettePath == "" || scanRoot == "" {
 		repositoryRoot, err = palette.FindRepositoryRoot()
 		if err != nil {
-			fmt.Fprintf(stderr, "verify-colors: resolve repository root: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "verify-colors: resolve repository root: %v\n", err)
 			return exitInput
 		}
 	}
@@ -66,7 +66,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	} else if !filepath.IsAbs(palettePath) {
 		palettePath, err = filepath.Abs(palettePath)
 		if err != nil {
-			fmt.Fprintf(stderr, "verify-colors: resolve palette path: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "verify-colors: resolve palette path: %v\n", err)
 			return exitInput
 		}
 	}
@@ -75,13 +75,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 	} else if !filepath.IsAbs(scanRoot) {
 		scanRoot, err = filepath.Abs(scanRoot)
 		if err != nil {
-			fmt.Fprintf(stderr, "verify-colors: resolve scan root: %v\n", err)
+			_, _ = fmt.Fprintf(stderr, "verify-colors: resolve scan root: %v\n", err)
 			return exitInput
 		}
 	}
 	environments, err := parseEnvironments(environmentValues)
 	if err != nil {
-		fmt.Fprintf(stderr, "verify-colors: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "verify-colors: %v\n", err)
 		return exitInput
 	}
 	verification, err := verifycolors.Verify(verifycolors.VerifyConfig{
@@ -91,10 +91,13 @@ func run(args []string, stdout, stderr io.Writer) int {
 		Environments: environments,
 	})
 	if err != nil {
-		fmt.Fprintf(stderr, "verify-colors: contract/input error: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "verify-colors: contract/input error: %v\n", err)
 		return exitInput
 	}
-	verifycolors.WriteReport(stdout, verification)
+	if err := verifycolors.WriteReport(stdout, verification); err != nil {
+		_, _ = fmt.Fprintln(stderr, "verify-colors: write report:", err)
+		return exitInput
+	}
 	if verification.PolicyFailures() > 0 {
 		return exitPolicyNG
 	}

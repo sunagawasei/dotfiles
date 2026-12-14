@@ -257,7 +257,7 @@ func validateGeneratedEzaTheme(path string) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	containers := make(map[string]bool)
 	for stylePath := range ezaThemeSchema {
@@ -410,7 +410,7 @@ func readRawStringConstant(path, name string) (string, int, error) {
 	if err != nil {
 		return "", 0, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	prefix := "const " + name + " = `"
 	var builder strings.Builder

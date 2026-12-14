@@ -120,14 +120,17 @@ func claudeUtterances(rc runner, id string) ([]string, error) {
 	return userUtterances(messages), nil
 }
 
-func printUtterances(utterances []string, w io.Writer) {
+func printUtterances(utterances []string, w io.Writer) error {
 	for i, u := range utterances {
-		fmt.Fprintf(w, "[%d] %s\n\n", i+1, u)
+		if _, err := fmt.Fprintf(w, "[%d] %s\n\n", i+1, u); err != nil {
+			return fmt.Errorf("write utterances: %w", err)
+		}
 	}
+	return nil
 }
 
 func fail(stderr io.Writer, err error) int {
-	fmt.Fprintln(stderr, "wrapup-recall:", err)
+	_, _ = fmt.Fprintln(stderr, "wrapup-recall:", err)
 	if errors.Is(err, exec.ErrNotFound) {
 		return exitNoRecall
 	}
@@ -159,12 +162,12 @@ func currentSession(getenv func(string) string) (codex bool, id string, err erro
 
 func run(args []string, getenv func(string) string, rc runner, stdout, stderr io.Writer) int {
 	if len(args) != 1 || args[0] != "current" {
-		fmt.Fprintln(stderr, "usage: wrapup-recall current")
+		_, _ = fmt.Fprintln(stderr, "usage: wrapup-recall current")
 		return exitUsage
 	}
 	codex, id, err := currentSession(getenv)
 	if err != nil {
-		fmt.Fprintln(stderr, "wrapup-recall:", err)
+		_, _ = fmt.Fprintln(stderr, "wrapup-recall:", err)
 		return exitNoSession
 	}
 	var utterances []string
@@ -186,7 +189,9 @@ func run(args []string, getenv func(string) string, rc runner, stdout, stderr io
 		}
 		return fail(stderr, errEmptyCurrent)
 	}
-	printUtterances(utterances, stdout)
+	if err := printUtterances(utterances, stdout); err != nil {
+		return fail(stderr, err)
+	}
 	return exitOK
 }
 

@@ -51,7 +51,7 @@ func extractFZFAccentColors(root string, result *Result) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	found := false
 	scanner := bufio.NewScanner(file)

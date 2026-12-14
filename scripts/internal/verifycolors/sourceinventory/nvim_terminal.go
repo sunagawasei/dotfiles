@@ -23,7 +23,7 @@ func extractNvimTerminalColors(root string, result *Result) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	seen := make([]bool, nvimTerminalColorCount)
 	scanner := bufio.NewScanner(file)

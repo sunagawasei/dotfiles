@@ -7,6 +7,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -66,7 +67,7 @@ func main() {
 	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
 	repo := fs.String("repo", filepath.Join(home, "poc", "zmk-config-roBa"), "zmk-config repo")
 	cache := fs.String("cache", filepath.Join(home, ".cache", "zmk-roBa"), "west workspace cache")
-	fs.Parse(args)
+	_ = fs.Parse(args) // ExitOnError reports invalid flags and exits.
 
 	var err error
 	switch cmd {
@@ -171,7 +172,7 @@ func copyFile(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
 	}
@@ -180,8 +181,7 @@ func copyFile(src, dst string) error {
 		return err
 	}
 	if _, err := io.Copy(out, in); err != nil {
-		out.Close()
-		return err
+		return errors.Join(err, out.Close())
 	}
 	return out.Close()
 }

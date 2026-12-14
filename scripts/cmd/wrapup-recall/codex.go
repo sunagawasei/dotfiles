@@ -147,7 +147,7 @@ func readRollout(path, id string, seq *int) (out []utterance, matched bool, err 
 	if err != nil {
 		return nil, false, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	base := filepath.Base(path)
 
 	r := bufio.NewReader(f)

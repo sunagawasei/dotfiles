@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/sunagawasei/dotfiles/scripts/internal/reportoutput"
 )
 
 const (
@@ -49,55 +51,59 @@ func main() {
 	os.Exit(run(os.Stdout, filepath.Join(codexHome, "hooks.json"), home))
 }
 
-func run(stdout io.Writer, hooksPath, home string) int {
+func run(writer io.Writer, hooksPath, home string) int {
+	stdout := reportoutput.New(writer)
 	data, err := os.ReadFile(hooksPath)
 	if err != nil {
-		fmt.Fprintf(stdout, "ng: %s を読めない: %v\n", hooksPath, err)
-		fmt.Fprintln(stdout, "  次の操作: cd scripts && go run ./cmd/install-codex-hooks")
+		stdout.Printf("ng: %s を読めない: %v\n", hooksPath, err)
+		stdout.Println("  次の操作: cd scripts && go run ./cmd/install-codex-hooks")
 		return exitInput
 	}
 	var doc hooksDoc
 	if err := json.Unmarshal(data, &doc); err != nil {
-		fmt.Fprintf(stdout, "ng: hooks.json のparseに失敗: %v\n", err)
+		stdout.Printf("ng: hooks.json のparseに失敗: %v\n", err)
 		return exitInput
 	}
 	ng := 0
 	for _, ev := range requiredEvents {
 		if !eventHasCommand(doc.Hooks[ev], herdrTaskLabelCmd, false) {
-			fmt.Fprintf(stdout, "ng: hooks.%s に command %q が無い\n", ev, herdrTaskLabelCmd)
-			fmt.Fprintf(stdout, "  次の操作: cd scripts && go run ./cmd/install-codex-hooks\n")
+			stdout.Printf("ng: hooks.%s に command %q が無い\n", ev, herdrTaskLabelCmd)
+			stdout.Printf("  次の操作: cd scripts && go run ./cmd/install-codex-hooks\n")
 			ng++
 			continue
 		}
 		if ev == "SessionStart" && !eventHasCommand(doc.Hooks[ev], herdrTaskLabelCmd, true) {
-			fmt.Fprintln(stdout, "ng: hooks.SessionStart に matcher が空の herdr-task-label が無い")
-			fmt.Fprintf(stdout, "  次の操作: cd scripts && go run ./cmd/install-codex-hooks\n")
+			stdout.Println("ng: hooks.SessionStart に matcher が空の herdr-task-label が無い")
+			stdout.Printf("  次の操作: cd scripts && go run ./cmd/install-codex-hooks\n")
 			ng++
 		}
 	}
 	if eventHasCommand(doc.Hooks["SessionEnd"], herdrTaskLabelCmd, false) {
-		fmt.Fprintln(stdout, "ng: hooks.SessionEnd に herdr-task-label が載っている ($dir 再報告は Stop のみ)")
+		stdout.Println("ng: hooks.SessionEnd に herdr-task-label が載っている ($dir 再報告は Stop のみ)")
 		ng++
 	}
 	if !eventHasCommand(doc.Hooks["UserPromptSubmit"], herdrTitleCmd, true) {
-		fmt.Fprintf(stdout, "ng: hooks.UserPromptSubmit に command %q が無い\n", herdrTitleCmd)
-		fmt.Fprintln(stdout, "  次の操作: cd scripts && go run ./cmd/install-codex-hooks")
+		stdout.Printf("ng: hooks.UserPromptSubmit に command %q が無い\n", herdrTitleCmd)
+		stdout.Println("  次の操作: cd scripts && go run ./cmd/install-codex-hooks")
 		ng++
 	}
 	for _, name := range []string{"herdr-task-label", "herdr-title"} {
 		bin := filepath.Join(home, ".config", "claude", "hooks", name)
 		if st, err := os.Stat(bin); err != nil || !st.Mode().IsRegular() || st.Mode()&0o111 == 0 {
-			fmt.Fprintf(stdout, "ng: %s が無いか実行不可\n", bin)
-			fmt.Fprintln(stdout, "  次の操作: cd claude/hooks && go build -o . ./...")
+			stdout.Printf("ng: %s が無いか実行不可\n", bin)
+			stdout.Println("  次の操作: cd claude/hooks && go build -o . ./...")
 			ng++
 		}
 	}
 	if ng > 0 {
 		return exitPolicy
 	}
-	fmt.Fprintln(stdout, "ok: Codex user hooks — SessionStart/Stop → herdr-task-label, UserPromptSubmit → herdr-title")
-	fmt.Fprintln(stdout, "注意: Herdr の spaces $dir は HERDR_WORKSPACE_ID が付いたペイン内の Codex でのみ更新されます。")
-	fmt.Fprintln(stdout, "注意: features.hooks を有効にし、/hooks で user 層のコマンドを信頼してください。")
+	stdout.Println("ok: Codex user hooks — SessionStart/Stop → herdr-task-label, UserPromptSubmit → herdr-title")
+	stdout.Println("注意: Herdr の spaces $dir は HERDR_WORKSPACE_ID が付いたペイン内の Codex でのみ更新されます。")
+	stdout.Println("注意: features.hooks を有効にし、/hooks で user 層のコマンドを信頼してください。")
+	if stdout.Err() != nil {
+		return exitInput
+	}
 	return exitOK
 }
 

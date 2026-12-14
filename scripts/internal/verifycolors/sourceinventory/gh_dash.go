@@ -42,7 +42,7 @@ func parseGhDashColorSpecs(root string) (map[string]map[string]ghDashSpecEntry, 
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	inSpecs := false
 	foundSpecs := false

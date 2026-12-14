@@ -357,9 +357,15 @@ func TestCodexPath(t *testing.T) {
 		if err := os.Chmod(p, 0); err != nil {
 			t.Fatal(err)
 		}
-		t.Cleanup(func() { os.Chmod(p, 0o644) })
+		t.Cleanup(func() {
+			if err := os.Chmod(p, 0o644); err != nil {
+				t.Error(err)
+			}
+		})
 		if f, err := os.Open(p); err == nil { // running as root
-			f.Close()
+			if err := f.Close(); err != nil {
+				t.Fatal(err)
+			}
 			t.Skip("file is readable despite mode 0")
 		}
 		if code, _, _ := exec1(t, codexEnv(home), noRecall); code != exitFailed {

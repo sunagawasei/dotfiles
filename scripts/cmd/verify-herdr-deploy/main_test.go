@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/sunagawasei/dotfiles/scripts/internal/herdrdeploy"
+	"github.com/sunagawasei/dotfiles/scripts/internal/reportoutput"
 )
 
 // TestPrintStage1DiffGuidancePerDirection covers finding 1: stage 1's next
@@ -55,7 +56,7 @@ func TestPrintStage1DiffGuidancePerDirection(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			var buf bytes.Buffer
-			ok := printStage1Diff(&buf, tc.diff)
+			ok := printStage1Diff(reportoutput.New(&buf), tc.diff)
 			if ok {
 				t.Fatalf("printStage1Diff() = true, want false (all cases here are non-empty diffs)")
 			}
@@ -87,7 +88,7 @@ func TestEvaluateStage3DoesNotLeakProcessArgs(t *testing.T) {
 	others := []herdrdeploy.Process{{PID: 999999998, Args: "herdr --auth " + secret}}
 
 	var buf bytes.Buffer
-	evaluateStage3(&buf, "/nix/store/xxxx-herdr-0.8.0", servers, others)
+	evaluateStage3(reportoutput.New(&buf), "/nix/store/xxxx-herdr-0.8.0", servers, others)
 	out := buf.String()
 
 	if strings.Contains(out, secret) {
@@ -122,7 +123,7 @@ func TestRunStage1FailsOnUnstableOverride(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	ok := runStage1(&buf, "/fake/dev-tree", "/fake/flake", fake)
+	ok := runStage1(reportoutput.New(&buf), "/fake/dev-tree", "/fake/flake", fake)
 	if ok {
 		t.Fatalf("runStage1() = true, want false when the two eval calls disagree")
 	}

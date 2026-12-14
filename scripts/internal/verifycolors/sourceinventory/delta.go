@@ -47,7 +47,7 @@ func extractDeltaStyles(root string, result *Result) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	inDelta := false
 	inOptions := false
@@ -197,7 +197,7 @@ func validateLazygitDeltaPager(root string) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	found := false
 	scanner := bufio.NewScanner(file)

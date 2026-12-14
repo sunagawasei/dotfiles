@@ -35,7 +35,7 @@ func extractNvimColorscheme(root string, result *Result) error {
 	if err != nil {
 		return err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	states := make(map[string]highlightState)
 	scanner := bufio.NewScanner(file)

@@ -225,7 +225,7 @@ func readBatThemeTemplate(path string) (string, int, error) {
 	if err != nil {
 		return "", 0, err
 	}
-	defer file.Close()
+	defer func() { _ = file.Close() }()
 
 	const prefix = "const batThemeTemplate = `"
 	var builder strings.Builder

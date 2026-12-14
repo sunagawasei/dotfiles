@@ -177,7 +177,7 @@ func (h herdr) socketRequest(method string, params, result any) error {
 	if err != nil {
 		return err
 	}
-	defer conn.Close()
+	defer func() { _ = conn.Close() }()
 	_ = conn.SetDeadline(time.Now().Add(3 * time.Second))
 	req := struct {
 		ID     string `json:"id"`

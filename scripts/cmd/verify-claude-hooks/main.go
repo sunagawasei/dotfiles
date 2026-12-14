@@ -14,6 +14,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/sunagawasei/dotfiles/scripts/internal/reportoutput"
 )
 
 const (
@@ -88,16 +90,17 @@ func resolveRepoRoot() (string, error) {
 func run(stdout io.Writer, settingsPath, homeDir, repoRoot string) int {
 	data, err := os.ReadFile(settingsPath)
 	if err != nil {
-		fmt.Fprintf(stdout, "ng: %s を読めない: %v\n", settingsPath, err)
+		_, _ = fmt.Fprintf(stdout, "ng: %s を読めない: %v\n", settingsPath, err)
 		return exitInput
 	}
 	return verify(stdout, data, homeDir, repoRoot)
 }
 
-func verify(stdout io.Writer, data []byte, homeDir, repoRoot string) int {
+func verify(writer io.Writer, data []byte, homeDir, repoRoot string) int {
+	stdout := reportoutput.New(writer)
 	var s settings
 	if err := json.Unmarshal(data, &s); err != nil {
-		fmt.Fprintf(stdout, "ng: settings.json のparseに失敗: %v\n", err)
+		stdout.Printf("ng: settings.json のparseに失敗: %v\n", err)
 		return exitInput
 	}
 
@@ -114,7 +117,10 @@ func verify(stdout io.Writer, data []byte, homeDir, repoRoot string) int {
 	}
 
 	if overallOK {
-		fmt.Fprintln(stdout, "ok: 期待する3件のフックとその依存バイナリが登録されており、バイナリはソースより新しい(mtime比較。ソースとの対応までは保証しない)")
+		stdout.Println("ok: 期待する3件のフックとその依存バイナリが登録されており、バイナリはソースより新しい(mtime比較。ソースとの対応までは保証しない)")
+		if stdout.Err() != nil {
+			return exitInput
+		}
 		return exitSuccess
 	}
 	return exitPolicyNG
@@ -123,7 +129,7 @@ func verify(stdout io.Writer, data []byte, homeDir, repoRoot string) int {
 // checkHook evaluates the stages (registered / command型 / correct matcher /
 // command文字列の完全一致 / 実行可能 / ビルドの新しさ) in order and stops at
 // the first that fails, since each stage implies a different next action.
-func checkHook(stdout io.Writer, s settings, exp expectedHook, homeDir, repoRoot string) bool {
+func checkHook(stdout *reportoutput.Writer, s settings, exp expectedHook, homeDir, repoRoot string) bool {
 	label := fmt.Sprintf("%s (event=%s)", exp.BinaryName, exp.Event)
 
 	var foundMatcher, foundType, foundCmd string
@@ -144,66 +150,66 @@ func checkHook(stdout io.Writer, s settings, exp expectedHook, homeDir, repoRoot
 	}
 
 	if !found {
-		fmt.Fprintf(stdout, "ng: %s の登録が無い\n", label)
-		fmt.Fprintf(stdout, "  次の操作: settings.json の hooks.%s へ matcher %q で追記する\n", exp.Event, exp.Matcher)
+		stdout.Printf("ng: %s の登録が無い\n", label)
+		stdout.Printf("  次の操作: settings.json の hooks.%s へ matcher %q で追記する\n", exp.Event, exp.Matcher)
 		return false
 	}
 
 	if foundType != "command" {
-		fmt.Fprintf(stdout, "ng: %s の type が command でない(実際: %q)\n", label, foundType)
-		fmt.Fprintln(stdout, "  次の操作: settings.json の該当エントリの type を \"command\" に修正する")
+		stdout.Printf("ng: %s の type が command でない(実際: %q)\n", label, foundType)
+		stdout.Println("  次の操作: settings.json の該当エントリの type を \"command\" に修正する")
 		return false
 	}
 
 	if foundMatcher != exp.Matcher {
-		fmt.Fprintf(stdout, "ng: %s の matcher が不一致(実際: %q, 期待: %q)\n", label, foundMatcher, exp.Matcher)
-		fmt.Fprintln(stdout, "  次の操作: settings.json の該当エントリの matcher を修正する")
+		stdout.Printf("ng: %s の matcher が不一致(実際: %q, 期待: %q)\n", label, foundMatcher, exp.Matcher)
+		stdout.Println("  次の操作: settings.json の該当エントリの matcher を修正する")
 		return false
 	}
 
 	expectedPath := filepath.Join(repoRoot, "claude", "hooks", exp.BinaryName)
 	if !commandMatchesExpectedPath(foundCmd, expectedPath, homeDir) {
-		fmt.Fprintf(stdout, "ng: %s の command 文字列が期待と不一致(引数・コメント・別パスなど余計な内容がある)\n", label)
-		fmt.Fprintf(stdout, "  期待する command: %s (先頭を \"~/\" にして$HOMEから同じ場所を指す形も可)\n  実際の command: %s\n", expectedPath, strings.TrimSpace(foundCmd))
-		fmt.Fprintln(stdout, "  次の操作: settings.json の該当エントリの command を期待する形に直す")
+		stdout.Printf("ng: %s の command 文字列が期待と不一致(引数・コメント・別パスなど余計な内容がある)\n", label)
+		stdout.Printf("  期待する command: %s (先頭を \"~/\" にして$HOMEから同じ場所を指す形も可)\n  実際の command: %s\n", expectedPath, strings.TrimSpace(foundCmd))
+		stdout.Println("  次の操作: settings.json の該当エントリの command を期待する形に直す")
 		return false
 	}
 
 	if err := checkExecutable(expectedPath); err != nil {
-		fmt.Fprintf(stdout, "ng: %s のバイナリが実行できない(%s): %v\n", label, expectedPath, err)
-		fmt.Fprintln(stdout, "  次の操作: cd claude/hooks && go build -o . ./...")
+		stdout.Printf("ng: %s のバイナリが実行できない(%s): %v\n", label, expectedPath, err)
+		stdout.Println("  次の操作: cd claude/hooks && go build -o . ./...")
 		return false
 	}
 
 	if err := checkBuildFreshness(repoRoot, exp.BinaryName, expectedPath); err != nil {
-		fmt.Fprintf(stdout, "ng: %s はソースの方が新しい(ビルドが古い): %v\n", label, err)
-		fmt.Fprintln(stdout, "  次の操作: cd claude/hooks && go build -o . ./...")
+		stdout.Printf("ng: %s はソースの方が新しい(ビルドが古い): %v\n", label, err)
+		stdout.Println("  次の操作: cd claude/hooks && go build -o . ./...")
 		return false
 	}
 
-	fmt.Fprintf(stdout, "ok: %s -> %s\n", label, expectedPath)
+	stdout.Printf("ok: %s -> %s\n", label, expectedPath)
 	return true
 }
 
 // checkRequiredBinary checks a binary that settings.json never references
 // directly (bounded-backgroundがexecで呼ぶbg-deadline) but this repo still
 // needs present, executable, and built from its current source.
-func checkRequiredBinary(stdout io.Writer, repoRoot, name string) bool {
+func checkRequiredBinary(stdout *reportoutput.Writer, repoRoot, name string) bool {
 	path := filepath.Join(repoRoot, "claude", "hooks", name)
 
 	if err := checkExecutable(path); err != nil {
-		fmt.Fprintf(stdout, "ng: 必要なバイナリ %s が無い(bounded-backgroundの実行に必要): %v\n", name, err)
-		fmt.Fprintln(stdout, "  次の操作: cd claude/hooks && go build -o . ./...")
+		stdout.Printf("ng: 必要なバイナリ %s が無い(bounded-backgroundの実行に必要): %v\n", name, err)
+		stdout.Println("  次の操作: cd claude/hooks && go build -o . ./...")
 		return false
 	}
 
 	if err := checkBuildFreshness(repoRoot, name, path); err != nil {
-		fmt.Fprintf(stdout, "ng: 必要なバイナリ %s はソースの方が新しい(ビルドが古い): %v\n", name, err)
-		fmt.Fprintln(stdout, "  次の操作: cd claude/hooks && go build -o . ./...")
+		stdout.Printf("ng: 必要なバイナリ %s はソースの方が新しい(ビルドが古い): %v\n", name, err)
+		stdout.Println("  次の操作: cd claude/hooks && go build -o . ./...")
 		return false
 	}
 
-	fmt.Fprintf(stdout, "ok: 必要なバイナリ %s -> %s\n", name, path)
+	stdout.Printf("ok: 必要なバイナリ %s -> %s\n", name, path)
 	return true
 }
 

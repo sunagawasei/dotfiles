@@ -56,18 +56,22 @@ func readMonthlyLimit(home string) monthlyLimit {
 	if err != nil {
 		return monthlyLimit{}
 	}
-	defer input.Close()
 	output, err := cmd.StdoutPipe()
 	if err != nil {
+		_ = input.Close()
 		return monthlyLimit{}
 	}
-	defer output.Close()
 	if err := cmd.Start(); err != nil {
+		_ = input.Close()
+		_ = output.Close()
 		return monthlyLimit{}
 	}
+	receivedReply := false
 	defer func() {
-		input.Close()
-		cmd.Wait()
+		_ = input.Close()
+		if err := cmd.Wait(); err != nil && !receivedReply {
+			_, _ = fmt.Fprintln(os.Stderr, "agmsg-statusline: waiting for Codex monthly limit process:", err)
+		}
 	}()
 	// Keep stdin open until the server replies. Closing it shuts down the transport.
 	const request = `{"id":0,"method":"initialize","params":{"clientInfo":{"name":"agmsg-statusline","version":"1.0.0"}}}
@@ -89,6 +93,7 @@ func readMonthlyLimit(home string) monthlyLimit {
 			} `json:"result"`
 		}
 		if json.Unmarshal(scanner.Bytes(), &reply) == nil && reply.ID != nil && *reply.ID == 1 {
+			receivedReply = true
 			return reply.Result.RateLimits.Individual
 		}
 	}
