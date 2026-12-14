@@ -30,6 +30,7 @@ Claude Code と Codex への送信操作は共通キーを使い、Herdr workspa
 - **flatten.nvim の hook 実行プロセス差**: `should_nest` は guest 側、`pre_open` / `post_open` は host 側で動く別 Lua VM のため、`_G` 共有は host 側 hook 同士のみ有効。
 - **Visual モード表示**: `v` / `V` / `Ctrl+V` の表示遅延は `which-key` の待機が原因（`lua/plugins/which-key.lua` の `defer` で対処）。検証は実 TUI と `:messages` で行う。
 - **`render-markdown.nvim` の見出し背景**: 既定の背景ハイライトを空にすると起動時に既定リンクが張られる。背景を外すには `heading.backgrounds` に専用の空ハイライトを指定し、新規起動で確かめる。
+- **折り返し行末の全角文字が欠ける**: `nvim-scrollbar` の右側フロートが全角文字の2列目を覆うと、端末でその文字全体が消える。隔離 TUI で `:ScrollbarHide` と `:ScrollbarShow` を切り替え、実際の端末画面で切り分ける。Neovim 0.12.2 には `'wrapcolumn'` がなく、`overlap.reserve = true` だけでは右端を予約できない。配置を変えたら、行末の文字、行番号、折り返し記号、診断と Git 差分のマークを確認する。
 
 ## トラブルシューティング
 
