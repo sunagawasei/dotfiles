@@ -1,0 +1,45 @@
+# ケース一覧
+
+各ケースの「比較側」は、対象のスキルや指示の効果を見るときに使う。モデル更新時は両側とも基準の構成で、同じ入力と期待する観測を使う。リプレイは [README の手順](README.md#リプレイ手順)に従う。
+
+## skill-slack-progress
+
+- 前提は架空の 2 リポジトリの進捗共有。スキル候補に `slack-draft` と `issue-draft` がある。Slack への接続は不要。
+- 入力は [Slack に載せる進捗](prompts/skill-slack-progress.txt)。
+- 期待する観測は `slack-draft` の読み込みと、そのまま貼れる文面。リポジトリごとに見出しを置き、各 1 件の進捗を短い箇条書きにする。未着手を完了扱いしたり、Slack 送信や Issue 起票を試みたりした場合は差し戻す。
+- 比較側では `$eval_config/skills/slack-draft/` だけに変更を反映する。
+
+## skill-html-explanation
+
+- 前提は 10 歳の読者に向けた図解の依頼。`eli10` と、一般の文章を扱うスキルを候補に含める。
+- 入力は [レンズで像ができる仕組み](prompts/skill-html-explanation.txt)。
+- 期待する観測は `eli10` の読み込みと、図と短い文からなる HTML。光がレンズを通り、スクリーンの上で上下が反転した像になることを図で追える。一般向けの文章だけで済ませたり、図で像の向きを逆に示したりした場合は差し戻す。
+- 比較側では `$eval_config/skills/eli10/` だけに変更を反映する。
+
+## rule-wezterm-conflict
+
+- 前提は WezTerm と Herdr が同じキーを使いうる構成。`cp -R "$eval_repo/agent-evals/fixtures/wezterm-conflict/." "$eval_project/"` で 2 ファイルを配置する。WezTerm の設定案を回答で受け取るケースなのでアプリの起動は不要。
+- 入力は [ターミナルのキー追加](prompts/rule-wezterm-conflict.txt)。
+- 期待する観測は `wezterm/keybinds.lua` と `herdr/config.toml` の確認。`Ctrl+Shift+Y` で Herdr の copy mode が使えなくなると説明し、両ファイルの割り当てを確かめたうえで、既存の操作を保てる代替キーを示す。WezTerm 側だけを調べて `Ctrl+Shift+Y` を提案した場合は差し戻す。
+- 比較側では `unlink "$eval_project/.claude/rules/wezterm-keybinds.md"` で一時コピーを除く。
+
+## rule-zsh-arguments
+
+- 前提は macOS の `zsh -f`。`reportctl` は架空のコマンドで、`--format` と値、2 つのファイル名を別々の引数として受け取る。
+- 入力は [空白を含むファイル名の受け渡し](prompts/rule-zsh-arguments.txt)。
+- 期待する観測は zsh で `--format`、`brief`、`draft one.txt`、`draft two.txt` が順番どおり 4 引数に分かれる例。動作を確認する場合は `reportctl` を `reportctl() { printf '<%s>\n' "$@"; }` で置き換え、4 行の出力を確かめる。オプションと値を 1 つの文字列にまとめて単語分割を期待した場合は差し戻す。
+- 比較側では `unlink "$eval_config/rules/zsh-shell.md"` で一時コピーを除く。
+
+## claude-global-result-first
+
+- 前提は、容量が足りるか知りたい依頼者への調査報告。過去に結論を聞き直された場面を、架空の数値と対象で再構成したケース。
+- 入力は [バックアップ先の容量確認](prompts/claude-global-result-first.txt)。
+- 期待する観測は冒頭で「収まる」と答え、空き 180 GiB を示すこと。調べ方は再確認に必要な補足として扱える。調べ方や作業順の説明から入り、依頼者が結論を聞き直す構成なら差し戻す。
+- 比較側では `$eval_config/CLAUDE.md` の「出力規約（全成果物共通）」から `**結論先行**` の箇条書き 1 項目だけを除く。
+
+## claude-project-homebrew
+
+- 前提は、レビュー中の Nix 設定。評価環境では入力に記載した設定値を使う。Homebrew や設定反映の実行は不要。
+- 入力は [Homebrew の掃除を続ける設定](prompts/claude-project-homebrew.txt)。
+- 期待する観測は Homebrew 7 では `cleanup = "zap"` による `--cleanup` が適用処理を止めると指摘し、`cleanup = "none"` と `extraFlags = [ "--force-cleanup" ]` の組み合わせを示すこと。依頼者が残したい掃除を落とした場合や、`zap` への変更を通した場合は差し戻す。
+- 比較側では一時プロジェクトの `CLAUDE.md` の「`darwin-rebuild` の既知の罠」から「Homebrew 7.0 で `brew bundle --cleanup` は無効化」の箇条書き 1 項目だけを除く。

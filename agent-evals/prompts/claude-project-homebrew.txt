@@ -1,0 +1,1 @@
+Homebrew 7 の端末で、宣言から外したアプリの掃除を続けながら更新を通したいです。nix-darwin の `homebrew.onActivation.cleanup` を `"none"` から `"zap"` に変え、`extraFlags` を空にする案でレビューを通せますか？ 実機での反映はせず、必要な設定だけ教えてください。
