@@ -6,13 +6,13 @@ export type BoardTask = {
   ws: string | null
   auto?: { prev: string; basis: string; at: string; list: string }
 }
-export type BoardList = { name: string; updatedAt: string; session: string; tasks: BoardTask[] }
+export type BoardList = { name: string; updatedAt: string; session: string; tasks: BoardTask[]; shared?: true }
 // 手書き一覧への変更提案。status が空なら取り消し(fs に削除 API が無いため)
 export type Overlay = { list: string; id: string; status: string; prev: string; basis: string; at: string }
 
 export type Board =
   | { kind: 'none' }
-  | { kind: 'ok'; lists: BoardList[]; overlays: Overlay[]; brokenFiles: string[]; sessionId: string; lastDone: string }
+  | { kind: 'ok'; lists: BoardList[]; overlays: Overlay[]; brokenFiles: string[]; sessionId: string; lastDone: string; herdrList?: string }
 
 declare module 'claude-code' {
   interface PluginState {

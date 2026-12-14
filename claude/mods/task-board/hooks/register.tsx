@@ -40,7 +40,7 @@ const parseList = (name: string, text: string, mtimeMs = 0): BoardList | undefin
       ws: t.ws == null ? null : String(t.ws),
     }))
     const updatedAt = json.updated_at == null ? (mtimeMs > 0 ? new Date(mtimeMs).toISOString() : '') : String(json.updated_at)
-    return { name, updatedAt, session: String(json.session ?? ''), tasks }
+    return { name, updatedAt, session: String(json.session ?? ''), tasks, ...(json.task_board_shared === true ? { shared: true } : {}) }
   } catch {
     return undefined
   }
@@ -77,7 +77,7 @@ const isRetired = (l: BoardList, now: number) => {
 export const scopeLists = (lists: BoardList[], sessionId: string, now = Date.now()) => {
   const short = sessionId.slice(0, 8)
   const mine = short === '' ? [] : lists.filter(l => l.session.includes(short))
-  const shared = lists.filter(l => l.session === '' && !isAutoList(l) && !isRetired(l, now))
+  const shared = lists.filter(l => l.session === '' && !isAutoList(l) && (l.shared || !isRetired(l, now)))
   return { lists: [...mine, ...shared.filter(l => !mine.includes(l))], scoped: mine.length > 0 }
 }
 
@@ -89,7 +89,7 @@ const scopeAll = (lists: BoardList[], sessionId: string) => {
 
 // 会話から推定した status を手書き一覧へ重ねる。手書きの status が提案時(prev)から変わっていれば、人の修正を優先して無視する
 export const applyOverlays = (lists: BoardList[], overlays: Overlay[]): BoardList[] =>
-  lists.map(l => ({
+  lists.map(l => l.shared ? l : ({
     ...l,
     tasks: l.tasks.map(t => {
       const o = overlays.find(x => x.list === l.name && x.id === t.id)
@@ -390,9 +390,17 @@ ${answer}
 
 type Loaded = Awaited<ReturnType<typeof loadBoard>>
 
+const visibleSharedList = async ($: EngineInterface, lists: BoardList[], cwd: string) => {
+  if (!lists.some(l => l.shared)) return undefined
+  const visible = await $.process.run(['task-board', 'visible'], { cwd, timeoutMs: 2000 }).catch(() => undefined)
+  if (visible?.exitCode !== 0) return undefined
+  return lists.find(l => l.shared && visible.stdout.trim() === `${cwd}/${DIR}/${l.name}.json`)?.name
+}
+
 export const runOverlay = async ($: EngineInterface, data: Loaded, hand: BoardList[], answer: string, root: string) => {
-  const applied = applyOverlays(hand, data.overlays)
-  const tasks = hand.flatMap((l, i) =>
+  const privateLists = hand.filter(l => !l.shared)
+  const applied = applyOverlays(privateLists, data.overlays)
+  const tasks = privateLists.flatMap((l, i) =>
     l.tasks.map((t, j) => ({ list: l.name, id: t.id, title: t.title, status: t.status, shown: applied[i]!.tasks[j]!.status })),
   )
   if (tasks.length === 0) return
@@ -479,9 +487,9 @@ const kick = async ($: EngineInterface): Promise<void> => {
     const answer = joinAnswers(batch.answers)
     const data = await loadBoard($, batch.cwd)
     // 現在のセッションの手書き一覧(session 無しの共通一覧を含む)があれば手書きへの提案、無ければ会話から一覧を作る
-    const hand = scopeLists(data.lists.filter(l => !isAutoList(l)), batch.sessionId).lists
+    const hand = scopeLists(data.lists.filter(l => !l.shared && !isAutoList(l)), batch.sessionId).lists
     if (hand.length > 0) await runOverlay($, data, hand, answer, batch.cwd)
-    else await runLegacy($, answer, batch.cwd, batch.sessionId)
+    else if (await visibleSharedList($, data.lists, batch.cwd) === undefined) await runLegacy($, answer, batch.cwd, batch.sessionId)
   } catch {
     // 失敗は黙って捨てる(次のターンでやり直す)
   } finally {
@@ -514,7 +522,8 @@ export const applyStatus = async ($: EngineInterface, c: StatusChange): Promise<
   if (!(await $.fs.list(`${cwd}/${DIR}`).then(() => true, () => false))) return none
   const data = await loadBoard($, cwd)
   const at = new Date().toISOString()
-  const hand = scopeLists(data.lists.filter(l => !isAutoList(l)), sessionId).lists
+  const sharedList = c.list ?? await visibleSharedList($, data.lists, cwd)
+  const hand = scopeLists(data.lists.filter(l => !isAutoList(l) && (!l.shared || l.name === sharedList)), sessionId).lists
   const applied: Ref[] = []
   if (hand.length > 0) {
     const known = hand.flatMap(l => l.tasks.map(t => ({ list: l.name, id: t.id })))
@@ -527,6 +536,13 @@ export const applyStatus = async ($: EngineInterface, c: StatusChange): Promise<
       if (!inScope(l)) continue
       for (const [j, t] of l.tasks.entries()) {
         if (!c.ids.includes(t.id)) continue
+        if (l.shared) {
+          const guard = c.isExplicit ? [] : ['--if-open']
+          const result = await $.process.run(['task-board', 'set', ...guard, '--list', `${cwd}/${DIR}/${l.name}.json`, t.id, c.status], { cwd, timeoutMs: 5000 })
+          if (result.exitCode !== 0) throw new Error(result.stderr.trim())
+          applied.push({ list: l.name, id: t.id })
+          continue
+        }
         const cur = shown[i]!.tasks[j]!
         if (cur.status === c.status || (!c.isExplicit && kindOf(cur) === 'done')) continue
         const o = toOverlay({ list: l.name, id: t.id, status: c.status, basis: c.basis }, t.status, at)
@@ -641,7 +657,7 @@ const registerSidecar = (on: Parameters<Register>[0]) => {
     try {
       return await runTaskSet($, input)
     } catch {
-      return { deny: '一覧の更新に失敗しました。.claude/tasks/ のファイルを直接直してください' }
+      return { deny: '一覧の更新に失敗しました。共有一覧では task-board CLI、その他の一覧では .claude/tasks/ を確認してください' }
     }
   })
 
@@ -702,7 +718,7 @@ export const readBoard = async ($: EngineInterface, prev: DoneTracker) => {
   const after = await $.session.cwd().catch(() => '')
   if (cwd === '' || cwd !== after || data.sessionId === '') return { data, tracker: prev, lastDone: '' }
   // 画面と同じ(overlay 適用後の)status で遷移を見る
-  const tracker = trackDone(prev, `${cwd}\u0000${data.sessionId}`, viewOf(data.lists, data.overlays, data.sessionId).lists)
+  const tracker = trackDone(prev, `${cwd}\u0000${data.sessionId}`, viewOf(data.lists.filter(l => !l.shared), data.overlays, data.sessionId).lists)
   return { data, tracker, lastDone: tracker.last }
 }
 
@@ -725,11 +741,13 @@ export const register: Register = on => {
         const r = await readBoard($, tracker)
         const d = r.data
         tracker = r.tracker
-        key = `${boardKey(d.sessionId, d.listTexts, d.overlayTexts)}\u0004${r.lastDone}`
+        const herdrList = await visibleSharedList($, d.lists, await $.session.cwd())
+        const lists = d.lists.filter(l => !l.shared || l.name === herdrList)
+        key = `${boardKey(d.sessionId, d.listTexts, d.overlayTexts)}\u0004${r.lastDone}\u0004${herdrList ?? ''}`
         board_ =
-          d.entryCount === 0
+          lists.length === 0 && d.brokenFiles.length === 0
             ? { kind: 'none' }
-            : { kind: 'ok', lists: d.lists, overlays: d.overlays, brokenFiles: d.brokenFiles, sessionId: d.sessionId, lastDone: r.lastDone }
+            : { kind: 'ok', lists, overlays: d.overlays, brokenFiles: d.brokenFiles, sessionId: d.sessionId, lastDone: r.lastDone, ...(herdrList === undefined ? {} : { herdrList }) }
       } catch {
         key = ''
         board_ = { kind: 'none' }
@@ -763,7 +781,7 @@ export const register: Register = on => {
     if (e.props.hasSurvey || b.kind !== 'ok' || !Array.isArray(b.lists)) return next(e)
 
     const { Box, Button, Text } = $.ui.resolve(e)
-    const view = viewOf(b.lists, b.overlays, b.sessionId).lists
+    const view = viewOf(b.lists, b.overlays, b.sessionId).lists.filter(l => l.name !== b.herdrList)
     const tasks = allTasks(view)
     if (tasks.length === 0 && b.brokenFiles.length === 0) return next(e)
 

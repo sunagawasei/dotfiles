@@ -19,6 +19,8 @@ bell-features = no-system, no-audio
 # Herdr がタブを管理するため、Ghostty のタブ操作を解除する。
 macos-option-as-alt = true
 keybind = cmd+t=unbind
+# タスク一覧の開閉は Herdr が扱う。
+keybind = cmd+j=csi:106;9u
 # macOS が拾う Ctrl+Tab 系は CSI u で Herdr に渡す。
 keybind = ctrl+tab=csi:9;5u
 keybind = ctrl+shift+tab=csi:9;6u
