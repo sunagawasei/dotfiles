@@ -439,12 +439,11 @@ func TestGhDashIconColorsAreDistinct(t *testing.T) {
 			inIcon = false
 		case inIcon && strings.HasPrefix(line, "            "):
 			trimmed := strings.TrimSpace(line)
-			idx := strings.Index(trimmed, ": ")
-			if idx < 0 {
+			key, rawValue, found := strings.Cut(trimmed, ": ")
+			if !found {
 				continue // a "# ..." comment line, e.g. the unknownrole unwired note
 			}
-			key := trimmed[:idx]
-			value := strings.Trim(strings.TrimSpace(trimmed[idx+2:]), `"`)
+			value := strings.Trim(strings.TrimSpace(rawValue), `"`)
 			colors[key] = value
 		}
 	}

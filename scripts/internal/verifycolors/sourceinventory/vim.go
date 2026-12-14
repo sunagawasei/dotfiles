@@ -78,11 +78,10 @@ func extractVimTemplate(root string, result *Result) error {
 }
 
 func placeholderAfter(attrs, prefix string) (verifycolors.TokenRef, bool) {
-	index := strings.Index(attrs, prefix)
-	if index < 0 {
+	_, rest, found := strings.Cut(attrs, prefix)
+	if !found {
 		return "", false
 	}
-	rest := attrs[index+len(prefix):]
 	if strings.HasPrefix(rest, "NONE") {
 		return "", false
 	}
