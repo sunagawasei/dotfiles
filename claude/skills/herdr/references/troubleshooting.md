@@ -120,3 +120,9 @@ herdr pane run "$PANE" 'テスト指示（1行）' && sleep 2 && herdr pane send
 
 - 相手が `working` のとき、`herdr agent prompt` は `agent_prompted` を返すが、`agent read --source recent-unwrapped` には送った文面がしばらく現れない（`grep` が0件になる）。送信失敗と判断しない
 - 着弾の確認は `--source visible`（または `detection`）で読む。入力欄に送った文面が出ていれば届いている
+
+## 操作元と閉じるワークスペースが同じとき
+
+- 自分のペインを閉じると返信と事後確認が途中で止まる。報告と作業の保存を済ませ、対象外のセッションから照合済みの `workspace_id` を指定して閉じる。
+- 返信後に閉じる場合は、対象ペインから独立した一回限りの処理に、閉鎖と `herdr workspace list`、`herdr agent list` での確認を任せる。結果は閉鎖対象の外に残し、予約時点の報告には予約済みと記す。
+- macOS で `launchctl submit` を使うと、処理の終了後にジョブが再起動することがある。固有のラベルを付け、成功・失敗のどちらでも終了時に `launchctl remove <label>` で解除する。事後に `launchctl list <label>` で登録が消えたことを確認する。
