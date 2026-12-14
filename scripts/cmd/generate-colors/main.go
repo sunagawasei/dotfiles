@@ -277,7 +277,7 @@ func parseEzaStyleSpecs(template string) ([]ezaStyleSpec, error) {
 			seenCodes[spec.completionCode] = true
 		}
 		if fields[4] != "" {
-			for _, extension := range strings.Split(fields[4], ",") {
+			for extension := range strings.SplitSeq(fields[4], ",") {
 				extension = strings.TrimSpace(extension)
 				if !extensionPattern.MatchString(extension) {
 					return nil, fmt.Errorf("eza style spec line %d has invalid extension %q", lineNumber+1, extension)

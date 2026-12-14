@@ -431,7 +431,7 @@ func TestGhDashIconColorsAreDistinct(t *testing.T) {
 
 	colors := make(map[string]string)
 	inIcon := false
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		switch {
 		case strings.TrimRight(line, "\n") == "        icon:":
 			inIcon = true

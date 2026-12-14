@@ -230,7 +230,7 @@ func parseEzaSourceSpecs(template, relative string, startLine int) ([]ezaSourceS
 			if !strings.HasPrefix(spec.path, "file_type.") {
 				return nil, fmt.Errorf("%s:%d: extensions assigned to non-file_type path %q", relative, lineNumber, spec.path)
 			}
-			for _, extension := range strings.Split(fields[4], ",") {
+			for extension := range strings.SplitSeq(fields[4], ",") {
 				extension = strings.TrimSpace(extension)
 				if !ezaExtensionPattern.MatchString(extension) {
 					return nil, fmt.Errorf("%s:%d: invalid zsh completion extension %q", relative, lineNumber, extension)

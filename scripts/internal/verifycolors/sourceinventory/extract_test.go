@@ -1162,7 +1162,7 @@ func TestEzaFileTypeSemanticGroupsUseDistinctColors(t *testing.T) {
 	colors := make(map[string]string)
 	inFileType := false
 	currentClass := ""
-	for _, line := range strings.Split(string(data), "\n") {
+	for line := range strings.SplitSeq(string(data), "\n") {
 		switch {
 		case line == "file_type:":
 			inFileType = true

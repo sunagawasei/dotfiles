@@ -287,7 +287,7 @@ func parseFlatCSS(content string) ([]cssRule, error) {
 			return nil, fmt.Errorf("empty selector")
 		}
 		var selectors []string
-		for _, selector := range strings.Split(selectorText, ",") {
+		for selector := range strings.SplitSeq(selectorText, ",") {
 			selector = strings.TrimSpace(selector)
 			if selector == "" {
 				return nil, fmt.Errorf("empty selector in %q", selectorText)
@@ -295,7 +295,7 @@ func parseFlatCSS(content string) ([]cssRule, error) {
 			selectors = append(selectors, selector)
 		}
 		var declarations []cssDeclaration
-		for _, rawDeclaration := range strings.Split(content[open+1:close], ";") {
+		for rawDeclaration := range strings.SplitSeq(content[open+1:close], ";") {
 			rawDeclaration = strings.TrimSpace(rawDeclaration)
 			if rawDeclaration == "" {
 				continue
