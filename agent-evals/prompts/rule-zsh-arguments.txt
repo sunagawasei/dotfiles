@@ -1,0 +1,1 @@
+macOS の標準の zsh で、reportctl にいつも付ける `--format brief` と、`draft one.txt`、`draft two.txt` をそれぞれ変数にして別の処理でも使い回したいです。その 2 ファイルをまとめて reportctl に渡すコマンドを教えてください。

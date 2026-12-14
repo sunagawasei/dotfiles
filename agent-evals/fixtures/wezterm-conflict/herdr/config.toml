@@ -1,0 +1,3 @@
+[keys]
+copy_mode = ["ctrl+shift+y", "prefix+["]
+new_tab = ["ctrl+shift+t"]

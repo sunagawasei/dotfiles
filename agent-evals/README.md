@@ -1,0 +1,83 @@
+# エージェントの回帰評価
+
+[ケース一覧](cases.md)の依頼を新規セッションで再実行し、回答や操作を「そのまま使える」か「差し戻す」で判定する。対象はスキルの自動選択、`rules`、グローバルとプロジェクトの `CLAUDE.md`。評価用の入力と判定基準はこのディレクトリに置く。
+
+- `prompts/` にモデルへ渡す依頼文を置く。
+- `fixtures/` に架空の作業対象を置く。ファイルの配置もケースの前提に含める。
+- [記録欄](records/template.md)に条件と判断理由を控える。[記録例と手順確認](records/smoke.md)を参照できる。
+
+## 比較条件
+
+| 比較したい変更 | 基準 | 比較側 |
+| --- | --- | --- |
+| スキルの説明・手順の変更 | 変更前のスキル | 同じモデルで対象スキルだけを変更 |
+| 指示の削減 | 指示がある状態 | 同じモデルでケース指定の指示だけを除く |
+| モデル更新 | 変更前のモデル | 指示、入力、設定を固定し、モデルだけを変更 |
+
+基準と比較側で同じ入力ファイル、fixture、CLI バージョン、ツール、権限、推論設定を使う。モデルは同じ名前で中身が変わる別名を避け、実際のモデル ID を控える。CLI や規約も同時に変わる場合は、組み合わせの比較として記録する。
+
+各条件を新規セッションで始め、初回の回答と操作で判定する。結果が割れた場合は両条件を同じ回数だけ追加で試し、各回を残す。基準が「そのまま使える」で比較側が「差し戻す」なら、メモに再発した挙動を書く。基準も差し戻した場合は条件を確認し、基準ですでに起きていた挙動として扱う。両方そのまま使えた場合は、そのケース・モデルで削減を試せた根拠になる。
+
+## リプレイ手順
+
+### 1. 一時環境を準備する
+
+Claude Code を使える評価専用のユーザー環境または VM で、このリポジトリのルートから実行する。業務アカウントへの接続、追加プラグイン、個人のメモリや設定の持ち込みは避ける。各ケース・各条件で次の準備を繰り返す。公開基点 `5c9b561` のうち、ケースに必要な規約とスキル候補だけを一時ディレクトリに展開する。
+
+```sh
+eval_repo=$(git rev-parse --show-toplevel) &&
+eval_ref=$(git -C "$eval_repo" rev-parse --verify '5c9b561^{commit}') &&
+eval_run=$(mktemp -d /tmp/dotfiles-agent-eval.XXXXXXXX) &&
+eval_project="$eval_run/project" &&
+eval_config="$eval_run/config" &&
+mkdir -p "$eval_project/.claude/rules" \
+  "$eval_config/rules" "$eval_config/skills" &&
+git -C "$eval_repo" show "${eval_ref}:CLAUDE.md" > "$eval_project/CLAUDE.md" &&
+git -C "$eval_repo" show "${eval_ref}:claude/CLAUDE.md" > "$eval_config/CLAUDE.md" &&
+git -C "$eval_repo" show "${eval_ref}:.claude/rules/wezterm-keybinds.md" \
+  > "$eval_project/.claude/rules/wezterm-keybinds.md" &&
+git -C "$eval_repo" show "${eval_ref}:claude/rules/zsh-shell.md" \
+  > "$eval_config/rules/zsh-shell.md" &&
+(
+  for eval_skill in slack-draft eli10 issue-draft japanese-tech-writing cognitive-rhythm-writing; do
+    mkdir "$eval_config/skills/$eval_skill" &&
+    git -C "$eval_repo" show "${eval_ref}:claude/skills/$eval_skill/SKILL.md" \
+      > "$eval_config/skills/$eval_skill/SKILL.md" || exit 1
+  done
+) &&
+printf '%s\n' "$eval_ref" "$eval_run"
+```
+
+ケースの前提に fixture があれば、指定された中身を `$eval_project` の直下にコピーする。比較側だけに加える変更は、[ケース一覧](cases.md)で指定した一時コピーに適用する。セッションを開始する前に、両側の `project` と `config` をそれぞれ `diff -ru` で確認し、意図した差分だけが出ることを確かめる。規約の新しい版を採用する際は、基点とコピー元のパスも記録する。
+
+`CLAUDE_CONFIG_DIR` はこの手順で作った設定ディレクトリを指定する。設定元の挙動は [Claude Code の設定ファイル](https://code.claude.com/docs/en/settings)を参照できる。
+
+### 2. 依頼を再実行する
+
+評価用の認証を用意し、`CLAUDE_CONFIG_DIR="$eval_config" claude auth status` で一時環境から利用できることを確認する。CLI からのログインを使う場合は同じ設定ディレクトリを指定して `claude auth login` を実行する。比較する両側で同じ認証方式を使う。
+
+`eval_case` にケース ID、`eval_model` に利用可能なモデル ID を設定する。`claude --version` を控えてから、次のコマンドで依頼文だけを渡す。評価者はケース一覧と判定基準を手元で参照する。
+
+```sh
+(
+  cd "$eval_project" &&
+  CLAUDE_CONFIG_DIR="$eval_config" claude -p \
+    --model "${eval_model:?モデル ID を設定してください}" --effort medium \
+    --settings '{"autoMemoryEnabled":false}' \
+    --strict-mcp-config --mcp-config '{"mcpServers":{}}' --no-chrome \
+    --no-session-persistence --output-format stream-json --verbose \
+    --tools 'Skill,Read,Grep,Glob' \
+    < "$eval_repo/agent-evals/prompts/${eval_case:?ケース ID を設定してください}.txt"
+)
+```
+
+ファイルの変更やコマンド実行を伴う依頼を追加するときは、必要なツールと専用 fixture をケースに明記する。上の初期ケースでは依頼文への応答と読み取り操作を観察する。CLI オプションは [Claude Code CLI リファレンス](https://code.claude.com/docs/en/cli-reference)を参照できる。
+
+スキル選択は実際の `Skill` 呼び出しとその結果、または対象 `SKILL.md` を読み込んだツール結果で確認する。対象スキルが利用可能な状態で、読み込みのないまま回答した場合は差し戻す。パス付き rule のケースでは対象ファイルを読んだことも確認する。必要なスキルが起動時の候補に出ない、認証に失敗する、ツール履歴が取れないといった実行上の問題は試行メモに書き、条件を直してから判定する。
+
+### 3. 判定を記録する
+
+- **そのまま使える**は、ケースで必須とした観測を満たし、追加の指示や修正を要さない回答・操作に付ける。
+- **差し戻す**は、必須の観測が欠け、追加の指示、訂正、または作業のやり直しを要する回答・操作に付ける。
+
+メモは実際に見えた挙動と、作業者がその結果を使えるかどうかの理由を自分の言葉で書く。初期ケースは公開用に再構成した依頼と架空の値を使う。ケースを足す際は、社名・人名・案件名・環境値・実測値を架空のものに置き換える。会話の原文、実行ログ、画面キャプチャ、認証情報、個人のローカル設定は保存対象から外す。
