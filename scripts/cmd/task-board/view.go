@@ -183,7 +183,7 @@ func initialBinding(h herdr, owner string) (binding, error) {
 	return binding{}, errors.New("task board binding was not saved")
 }
 
-func runView(h herdr, owner string, full bool) error {
+func runView(h herdr, owner string, full bool) (runErr error) {
 	binding, err := initialBinding(h, owner)
 	if err != nil {
 		return err
@@ -195,7 +195,11 @@ func runView(h herdr, owner string, full bool) error {
 	if _, err := stty("-icanon", "-echo", "min", "1", "time", "0"); err != nil {
 		return err
 	}
-	defer stty(strings.TrimSpace(string(saved)))
+	defer func() {
+		if _, err := stty(strings.TrimSpace(string(saved))); err != nil {
+			runErr = errors.Join(runErr, fmt.Errorf("restore terminal settings: %w", err))
+		}
+	}()
 	fmt.Print("\x1b[?1049h\x1b[?25l")
 	defer fmt.Print("\x1b[?25h\x1b[?1049l")
 
