@@ -44,6 +44,8 @@ require("scrollbar").setup({
         },
         -- 折り返すウィンドウでは本文に重ならないよう行番号の左に置く。
         placement = { anchor = "NW", gutter = "outer" },
+        -- 全行が収まるときも余白を維持し、つまみだけを隠す。
+        hide_if_all_visible = false,
       },
     },
   },
