@@ -22,6 +22,12 @@ task-board attach --list .claude/tasks/feature.json
 
 概要は `attach` したペインに表示され、その後は一覧の変更を自動で読み直す。既に紐づいている一覧は `task-board visible` で確認できる。
 
+## 概要ペインの高さを確認する
+
+Herdr のクライアントを開いた状態で、`herdr pane layout --pane <概要ペインID>` の `result.layout.panes[].rect.height` を見る。枠を含む高さを確認できる。実際の表示行は `herdr pane read --source visible <概要ペインID>` で確認する。
+
+Herdr 0.8.2 で上下合わせて58行のとき、全件完了時は概要が6行、完了1件以上・未完了6件以上では10行になる。全件完了時の高さには、上ペインを最大90%に収める分割比率の制約が効く。10行のときは、集計、直近の完了1件、未完了5件、省略件数の合計8行と上下の枠が表示される。
+
 ## 既存の一覧を使う
 
 既存の `.claude/tasks/*.json` も `attach` で読める。書き込みを有効にするには、セッションを指定していない手書き一覧を明示的に共有へ切り替える。
