@@ -92,5 +92,8 @@ func readMonthlyLimit(home string) monthlyLimit {
 			return reply.Result.RateLimits.Individual
 		}
 	}
+	if err := scanner.Err(); err != nil {
+		_, _ = fmt.Fprintln(os.Stderr, "agmsg-statusline: reading Codex monthly limit response:", err)
+	}
 	return monthlyLimit{}
 }
