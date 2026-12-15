@@ -73,7 +73,7 @@ require("gitsigns").setup({
   -- その他の基本設定
   attach_to_untracked = true,
   watch_gitdir = { interval = 1000, follow_files = true },
-  sign_priority = 6,
+  sign_priority = 14, -- 診断 (10〜13) と重なっても差分線を左に揃える
   update_debounce = 100,
   status_formatter = nil,
   max_file_length = 40000,
