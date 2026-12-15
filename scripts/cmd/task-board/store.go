@@ -239,43 +239,61 @@ func indexOf(tasks []task, id string) int {
 }
 
 func setStatus(path, id, status string, ifOpen bool) error {
+	return updateBoard(path, func(b *board) (bool, error) { return b.setStatus(id, status, ifOpen) })
+}
+
+func (b *board) addTask(id, title string) (bool, error) {
+	if strings.TrimSpace(id) == "" || strings.TrimSpace(title) == "" {
+		return false, errors.New("task ID and title must not be empty")
+	}
+	if indexOf(b.Tasks, id) != -1 {
+		return false, fmt.Errorf("task %q already exists", id)
+	}
+	fields := emptyFields()
+	put(fields, "id", id)
+	put(fields, "title", title)
+	b.Tasks = append(b.Tasks, task{ID: id, Title: title, Status: "queued", fields: fields})
+	return true, nil
+}
+
+func (b *board) setStatus(id, status string, ifOpen bool) (bool, error) {
 	switch statusWord(status) {
 	case "queued", "waiting", "implementing", "fixing", "running", "done", "merged":
 	default:
-		return fmt.Errorf("unknown task status %q", status)
+		return false, fmt.Errorf("unknown task status %q", status)
 	}
-	return updateBoard(path, func(b *board) (bool, error) {
-		i := indexOf(b.Tasks, id)
-		if i < 0 {
-			return false, fmt.Errorf("task %q not found", id)
-		}
-		t := &b.Tasks[i]
-		if t.Status == status || (ifOpen && kind(t.Status) == "done") {
-			return false, nil
-		}
-		if kind(t.Status) != "done" && kind(status) == "done" {
-			t.CompletedAt = time.Now().UTC()
-		}
-		t.Status = status
-		return true, nil
-	})
+	i := indexOf(b.Tasks, id)
+	if i < 0 {
+		return false, fmt.Errorf("task %q not found", id)
+	}
+	t := &b.Tasks[i]
+	if t.Status == status || (ifOpen && kind(t.Status) == "done") {
+		return false, nil
+	}
+	if kind(t.Status) != "done" && kind(status) == "done" {
+		t.CompletedAt = time.Now().UTC()
+	}
+	t.Status = status
+	return true, nil
 }
 
 func moveTask(path, id string, step int) error {
-	return updateBoard(path, func(b *board) (bool, error) {
-		i := indexOf(b.Tasks, id)
-		if i < 0 {
-			return false, fmt.Errorf("task %q not found", id)
+	return updateBoard(path, func(b *board) (bool, error) { return b.moveTask(id, step) })
+}
+
+func (b *board) moveTask(id string, step int) (bool, error) {
+	i := indexOf(b.Tasks, id)
+	if i < 0 {
+		return false, fmt.Errorf("task %q not found", id)
+	}
+	if kind(b.Tasks[i].Status) != "open" {
+		return false, errors.New("only open tasks can be reordered")
+	}
+	for j := i + step; j >= 0 && j < len(b.Tasks); j += step {
+		if kind(b.Tasks[j].Status) == "open" {
+			b.Tasks[i], b.Tasks[j] = b.Tasks[j], b.Tasks[i]
+			return true, nil
 		}
-		if kind(b.Tasks[i].Status) != "open" {
-			return false, errors.New("only open tasks can be reordered")
-		}
-		for j := i + step; j >= 0 && j < len(b.Tasks); j += step {
-			if kind(b.Tasks[j].Status) == "open" {
-				b.Tasks[i], b.Tasks[j] = b.Tasks[j], b.Tasks[i]
-				return true, nil
-			}
-		}
-		return false, nil
-	})
+	}
+	return false, nil
 }
