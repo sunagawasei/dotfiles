@@ -107,6 +107,14 @@ herdr pane focus --direction left
 '''
 
 [[keys.command]]
+key = "prefix+shift+l"
+type = "popup"
+command = "task-board worklog"
+description = "DAILY で worklog の計測先を確認して切り替える"
+width = "72%"
+height = "72%"
+
+[[keys.command]]
 key = "prefix+g"
 type = "popup"
 command = "lazygit"

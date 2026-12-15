@@ -53,6 +53,7 @@ let
     ./patches/herdr-active-tab-terminal-notifications.patch
     ./patches/herdr-suppress-finished-desktop-notifications.patch
     ./patches/herdr-dot-spaces.patch
+    ./patches/herdr-daily.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

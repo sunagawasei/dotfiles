@@ -15,7 +15,8 @@ task-board set [--if-open] --list FILE ID STATUS
 task-board move --list FILE ID up|down
 task-board toggle|detach|visible [--pane ID]
 task-board connect|wrapup --pane ID --list FILE
-task-board rex [--pane BLOCK]`
+task-board rex [--pane BLOCK]
+task-board worklog`
 
 func inTasksDir(dir string) bool {
 	return filepath.Base(dir) == "tasks" && filepath.Base(filepath.Dir(dir)) == ".claude"
@@ -58,6 +59,9 @@ func run(args []string) (err error) {
 		return errors.New(usage)
 	}
 	command := args[0]
+	if command == "worklog" && len(args) == 1 {
+		return clockPopup()
+	}
 	if command == "help" || command == "--help" || command == "-h" {
 		fmt.Println(usage)
 		return nil

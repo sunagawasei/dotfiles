@@ -4,6 +4,14 @@
 
 エージェント向けの共通手順は [task-board スキル](../../../claude/skills/task-board/SKILL.md) を参照。
 
+## DAILY と worklog
+
+`work-management/.claude/tasks/` の一覧を Herdr で開くと、その概要ペインが DAILY の日付・総数・残件数を通知する。WORKLOG 欄は約15秒ごとに `worklog status --json` から更新する。概要を閉じると約45秒以内に表示が消える。計測は続く。
+
+DAILY の画面で prefix に続けて Shift+L を押す。今日の作業または引き継ぎ先を番号で選び、必要ならタグ ID を入力する。新しい作業は `n`、停止は `s`。確認画面で `yes` を入力すると計測が変わる。空欄で取り消せる。通常の WS 移動は計測に影響しない。
+
+引き継ぎ先の表示には同じサーバーで `herdr workspace report-metadata "$child" --source handoff --token "parentws=$parent"` を使う。両方とも workspace ID を指定する。計測先の ▶ は作業名が一つの WS 名と完全一致したときに付く。WS が増えても左下の計測欄は残る。高さ17行未満または一覧幅16列未満では作業領域を優先して計測欄を省く。
+
 ## 一覧を開く
 
 Herdr の作業ペインで、対象のリポジトリや worktree のディレクトリから実行する。

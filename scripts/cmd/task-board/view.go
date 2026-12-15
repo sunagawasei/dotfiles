@@ -225,10 +225,32 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 	var previous map[string]task
 	type stripSize struct{ rows, cols, wanted int }
 	var sized stripSize
+	var daily chan string
+	if !full && isDailyBoard(binding.Path) {
+		daily = make(chan string, 1)
+		defer close(daily)
+		go h.watchDaily(binding, daily)
+	}
+	var lastSummary string
+	var lastReport time.Time
 	reload := func() {
 		rows, cols := terminalSize()
 		var lines []string
 		b, err = loadBoard(binding.Path)
+		if daily != nil {
+			summary := "tasks unavailable"
+			if err == nil {
+				done, _, _ := splitTasks(b.Tasks)
+				summary = fmt.Sprintf("%02d tasks · %d left", len(b.Tasks), len(b.Tasks)-len(done))
+			}
+			if summary != lastSummary || time.Since(lastReport) >= 15*time.Second {
+				select {
+				case daily <- summary:
+					lastSummary, lastReport = summary, time.Now()
+				default:
+				}
+			}
+		}
 		if err != nil {
 			lines = []string{terminalText("  "+err.Error(), cols)}
 		} else {

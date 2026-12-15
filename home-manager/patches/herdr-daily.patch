@@ -1,0 +1,554 @@
+diff --git a/src/app/actions.rs b/src/app/actions.rs
+index ab36e3bf..fe5d0dff 100644
+--- a/src/app/actions.rs
++++ b/src/app/actions.rs
+@@ -1241,8 +1241,10 @@ impl AppState {
+             return;
+         }
+ 
+-        if target_entry_idx < self.workspace_scroll {
+-            self.workspace_scroll = target_entry_idx;
++        if target_entry_idx <= self.workspace_scroll {
++            let pinned = cards.first().is_some_and(|card| card.visible_position == 0)
++                && self.workspace_scroll > 0;
++            self.workspace_scroll = target_entry_idx.saturating_sub(usize::from(pinned));
+             return;
+         }
+ 
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 653fbc17..c7e908b7 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -224,12 +224,70 @@ fn workspace_row_height(app: &AppState, ws: &crate::workspace::Workspace, indent
+     .min(u16::MAX as usize) as u16
+ }
+ 
++const DOT_DIGITS: [[&str; 10]; 2] = [
++    [
++        "⡎⡩⡆",
++        "⠐⡇⠀",
++        "⠊⢉⠆",
++        "⢉⣉⠆",
++        "⡠⢺⠀",
++        "⣏⣉⠁",
++        "⣎⣉⠀",
++        "⠉⡩⠃",
++        "⢎⣉⠆",
++        "⢎⣉⡆",
++    ],
++    [
++        "⠫⠤⠃",
++        "⠠⠧⠀",
++        "⠴⠥⠄",
++        "⠤⠤⠃",
++        "⠉⠹⠁",
++        "⠤⠤⠃",
++        "⠣⠤⠃",
++        "⠸⠀⠀",
++        "⠣⠤⠃",
++        "⠠⠤⠃",
++    ],
++];
++
++fn daily_root(app: &AppState) -> Option<usize> {
++    if !app.dot_spaces {
++        return None;
++    }
++    app.workspaces.iter().position(|w| {
++        !w.worktree_space().is_some_and(|s| s.is_linked_worktree)
++            && w.metadata_tokens.values().contains_key("daily")
++    })
++}
++
++fn daily_footer(app: &AppState, area: Rect) -> u16 {
++    if area.width >= 16 && area.height >= 17 && daily_root(app).is_some() {
++        5
++    } else {
++        0
++    }
++}
++
++fn daily_pinned(app: &AppState, body: Rect) -> bool {
++    body.height >= 9 && app.sidebar_spaces.row_gap < 3 && daily_root(app).is_some()
++}
++
+ fn workspace_row_height_in_body(
+     app: &AppState,
+     workspace: &crate::workspace::Workspace,
+     indented: bool,
+     body_height: u16,
+ ) -> u16 {
++    if app.dot_spaces {
++        let meta = workspace.metadata_tokens.values();
++        if meta.contains_key("daily") {
++            return 3.min(body_height);
++        }
++        if meta.contains_key("parentws") && daily_root(app).is_some() {
++            return 2.min(body_height);
++        }
++    }
+     let base = workspace_row_height(app, workspace, indented);
+     if app.dot_spaces && app.workspaces.len() <= 2 && body_height >= 12 && !indented {
+         base.saturating_add(2).min(body_height)
+@@ -320,7 +378,7 @@ pub(crate) fn next_entry_is_indented_workspace(entries: &[WorkspaceListEntry], i
+ 
+ pub(crate) fn normalized_workspace_scroll(app: &AppState, area: Rect, requested: usize) -> usize {
+     let ws_area = workspace_list_rect(area, app.visible_sidebar_split());
+-    let body = workspace_list_body_rect(ws_area, false);
++    let body = workspace_list_body_rect(app, ws_area, false);
+     if body.height == 0 {
+         return requested;
+     }
+@@ -440,6 +498,38 @@ fn workspace_list_entries_inner(app: &AppState, force_expanded: bool) -> Vec<Wor
+             }
+         }
+     }
++    if let Some(root) = daily_root(app) {
++        let id = &app.workspaces[root].id;
++        if let Some(pos) = entries
++            .iter()
++            .position(|WorkspaceListEntry::Workspace { ws_idx, .. }| *ws_idx == root)
++        {
++            let daily = entries.remove(pos);
++            // Keep existing worktree families together while gathering direct handoffs.
++            let mut families: Vec<Vec<WorkspaceListEntry>> = Vec::new();
++            for entry in entries {
++                let WorkspaceListEntry::Workspace { indented, .. } = &entry;
++                if !indented || families.is_empty() {
++                    families.push(Vec::new());
++                }
++                families.last_mut().unwrap().push(entry);
++            }
++            families.sort_by_key(|group| {
++                !group
++                    .iter()
++                    .any(|WorkspaceListEntry::Workspace { ws_idx, .. }| {
++                        app.workspaces[*ws_idx]
++                            .metadata_tokens
++                            .values()
++                            .get("parentws")
++                            == Some(id)
++                    })
++            });
++            entries = std::iter::once(daily)
++                .chain(families.into_iter().flatten())
++                .collect();
++        }
++    }
+     entries
+ }
+ 
+@@ -448,20 +538,22 @@ pub(crate) fn workspace_list_rect(area: Rect, split_ratio: f32) -> Rect {
+     ws_area
+ }
+ 
+-pub(crate) fn workspace_list_body_rect(area: Rect, has_scrollbar: bool) -> Rect {
++pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar: bool) -> Rect {
+     if area.width == 0 || area.height <= WORKSPACE_SECTION_HEADER_ROWS {
+         return Rect::default();
+     }
+ 
+     let body_y = area.y.saturating_add(WORKSPACE_SECTION_HEADER_ROWS);
+     let footer_y = area.y + area.height.saturating_sub(1);
+-    let body_height = footer_y.saturating_sub(body_y);
++    let body_height = footer_y
++        .saturating_sub(body_y)
++        .saturating_sub(daily_footer(app, area));
+     let body_width = area.width.saturating_sub(u16::from(has_scrollbar));
+     Rect::new(area.x, body_y, body_width, body_height)
+ }
+ 
+ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> usize {
+-    let body = workspace_list_body_rect(area, false);
++    let body = workspace_list_body_rect(app, area, false);
+     if body.width == 0 || body.height == 0 {
+         return 0;
+     }
+@@ -469,7 +561,14 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
+     let mut used_rows = 0u16;
+     let mut visible = 0usize;
+     let entries = workspace_list_entries(app);
+-    for (entry_idx, entry) in entries.iter().enumerate().skip(scroll) {
++    let pin = daily_pinned(app, body);
++    for (entry_idx, entry) in entries.iter().enumerate().filter(|(i, _)| {
++        if pin {
++            *i == 0 || *i > scroll
++        } else {
++            *i >= scroll
++        }
++    }) {
+         let (row_height, gap) = match entry {
+             WorkspaceListEntry::Workspace { ws_idx, indented } => {
+                 let Some(ws) = app.workspaces.get(*ws_idx) else {
+@@ -492,11 +591,18 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
+ }
+ 
+ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+-    let body = workspace_list_body_rect(area, false);
++    let body = workspace_list_body_rect(app, area, false);
+     let entries = workspace_list_entries(app);
+     let mut used_rows = 0u16;
+     let mut start = entries.len();
++    let pin = daily_pinned(app, body);
++    if pin {
++        used_rows = 3 + workspace_entry_gap(app, &entries, 0);
++    }
+     for (entry_idx, entry) in entries.iter().enumerate().rev() {
++        if pin && entry_idx == 0 {
++            break;
++        }
+         let WorkspaceListEntry::Workspace { ws_idx, indented } = entry;
+         let Some(workspace) = app.workspaces.get(*ws_idx) else {
+             continue;
+@@ -510,7 +616,9 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+         used_rows = used_rows.saturating_add(needed);
+         start = entry_idx;
+     }
+-    start.min(entries.len().saturating_sub(1))
++    start
++        .min(entries.len().saturating_sub(1))
++        .saturating_sub(usize::from(pin))
+ }
+ 
+ pub(crate) fn workspace_list_scroll_metrics(
+@@ -530,7 +638,7 @@ pub(crate) fn workspace_list_scroll_metrics(
+ 
+ pub(crate) fn workspace_list_scrollbar_rect(app: &AppState, area: Rect) -> Option<Rect> {
+     let metrics = workspace_list_scroll_metrics(app, area);
+-    let body = workspace_list_body_rect(area, true);
++    let body = workspace_list_body_rect(app, area, true);
+     (should_show_scrollbar(metrics) && body.width > 0 && body.height > 0).then_some(Rect::new(
+         area.x + area.width.saturating_sub(1),
+         body.y,
+@@ -673,19 +781,30 @@ pub(crate) fn compute_workspace_list_areas(
+     }
+ 
+     let metrics = workspace_list_scroll_metrics(app, ws_area);
+-    let body = workspace_list_body_rect(ws_area, should_show_scrollbar(metrics));
++    let body = workspace_list_body_rect(app, ws_area, should_show_scrollbar(metrics));
+     if body.width == 0 || body.height == 0 {
+         return (Vec::new(), Vec::new());
+     }
+ 
+-    let scroll = app.workspace_scroll;
++    let scroll = if daily_root(app).is_some() {
++        app.workspace_scroll.min(metrics.max_offset_from_bottom)
++    } else {
++        app.workspace_scroll
++    };
+     let mut row_y = body.y;
+     let body_bottom = body.y + body.height;
+     let mut cards = Vec::new();
+     let headers = Vec::new();
+ 
+     let entries = workspace_list_entries(app);
+-    for (entry_idx, entry) in entries.iter().enumerate().skip(scroll) {
++    let pin = daily_pinned(app, body);
++    for (entry_idx, entry) in entries.iter().enumerate().filter(|(i, _)| {
++        if pin {
++            *i == 0 || *i > scroll
++        } else {
++            *i >= scroll
++        }
++    }) {
+         match entry {
+             WorkspaceListEntry::Workspace { ws_idx, indented } => {
+                 let Some(ws) = app.workspaces.get(*ws_idx) else {
+@@ -1239,7 +1358,46 @@ fn render_workspace_list(
+         _ => None,
+     };
+ 
+-    let list_bottom = area.y + area.height.saturating_sub(1);
++    let root = daily_root(app);
++    let reserve = daily_footer(app, area);
++    let list_bottom = area.y + area.height.saturating_sub(1 + reserve);
++    if let Some(daily) = root.filter(|_| reserve > 0) {
++        let values = app.workspaces[daily].metadata_tokens.values();
++        let get = |key: &str| values.get(key).map(String::as_str).unwrap_or("—");
++        let buf = frame.buffer_mut();
++        let x = area.x + 1;
++        let width = area.width as usize - 2;
++        let dim = Style::default().fg(p.overlay0);
++        let text = Style::default().fg(p.text);
++        buf.set_stringn(
++            x,
++            list_bottom,
++            "✣ WORKLOG",
++            width,
++            text.add_modifier(Modifier::BOLD),
++        );
++        let elapsed = get("elapsed");
++        let time_width = display_width(elapsed).min(7);
++        buf.set_stringn(
++            x,
++            list_bottom + 1,
++            truncate_end(get("project"), width - time_width - 1),
++            width - time_width - 1,
++            text,
++        );
++        buf.set_stringn(
++            x + (width - time_width) as u16,
++            list_bottom + 1,
++            elapsed,
++            time_width,
++            Style::default().fg(p.mauve),
++        );
++        buf.set_stringn(x, list_bottom + 2, "TODAY", width, dim);
++        let total = get("today");
++        let n = display_width(total).min(7);
++        buf.set_stringn(x + (width - n) as u16, list_bottom + 2, total, n, text);
++        buf.set_stringn(x, list_bottom + 3, "[prefix L] worklog", width, dim);
++    }
+     if app.dot_spaces && area.width >= 24 && area.height >= 2 {
+         let count = format!("{:02}", app.workspaces.len());
+         for (line, word) in ["⢎⣉⠁⣏⣉⠆⣎⣉⡆⡎⠉⠁⣏⣉⠁⢎⣉⠁", "⠤⠤⠃⠇⠀⠀⠇⠀⠇⠣⠤⠄⠧⠤⠄⠤⠤⠃"]
+@@ -1349,6 +1507,124 @@ fn render_workspace_list(
+             p.overlay0
+         });
+         let token_values = ws.metadata_tokens.values();
++        if let Some(daily) = root {
++            let meta = app.workspaces[daily].metadata_tokens.values();
++            let child = token_values.get("parentws") == Some(&app.workspaces[daily].id);
++            if (daily == i || child) && card.rect.width >= 14 && !card.indented {
++                let x = card.rect.x;
++                let w = card.rect.width as usize;
++                let buf = frame.buffer_mut();
++                let dim = Style::default().fg(p.overlay0);
++                let linked = entries.iter().skip(card.visible_position + 1).any(
++                    |WorkspaceListEntry::Workspace { ws_idx, .. }| {
++                        app.workspaces[*ws_idx]
++                            .metadata_tokens
++                            .values()
++                            .get("parentws")
++                            == Some(&app.workspaces[daily].id)
++                    },
++                );
++                let link = if !child {
++                    ""
++                } else if linked {
++                    "├─"
++                } else {
++                    "└─"
++                };
++                let prefix = format!("{link}{:02} ", card.visible_position + 1);
++                let id = card.visible_position + 1;
++                let pixel = w >= 22 && row_height >= 2 && id < 100;
++                let start = if pixel {
++                    display_width(link) + 7
++                } else {
++                    display_width(&prefix)
++                };
++                let label = if child {
++                    display_label.as_str()
++                } else {
++                    "DAILY"
++                };
++                let mark = if meta.get("timedws") == Some(&ws.id) {
++                    "▶"
++                } else if previous {
++                    "↩"
++                } else if is_active {
++                    "▨"
++                } else {
++                    ""
++                };
++                if pixel {
++                    buf.set_string(x, row_y, link, dim);
++                    for (j, d) in DOT_DIGITS.iter().enumerate() {
++                        buf.set_string(
++                            x + display_width(link) as u16,
++                            row_y + j as u16,
++                            format!("{}{}", d[id / 10], d[id % 10]),
++                            number_style,
++                        );
++                    }
++                } else {
++                    buf.set_stringn(x, row_y, &prefix, w, number_style);
++                }
++                buf.set_stringn(
++                    x + start as u16,
++                    row_y,
++                    truncate_end(label, w - start - 2),
++                    w - start - 2,
++                    name_style,
++                );
++                buf.set_stringn(
++                    x + card.rect.width - 2,
++                    row_y,
++                    mark,
++                    1,
++                    Style::default().fg(p.accent),
++                );
++                if row_height >= 2 {
++                    if child {
++                        let agent = ws
++                            .tabs
++                            .get(ws.active_tab)
++                            .and_then(|tab| {
++                                tab.panes
++                                    .values()
++                                    .filter_map(|pane| {
++                                        app.terminals.get(&pane.attached_terminal_id)
++                                    })
++                                    .filter_map(|t| t.effective_agent_label())
++                                    .min()
++                            })
++                            .unwrap_or("term");
++                        if linked {
++                            buf.set_string(x, row_y + 1, "│", dim);
++                        }
++                        buf.set_stringn(x + start as u16, row_y + 1, state_icon.0, 2, state_icon.1);
++                        buf.set_stringn(x + start as u16 + 2, row_y + 1, agent, w - start - 2, dim);
++                    } else {
++                        let date = meta.get("daily").map(String::as_str).unwrap_or_default();
++                        buf.set_stringn(
++                            x + start as u16,
++                            row_y + 1,
++                            format!("{date} 業務管理"),
++                            w - start,
++                            name_style,
++                        );
++                    }
++                }
++                if !child && row_height >= 3 {
++                    if let Some(summary) = meta.get("daytasks") {
++                        buf.set_stringn(x + 3, row_y + 2, summary, w - 3, dim);
++                    }
++                }
++                if let Some((_, collapsed)) = parent_group {
++                    frame.render_widget(
++                        Paragraph::new(if collapsed { "▸" } else { "▾" }),
++                        workspace_group_chevron_rect(card),
++                    );
++                }
++                continue;
++            }
++        }
+         let rows = tokens::space_rows(
+             &app.sidebar_spaces,
+             SpaceTokenContext {
+@@ -1373,33 +1649,8 @@ fn render_workspace_list(
+             let buf = frame.buffer_mut();
+             let x = card.rect.x;
+             let w = card.rect.width as usize;
+-            let digits = [
+-                [
+-                    "⡎⡩⡆",
+-                    "⠐⡇⠀",
+-                    "⠊⢉⠆",
+-                    "⢉⣉⠆",
+-                    "⡠⢺⠀",
+-                    "⣏⣉⠁",
+-                    "⣎⣉⠀",
+-                    "⠉⡩⠃",
+-                    "⢎⣉⠆",
+-                    "⢎⣉⡆",
+-                ],
+-                [
+-                    "⠫⠤⠃",
+-                    "⠠⠧⠀",
+-                    "⠴⠥⠄",
+-                    "⠤⠤⠃",
+-                    "⠉⠹⠁",
+-                    "⠤⠤⠃",
+-                    "⠣⠤⠃",
+-                    "⠸⠀⠀",
+-                    "⠣⠤⠃",
+-                    "⠠⠤⠃",
+-                ],
+-            ];
+-            for (j, alphabet) in digits.iter().enumerate() {
++
++            for (j, alphabet) in DOT_DIGITS.iter().enumerate() {
+                 let y = row_y + j as u16;
+                 let id = card.visible_position + 1;
+                 buf.set_string(
+@@ -1537,7 +1788,7 @@ fn render_workspace_list(
+         let buf = frame.buffer_mut();
+         let dim = Style::default().fg(p.overlay0).add_modifier(Modifier::DIM);
+         let width = area.width as usize - 2;
+-        if end.saturating_sub(start) >= 4 && app.workspaces.len() > 2 {
++        if root.is_none() && end.saturating_sub(start) >= 4 && app.workspaces.len() > 2 {
+             if let Some((idx, ws)) = app
+                 .active
+                 .and_then(|i| app.workspaces.get(i).map(|w| (i, w)))
+@@ -2305,7 +2556,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         app.sidebar_spaces.rows = vec![vec![crate::config::SpaceSidebarToken::Workspace]; 6];
+         let area = Rect::new(0, 0, 20, 10);
+         let workspace_area = workspace_list_rect(area, app.sidebar_section_split);
+-        let body = workspace_list_body_rect(workspace_area, false);
++        let body = workspace_list_body_rect(&app, workspace_area, false);
+ 
+         let metrics = workspace_list_scroll_metrics(&app, workspace_area);
+         let (cards, _) = compute_workspace_list_areas(&app, area);
+@@ -2923,6 +3174,70 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         ws
+     }
+ 
++    #[test]
++    fn daily_sidebar_keeps_handoffs_and_clock_separate() {
++        let mut app = AppState::test_new();
++        app.dot_spaces = true;
++        app.workspaces = (0..11)
++            .map(|i| Workspace::test_new(&format!("ws{i}")))
++            .collect();
++        for (i, ws) in app.workspaces.iter_mut().enumerate() {
++            ws.id = format!("test{i}");
++        }
++        app.workspaces[2].metadata_tokens.patch(
++            std::collections::HashMap::from([
++                ("daily".into(), Some("12/16".into())),
++                ("daytasks".into(), Some("08 tasks · 5 left".into())),
++                ("project".into(), Some("CCR".into())),
++                ("elapsed".into(), Some("1:42".into())),
++                ("today".into(), Some("5:23".into())),
++            ]),
++            None,
++            std::time::Instant::now(),
++        );
++        app.workspaces[4].metadata_tokens.patch(
++            std::collections::HashMap::from([("parentws".into(), Some("test2".into()))]),
++            None,
++            std::time::Instant::now(),
++        );
++        app.ensure_test_terminals();
++        for scroll in [0, 1, 9] {
++            app.workspace_scroll = scroll;
++            let area = Rect::new(0, 0, 26, 23);
++            app.view.workspace_card_areas = compute_workspace_card_areas(&app, area);
++            let cards = &app.view.workspace_card_areas;
++            assert_eq!(cards[0].ws_idx, 2);
++            if scroll == 0 {
++                assert_eq!(cards[1].ws_idx, 4);
++            }
++            if scroll == 9 {
++                assert_eq!(cards.last().unwrap().ws_idx, 10);
++            }
++            assert!(cards.last().unwrap().rect.bottom() <= 17);
++            let mut term = Terminal::new(TestBackend::new(26, 23)).unwrap();
++            term.draw(|frame| {
++                render_workspace_list(
++                    &app,
++                    &TerminalRuntimeRegistry::new(),
++                    frame,
++                    workspace_list_rect(area, 1.0),
++                    false,
++                )
++            })
++            .unwrap();
++            let content: String = term
++                .backend()
++                .buffer()
++                .content
++                .iter()
++                .map(|c| c.symbol())
++                .collect();
++            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "5:23"] {
++                assert!(content.contains(text), "{content}");
++            }
++        }
++    }
++
+     #[test]
+     fn dot_spaces_render_without_agent_section() {
+         let config: crate::config::Config=toml::from_str("[ui]\ndot_spaces = true\n[ui.sidebar.spaces]\nrows = [[\"state_icon\",\"workspace\"],[\"$dir\",\"branch\",\"git_status\"]]").unwrap();
