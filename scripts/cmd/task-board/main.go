@@ -14,7 +14,8 @@ const usage = `task-board init|share|attach --list FILE
 task-board add --list FILE ID TITLE
 task-board set [--if-open] --list FILE ID STATUS
 task-board move --list FILE ID up|down
-task-board toggle|detach`
+task-board toggle|detach|visible [--pane ID]
+task-board connect|wrapup --pane ID --list FILE`
 
 func inTasksDir(dir string) bool {
 	return filepath.Base(dir) == "tasks" && filepath.Base(filepath.Dir(dir)) == ".claude"
@@ -76,11 +77,23 @@ func run(args []string) error {
 		return err
 	}
 	rest := flags.Args()
-	expected, ok := map[string]int{"init": 0, "share": 0, "attach": 0, "add": 2, "set": 2, "move": 2}[command]
+	expected, ok := map[string]int{"connect": 0, "wrapup": 0, "init": 0, "share": 0, "attach": 0, "add": 2, "set": 2, "move": 2}[command]
 	if !ok || len(rest) != expected {
 		return errors.New(usage)
 	}
 	switch command {
+	case "connect", "wrapup":
+		if *pane == "" {
+			return errors.New("command requires --pane")
+		}
+		h, err := newHerdr()
+		if err != nil {
+			return err
+		}
+		if command == "connect" {
+			return h.connect(*pane, path)
+		}
+		return h.wrapup(*pane, path)
 	case "init":
 		if autoList(listName(path)) {
 			return errors.New("auto lists are reserved for Claude Code sessions")

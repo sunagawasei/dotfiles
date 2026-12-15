@@ -7,16 +7,27 @@ description: Track a multi-step task or update a shared task list for Claude Cod
 
 ## 一覧を特定する
 
-- 依頼で指定された一覧を使う。指定がなければ、`task-board visible` で作業ペインに接続された一覧を確認し、同じ作業のときに引き継ぐ。
-- 新しい作業を追跡するときは、対象のリポジトリまたは worktree に、作業内容が分かる名前で一覧を作る。
+1. 依頼で指定された一覧を優先する。Herdr の作業ペインとサーバーを特定し、`herdr pane get "$owner"` とレイアウトで作業内容を照合する。環境に `HERDR_ACTIVE_PANE_ID` と `HERDR_PANE_ID` がなく `run this from a Herdr pane` が出た場合も、Herdr スキルで実際の作業ペインを特定する。フォーカスだけで推測しない。特定できなければ一覧の記録だけ進め、未接続と報告する。
+2. `task-board visible --pane "$owner"` で接続先を確認する。同じ作業なら引き継ぎ、別作業なら切り替えの明示依頼がない限り保持する。概要が閉じている場合も全件タブが残り得る。通信エラーを未接続と扱わない。
+3. 作業ごとに一意な一覧を選ぶ。以下の各操作は**別々に実行**する。既存の一覧は今回のものと確認してから読み、一覧がなければ init、ID がなければ add、着手前なら set だけを行う。既存 ID のタイトルが異なる場合は停止する。already exists でも保存内容を再確認し、完了や待機を上書きしない。
 
 ```sh
 task-board init --list .claude/tasks/feature.json
 task-board add --list .claude/tasks/feature.json T1 '入力を検証する'
-task-board attach --list .claude/tasks/feature.json
+task-board set --list .claude/tasks/feature.json T1 implementing
 ```
 
-Herdr の作業ペインが特定できる場合に `attach` する。呼び出し元のペイン情報がない場合は、Herdr スキルの手順で実際の作業ペインを照合し、`attach --pane <ペインID> --list <一覧>` を使う。作業ペインに別の一覧が接続されている場合は、その一覧の切り替えを依頼されたときに `detach` と `attach` を実行する。
+## 表示を確認する
+
+作業ペイン ID を owner、一覧の絶対パスを list として、接続だけを独立して実行する。Herdr の接続先は照合したサーバーに固定する。
+
+```sh
+go -C ~/.config/scripts run ./cmd/task-board connect --pane "$owner" --list "$list"
+```
+
+- 接続用の状態ディレクトリ (既定は `~/.local/state/task-board`) の lock で operation not permitted が出たら、同じサーバー・ペイン・一覧で上のコマンドだけを昇格して再実行する。init、add、set は繰り返さない。ロックを削除しない。
+- connect は配備済み CLI の attach と visible を実行し、一覧のパス、概要プロセス、表示中の集計行を確認する。出力された概要 ID で `herdr pane read --source visible "$strip"` を読み、表示対象のタスクと件数を照合する。作業ペイン ID、一覧の絶対パス、サーバー、今回専用か共有中かを終了時まで保持する。
+- タイムアウト時も接続済みの場合がある。同じ connect で再確認し、確認できなければ未確認と報告する。別の一覧への付け替えや強制終了はしない。
 
 ## 状態を更新する
 
