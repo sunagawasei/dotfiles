@@ -2,7 +2,7 @@
 let
   user = config.home.username;
   # レイアウトを切り替えた後に枠の幅を再設定する。しないと、ゆっくり切り替えたとき枠が前のレイアウトの幅で残る
-  setLayout = mode: "${rift}/bin/rift-cli execute workspace set-layout ${mode}; sleep 0.5; ${pkgs.jankyborders}/bin/borders width=6.0";
+  setLayout = mode: "${rift}/bin/rift-cli execute workspace set-layout ${mode}; sleep 0.5; ${pkgs.jankyborders}/bin/borders width=3.0";
 in
 {
   home.packages = [ rift ];
@@ -23,16 +23,16 @@ in
     [settings.ui.mission_control]
     enabled = true
 
-    # フォーカス枠(JankyBorders, 太さ6)は窓の外側に描かれるので、隙間を枠と同じ6にして4辺の太さを揃える
+    # 窓の外側にフォーカス枠が描かれても壁紙が見えるようにする
     [settings.layout.gaps.outer]
-    top = 6
-    left = 6
-    bottom = 6
-    right = 6
+    top = 16
+    left = 16
+    bottom = 16
+    right = 16
 
     [settings.layout.gaps.inner]
-    horizontal = 6
-    vertical = 6
+    horizontal = 16
+    vertical = 16
 
     # 既定の true だと traditional から scrolling へ切り替えても各窓の幅を保ち、見た目が変わらない
     [settings.layout.scrolling]
