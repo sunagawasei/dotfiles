@@ -44,8 +44,8 @@ local function choose_action(task)
     { id = "waiting", title = "4  待機中" },
   }
   if task.open then
-    table.insert(items, { id = "up", title = "↑  上へ移動" })
-    table.insert(items, { id = "down", title = "↓  下へ移動" })
+    table.insert(items, { id = "up", title = "5  上へ移動" })
+    table.insert(items, { id = "down", title = "6  下へ移動" })
   end
   local action = rex.ui.pick { title = task.title, items = items }
   if action == "waiting" then
@@ -64,9 +64,9 @@ function M.open(ctx)
   while true do
     local items = {}
     for i, task in ipairs(view.tasks) do
-      items[i] = { id = tostring(i), title = task.title, subtitle = task.id .. "  " .. task.status }
+      items[i] = { id = tostring(i), title = task.mark .. " " .. task.title, subtitle = task.id .. "  " .. task.status }
     end
-    table.insert(items, { id = "add", title = "＋ タスクを追加" })
+    table.insert(items, { id = "add", title = "[+] タスクを追加" })
     local choice = rex.ui.pick { title = view.summary, placeholder = "タスクを検索", items = items }
     if not choice then return end
     if choice == "add" then

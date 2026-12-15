@@ -63,6 +63,7 @@ func fileExists(path string) bool {
 type rexBinding struct{ Path, Original, Label string }
 
 type rexItem struct {
+	Mark   string `json:"mark"`
 	ID     string `json:"id"`
 	Title  string `json:"title"`
 	Status string `json:"status"`
@@ -80,22 +81,30 @@ func boardView(path string, b board) rexView {
 	rows := append(append(active, open...), done...)
 	v := rexView{Tasks: make([]rexItem, 0, len(rows))}
 	for _, t := range rows {
-		v.Tasks = append(v.Tasks, rexItem{ID: t.ID, Title: terminalText(t.Title, 160), Status: terminalText(t.Status, 100), Open: kind(t.Status) == "open"})
+		state := kind(t.Status)
+		mark := "[ ]"
+		switch {
+		case state == "done":
+			mark = "[x]"
+		case state == "active":
+			mark = "[>]"
+		case statusWord(t.Status) == "waiting":
+			mark = "[~]"
+		}
+		v.Tasks = append(v.Tasks, rexItem{
+			Mark: mark, ID: t.ID, Title: terminalText(t.Title, 160),
+			Status: terminalText(t.Status, 100), Open: state == "open",
+		})
 	}
-	title := "全件完了"
+	title := "done"
 	switch {
 	case len(rows) == 0:
-		title = "タスクなし"
-	case len(active) > 0:
-		title = "▶ " + rows[0].Title
-	case len(open) > 0:
-		title = "次 " + rows[0].Title
-		if statusWord(rows[0].Status) == "waiting" {
-			title = "待機 " + rows[0].Title
-		}
+		title = "empty"
+	case len(active)+len(open) > 0:
+		title = v.Tasks[0].Mark + " " + rows[0].Title
 	}
 	label := []rune(terminalText(title, 60))
-	v.Summary = fmt.Sprintf("%d/%d · %s", len(done), len(rows), string(label[:min(80, len(label))]))
+	v.Summary = fmt.Sprintf("[%d/%d] %s", len(done), len(rows), string(label[:min(80, len(label))]))
 	raw, _ := json.Marshal(b.Tasks)
 	v.Revision = fmt.Sprintf("%x", sha256.Sum256(append([]byte(path+"\x00"), raw...)))
 	return v
