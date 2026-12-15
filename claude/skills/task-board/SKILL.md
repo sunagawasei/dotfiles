@@ -1,9 +1,11 @@
 ---
 name: task-board
-description: Track a multi-step task or update a shared task list for Claude Code, Codex, or Cursor Agent with the task-board CLI. Use when recording progress, handing over a tracked task, or showing the task board in Herdr.
+description: Show a task list by default from the start of work in every project, including single-step tasks. Use the task-board CLI to track progress, share tasks, and display the list in Herdr for Claude Code, Codex, or Cursor Agent.
 ---
 
 # タスク進捗
+
+原則として単発の作業でも着手時に一覧を表示し、節目と完了時に更新する。Herdr に表示できない場合は会話内に一覧を示す。
 
 ## 一覧を特定する
 
