@@ -24,6 +24,31 @@ dotfiles 自体は `AGENTS.md → CLAUDE.md` でプロジェクト規約を共�
 
 規約は各 CLI の入口から既存の正本を参照する。CLAUDE.md 内の Claude Code 専用の委譲や、Codex の AGENTS.md 内の固有設定まで他ツールに適用しない。リンクの存在、スキル候補への表示、実際の読み込みは別々に確認する。
 
+### Cursor Agent の agmsg
+
+共有の `~/.agents/skills/agmsg/SKILL.md` は Codex 用のため、Cursor 用の手順は agmsg のインストール時と更新時に次の Bash コマンドで生成する。
+初回は出力先に既存のファイルやリンクがないことを確認する。
+
+```bash
+(
+  set -e
+  SCRIPT_DIR="$HOME/.agents/skills/agmsg"
+  source "$SCRIPT_DIR/scripts/lib/type-registry.sh"
+  source "$SCRIPT_DIR/scripts/lib/skill-render.sh"
+  mkdir -p "$HOME/.cursor/skills/agmsg" "$HOME/.cursor/commands"
+  agmsg_render_skill cursor agmsg "$HOME/.cursor/skills/agmsg/SKILL.md"
+  cat > "$HOME/.cursor/commands/agmsg.md" <<'EOF'
+Cursor Agent で agmsg を使う。
+
+最初に ~/.cursor/skills/agmsg/SKILL.md を読み、引数をその手順で処理する。whoami.sh と join.sh のエージェント種別は cursor を使う。
+EOF
+)
+```
+
+新しい `cursor-agent` で `/agmsg` を入力し、スキルとユーザーコマンドの候補を確認する。
+ユーザーコマンドは Claude Code の同名コマンドとの混同を防ぐために置く。
+初回はチーム名、エージェント名、通知方法を選ぶ。
+
 ## プロジェクトごとのメモリ
 
 1. 対象リポジトリを実パスと Git の作業ツリー情報で確認する。保存先の名前だけで同一プロジェクトと決めない。Claude はプロジェクト別の索引、Codex は作業場所と適用範囲、Cursor Agent は確認できた記憶領域を使う。会話履歴をメモリとして数えない。
