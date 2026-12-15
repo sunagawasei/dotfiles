@@ -21,24 +21,8 @@ require("config.autocmds")
 
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
--- Herdr の上枠用。バッファ名は書式文字列に展開せず、末尾の3要素だけを渡す。
 if (vim.env.HERDR_PANE_ID or "") ~= "" then
-  local last_title = "[No Name]"
-  function _G.HerdrPaneTitle()
-    if vim.api.nvim_win_get_config(0).relative ~= "" or vim.bo.filetype == "scrollbar" then
-      return last_title
-    end
-    local name = vim.api.nvim_buf_get_name(0)
-    if name == "" or vim.bo.buftype ~= "" then
-      last_title = vim.bo.filetype ~= "" and vim.bo.filetype or "[No Name]"
-    else
-      local parts = vim.split(name, "/", { plain = true, trimempty = true })
-      last_title = table.concat(parts, " › ", math.max(1, #parts - 2)):gsub("%c", " ")
-    end
-    return last_title
-  end
-  vim.opt.titlelen = 0
-  vim.opt.titlestring = "NVIM · %{v:lua.HerdrPaneTitle()}"
+  vim.opt.titlestring = "NVIM"
   vim.opt.titleold = "shell"
   vim.opt.title = true
 end

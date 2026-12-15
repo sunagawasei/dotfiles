@@ -32,7 +32,7 @@ terminal_in_active_tab = true
 delay_seconds = 5
 
 [ui]
-# Spaces に全高を割り当て、pane の二重枠に端末タイトルを表示する。
+# Spaces に全高を割り当て、pane の二重枠にアプリ名を表示する。
 dot_spaces = true
 agent_panel_sort = "spaces"
 # 全画面アプリの起動時にスクロールバーの1列を返すとpane幅が変わり、nvimの起動中に幅が食い違って描画が崩れる

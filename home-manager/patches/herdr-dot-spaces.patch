@@ -185,18 +185,10 @@ index 005a9ca8..bf3688fa 100644
          app.agent_panel_scroll = app.agent_panel_scroll.min(max_agent_scroll);
      } else {
 diff --git a/src/ui/panes.rs b/src/ui/panes.rs
-index a1464352..d7830ff4 100644
+index a1464352..b72b4443 100644
 --- a/src/ui/panes.rs
 +++ b/src/ui/panes.rs
-@@ -7,7 +7,6 @@ use ratatui::{
- };
- 
- use super::scrollbar::{render_pane_scrollbar, should_show_scrollbar};
--#[cfg(test)]
- use super::text::display_width;
- use super::text::truncate_end;
- use super::widgets::panel_contrast_fg;
-@@ -510,6 +509,11 @@ fn render_pane_borders(
+@@ -510,6 +510,11 @@ fn render_pane_borders(
              .iter()
              .any(|info| info.is_focused && line_touches_pane(x, y, info, app.pane_gaps));
          let symbol = line_cell_symbol(line);
@@ -208,7 +200,7 @@ index a1464352..d7830ff4 100644
          if symbol.is_empty() {
              continue;
          }
-@@ -648,6 +652,63 @@ fn line_touches_pane(x: u16, y: u16, info: &PaneInfo, pane_gaps: bool) -> bool {
+@@ -648,6 +653,23 @@ fn line_touches_pane(x: u16, y: u16, info: &PaneInfo, pane_gaps: bool) -> bool {
          || (x == shared_right && y == shared_bottom)
  }
  
@@ -229,50 +221,10 @@ index a1464352..d7830ff4 100644
 +    }
 +}
 +
-+fn codex_detail(title: &str) -> Option<String> {
-+    let value = title.rsplit(" | ").next()?.trim();
-+    let mut parts = value.split_whitespace();
-+    let model = parts.next()?;
-+    if !model.to_ascii_lowercase().starts_with("gpt-")
-+        || !model
-+            .bytes()
-+            .all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c))
-+    {
-+        return None;
-+    }
-+    match (parts.next(), parts.next()) {
-+        (
-+            Some(level @ ("none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max")),
-+            None,
-+        ) => Some(format!("{model} · {level}")),
-+        (Some("default") | None, None) => Some(model.to_owned()),
-+        _ => None,
-+    }
-+}
-+
-+fn dot_title(left: &str, detail: &str, width: u16) -> Option<String> {
-+    let room = width.saturating_sub(4) as usize;
-+    if detail.is_empty() || room < display_width(left) + 8 {
-+        return pane_border_title(left, width, false);
-+    }
-+    let right_width = room - display_width(left) - 3;
-+    let mut right = detail;
-+    while display_width(right) > right_width {
-+        if let Some((_, tail)) = right.split_once(" › ") {
-+            right = tail;
-+        } else {
-+            break;
-+        }
-+    }
-+    let right = truncate_end(right, right_width);
-+    let fill = "═".repeat(room - display_width(left) - display_width(&right) - 2);
-+    Some(format!(" {left} {fill} {right} "))
-+}
-+
  fn render_pane_border_titles(
      app: &AppState,
      ws: &crate::workspace::Workspace,
-@@ -660,14 +721,41 @@ fn render_pane_border_titles(
+@@ -660,14 +682,36 @@ fn render_pane_border_titles(
          if !info.borders.contains(Borders::TOP) || info.rect.width <= 4 {
              continue;
          }
@@ -286,27 +238,22 @@ index a1464352..d7830ff4 100644
              continue;
          };
 +        let Some(title) = (if app.dot_spaces {
-+            let osc = terminal.terminal_title_stripped().unwrap_or_default();
-+            let agent = terminal.effective_agent_label();
-+            let task = terminal
-+                .launch_argv
-+                .as_ref()
-+                .and_then(|args| args.first())
-+                .is_some_and(|s| s.rsplit('/').next() == Some("task-board"));
-+            let (name, detail) = if task {
-+                ("TASKS", String::new())
-+            } else if let Some(path) = osc.strip_prefix("NVIM · ") {
-+                ("NVIM", path.chars().filter(|c| !c.is_control()).collect())
-+            } else if agent == Some("codex") {
-+                ("CODEX", codex_detail(&osc).unwrap_or_default())
-+            } else {
-+                (agent.unwrap_or("TERM"), String::new())
++            let label = match terminal.effective_agent_label() {
++                Some("codex") => "CODEX".to_owned(),
++                Some("claude" | "claude-code") => "CLAUDE".to_owned(),
++                Some("cursor" | "cursor-agent") => "CURSOR".to_owned(),
++                _ if terminal
++                    .terminal_title
++                    .as_deref()
++                    .is_some_and(|t| t == "NVIM" || t.starts_with("NVIM · ")) =>
++                {
++                    "NVIM".to_owned()
++                }
++                agent => terminal
++                    .border_label(false)
++                    .unwrap_or_else(|| agent.unwrap_or("TERM").to_ascii_uppercase()),
 +            };
-+            let label = terminal
-+                .border_label(false)
-+                .unwrap_or_else(|| name.to_ascii_uppercase());
-+            let mark = if info.is_focused { "▨ " } else { "" };
-+            dot_title(&format!("{mark}{label}"), &detail, info.rect.width)
++            pane_border_title(&label, info.rect.width, info.is_focused)
 +        } else {
 +            terminal
 +                .border_label(app.show_agent_labels_on_pane_borders)
@@ -317,31 +264,12 @@ index a1464352..d7830ff4 100644
          let y = info.rect.y;
          if y < area.y || y >= area.y.saturating_add(area.height) {
              continue;
-@@ -1039,6 +1127,18 @@ mod tests {
-         assert_eq!(pane_border_title("abcdef", 4, false), None);
-     }
- 
-+    #[test]
-+    fn dot_header_uses_live_values_and_retains_leaf() {
-+        assert_eq!(
-+            codex_detail("thread | dir | GPT-6.3-Astra medium").as_deref(),
-+            Some("GPT-6.3-Astra · medium")
-+        );
-+        assert_eq!(codex_detail("dir | ordinary title"), None);
-+        let line = dot_title("NVIM", "cmd › 日本語 › main.go", 19).unwrap();
-+        assert_eq!(display_width(&line), 17);
-+        assert!(line.ends_with("main.go "));
-+    }
-+
-     #[test]
-     fn pane_border_title_truncates_cjk_by_display_width() {
-         let title = pane_border_title("1 模块组织（已定）", 12, false).unwrap();
-@@ -1047,6 +1147,53 @@ mod tests {
+@@ -1047,6 +1091,49 @@ mod tests {
          assert!(display_width(title.as_str()) <= 10);
      }
  
 +    #[test]
-+    fn dot_frame_follows_terminal_title_changes() {
++    fn dot_frame_only_shows_application_names() {
 +        use crate::detect::{Agent, AgentState};
 +        let mut app = AppState::test_new();
 +        app.dot_spaces = true;
@@ -349,8 +277,7 @@ index a1464352..d7830ff4 100644
 +        let ws = Workspace::test_new("test");
 +        let id = ws.tabs[0].root_pane;
 +        let tid = ws.tabs[0].panes[&id].attached_terminal_id.clone();
-+        let mut state = TerminalState::new(tid.clone(), "/tmp".into());
-+        state.set_detected_state(Some(Agent::Codex), AgentState::Idle);
++        let state = TerminalState::new(tid.clone(), "/tmp".into());
 +        app.terminals.insert(tid.clone(), state);
 +        app.view.pane_infos = vec![PaneInfo {
 +            id,
@@ -361,29 +288,26 @@ index a1464352..d7830ff4 100644
 +            is_focused: true,
 +        }];
 +        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(54, 4)).unwrap();
-+        for (osc, left, right) in [
++        for (agent, osc, name) in [
 +            (
++                Some(Agent::Codex),
 +                "thread | dir | GPT-6.3-Astra medium",
 +                "CODEX",
-+                "GPT-6.3-Astra · medium",
 +            ),
-+            (
-+                "NVIM · cmd › memcheck › main.go",
-+                "NVIM",
-+                "cmd › memcheck › main.go",
-+            ),
++            (Some(Agent::Claude), "Claude Code", "CLAUDE"),
++            (Some(Agent::Cursor), "Cursor Agent - Ready", "CURSOR"),
++            (None, "NVIM · cmd › memcheck › main.go", "NVIM"),
++            (None, "NVIM", "NVIM"),
 +        ] {
-+            app.terminals
-+                .get_mut(&tid)
-+                .unwrap()
-+                .set_terminal_title(Some(osc.into()));
++            let state = app.terminals.get_mut(&tid).unwrap();
++            state.set_detected_state(agent, AgentState::Idle);
++            state.set_terminal_title(Some(osc.into()));
 +            term.draw(|frame| render_view_pane_borders(&app, &ws, frame))
 +                .unwrap();
 +            let line: String = (0..54)
 +                .map(|x| term.backend().buffer()[(x, 0)].symbol())
 +                .collect();
-+            assert!(line.starts_with(&format!("╔ ▨ {left} ═")), "{line}");
-+            assert!(line.ends_with(&format!(" {right} ╗")), "{line}");
++            assert_eq!(line, format!("╔ {name} {}╗", "═".repeat(50 - name.len())));
 +        }
 +    }
 +

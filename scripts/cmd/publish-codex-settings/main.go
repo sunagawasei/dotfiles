@@ -22,7 +22,7 @@ var publicFields = map[string][]string{
 	"shell_environment_policy": {"inherit", "exclude", "include_only", "ignore_default_excludes"},
 	"tui": {
 		"vim_mode_default", "notifications", "notification_method", "notification_condition",
-		"terminal_title", "status_line", "status_line_use_colors", "alternate_screen", "fullscreen_transcript",
+		"status_line", "status_line_use_colors", "alternate_screen", "fullscreen_transcript",
 		"raw_output_mode", "animations", "theme", "show_tooltips", "mouse_scroll_speed",
 	},
 	"history":  {"persistence", "max_bytes"},
