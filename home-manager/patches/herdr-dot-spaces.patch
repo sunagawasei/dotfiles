@@ -1,0 +1,677 @@
+diff --git a/src/app/actions.rs b/src/app/actions.rs
+index a158b952..ab36e3bf 100644
+--- a/src/app/actions.rs
++++ b/src/app/actions.rs
+@@ -1180,6 +1180,12 @@ impl AppState {
+ 
+         let previous_focus = self.current_pane_focus_target();
+         let workspace_changed = self.active != Some(ws_idx);
++        if workspace_changed {
++            self.previous_space = self
++                .active
++                .and_then(|i| self.workspaces.get(i))
++                .map(|w| w.id.clone());
++        }
+         self.active = Some(ws_idx);
+         self.selected = ws_idx;
+         let workspace_id = self.workspaces[ws_idx].id.clone();
+@@ -1591,7 +1597,7 @@ impl AppState {
+ 
+         let (_, detail_area) = crate::ui::expanded_sidebar_sections(
+             self.view.sidebar_rect,
+-            self.sidebar_section_split,
++            self.visible_sidebar_split(),
+         );
+         self.agent_panel_scroll = crate::ui::agent_panel_scroll_for_target(
+             self,
+diff --git a/src/app/input/mod.rs b/src/app/input/mod.rs
+index abc40dbe..743b08d9 100644
+--- a/src/app/input/mod.rs
++++ b/src/app/input/mod.rs
+@@ -875,7 +875,7 @@ fn capture_snapshot(state: &AppState) -> crate::persist::SessionSnapshot {
+         state.active,
+         state.selected,
+         state.sidebar_width,
+-        state.sidebar_section_split,
++        state.visible_sidebar_split(),
+         state.collapsed_space_keys.clone(),
+     )
+ }
+diff --git a/src/app/input/sidebar.rs b/src/app/input/sidebar.rs
+index 0923eef6..35755fae 100644
+--- a/src/app/input/sidebar.rs
++++ b/src/app/input/sidebar.rs
+@@ -10,7 +10,7 @@ impl AppState {
+         if self.sidebar_collapsed || sidebar.width <= 1 || sidebar.height == 0 {
+             return Rect::default();
+         }
+-        crate::ui::workspace_list_rect(sidebar, self.sidebar_section_split)
++        crate::ui::workspace_list_rect(sidebar, self.visible_sidebar_split())
+     }
+ 
+     pub(super) fn agent_panel_rect(&self) -> Rect {
+@@ -19,7 +19,7 @@ impl AppState {
+             return Rect::default();
+         }
+         let (_, detail_area) =
+-            crate::ui::expanded_sidebar_sections(sidebar, self.sidebar_section_split);
++            crate::ui::expanded_sidebar_sections(sidebar, self.visible_sidebar_split());
+         detail_area
+     }
+ 
+@@ -278,7 +278,7 @@ impl AppState {
+         }
+         let rect = crate::ui::sidebar_section_divider_rect(
+             self.view.sidebar_rect,
+-            self.sidebar_section_split,
++            self.visible_sidebar_split(),
+         );
+         rect.width > 0
+             && col >= rect.x
+@@ -472,7 +472,7 @@ impl AppState {
+ 
+         let (_, detail_area) = crate::ui::expanded_sidebar_sections(
+             self.view.sidebar_rect,
+-            self.sidebar_section_split,
++            self.visible_sidebar_split(),
+         );
+         let rect = crate::ui::agent_panel_toggle_rect(detail_area, self.agent_panel_sort);
+         rect.width > 0
+diff --git a/src/app/mod.rs b/src/app/mod.rs
+index fa995b5a..c271e62e 100644
+--- a/src/app/mod.rs
++++ b/src/app/mod.rs
+@@ -658,6 +658,8 @@ impl App {
+             pane_gaps: config.ui.pane_gaps,
+             dim_inactive_panes: config.ui.dim_inactive_panes,
+             show_agent_labels_on_pane_borders: config.ui.show_agent_labels_on_pane_borders,
++            dot_spaces: config.ui.dot_spaces,
++            previous_space: None,
+             hide_tab_bar_when_single_tab: config.ui.hide_tab_bar_when_single_tab,
+             tab_bar_position: config.ui.tab_bar_position,
+             tab_bar_right: Vec::new(),
+@@ -1504,6 +1506,7 @@ impl App {
+                 self.state.pane_scrollbars = config.ui.pane_scrollbars;
+                 self.state.pane_gaps = config.ui.pane_gaps;
+                 self.state.dim_inactive_panes = config.ui.dim_inactive_panes;
++                self.state.dot_spaces = config.ui.dot_spaces;
+                 self.state.show_agent_labels_on_pane_borders =
+                     config.ui.show_agent_labels_on_pane_borders;
+                 self.state.hide_tab_bar_when_single_tab = config.ui.hide_tab_bar_when_single_tab;
+diff --git a/src/app/state.rs b/src/app/state.rs
+index 5898f3ef..d43b5634 100644
+--- a/src/app/state.rs
++++ b/src/app/state.rs
+@@ -1495,6 +1495,9 @@ pub struct AppState {
+     pub pane_gaps: bool,
+     pub dim_inactive_panes: bool,
+     pub show_agent_labels_on_pane_borders: bool,
++    /// Render the workspace-only sidebar and double pane frames.
++    pub dot_spaces: bool,
++    pub previous_space: Option<String>,
+     pub hide_tab_bar_when_single_tab: bool,
+     pub tab_bar_position: TabBarPositionConfig,
+     pub tab_bar_right: Vec<TabBarStatusSegment>,
+@@ -1587,6 +1590,14 @@ impl AppState {
+         self.toast_config.delivery
+     }
+ 
++    pub(crate) fn visible_sidebar_split(&self) -> f32 {
++        if self.dot_spaces {
++            1.0
++        } else {
++            self.sidebar_section_split
++        }
++    }
++
+     pub fn agent_border_labels_enabled(&self) -> bool {
+         self.show_agent_labels_on_pane_borders
+     }
+@@ -1904,6 +1915,8 @@ impl AppState {
+             pane_gaps: false,
+             dim_inactive_panes: true,
+             show_agent_labels_on_pane_borders: false,
++            dot_spaces: false,
++            previous_space: None,
+             hide_tab_bar_when_single_tab: false,
+             tab_bar_position: TabBarPositionConfig::Top,
+             tab_bar_right: Vec::new(),
+diff --git a/src/config/model.rs b/src/config/model.rs
+index 6e48feed..34e5ea49 100644
+--- a/src/config/model.rs
++++ b/src/config/model.rs
+@@ -892,6 +892,8 @@ pub struct UiConfig {
+     pub dim_inactive_panes: bool,
+     /// Show agent labels in split pane borders when no manual pane label is set. Default: false.
+     pub show_agent_labels_on_pane_borders: bool,
++    /// Render the workspace-only sidebar and double pane frames.
++    pub dot_spaces: bool,
+     /// Hide the tab row when the workspace has one tab. Default: false.
+     pub hide_tab_bar_when_single_tab: bool,
+     /// Desktop tab row placement. Default: top.
+@@ -1128,6 +1130,7 @@ impl Default for UiConfig {
+             pane_gaps: true,
+             dim_inactive_panes: true,
+             show_agent_labels_on_pane_borders: false,
++            dot_spaces: false,
+             hide_tab_bar_when_single_tab: false,
+             tab_bar_position: TabBarPositionConfig::Top,
+             tab_bar_right: Vec::new(),
+diff --git a/src/ui.rs b/src/ui.rs
+index 005a9ca8..bf3688fa 100644
+--- a/src/ui.rs
++++ b/src/ui.rs
+@@ -246,7 +246,7 @@ fn compute_view_internal(
+ 
+     if !app.sidebar_collapsed {
+         app.workspace_scroll = normalized_workspace_scroll(app, sidebar_area, app.workspace_scroll);
+-        let (_, detail_area) = expanded_sidebar_sections(sidebar_area, app.sidebar_section_split);
++        let (_, detail_area) = expanded_sidebar_sections(sidebar_area, app.visible_sidebar_split());
+         let max_agent_scroll = agent_panel_scroll_metrics(app, detail_area).max_offset_from_bottom;
+         app.agent_panel_scroll = app.agent_panel_scroll.min(max_agent_scroll);
+     } else {
+diff --git a/src/ui/panes.rs b/src/ui/panes.rs
+index a1464352..0e4a4bb5 100644
+--- a/src/ui/panes.rs
++++ b/src/ui/panes.rs
+@@ -7,7 +7,6 @@ use ratatui::{
+ };
+ 
+ use super::scrollbar::{render_pane_scrollbar, should_show_scrollbar};
+-#[cfg(test)]
+ use super::text::display_width;
+ use super::text::truncate_end;
+ use super::widgets::panel_contrast_fg;
+@@ -510,6 +509,11 @@ fn render_pane_borders(
+             .iter()
+             .any(|info| info.is_focused && line_touches_pane(x, y, info, app.pane_gaps));
+         let symbol = line_cell_symbol(line);
++        let symbol = if app.dot_spaces {
++            double_line(symbol)
++        } else {
++            symbol
++        };
+         if symbol.is_empty() {
+             continue;
+         }
+@@ -648,6 +652,63 @@ fn line_touches_pane(x: u16, y: u16, info: &PaneInfo, pane_gaps: bool) -> bool {
+         || (x == shared_right && y == shared_bottom)
+ }
+ 
++fn double_line(single: &'static str) -> &'static str {
++    match single {
++        "┌" => "╔",
++        "┐" => "╗",
++        "└" => "╚",
++        "┘" => "╝",
++        "┼" => "╬",
++        "┤" => "╣",
++        "├" => "╠",
++        "┴" => "╩",
++        "┬" => "╦",
++        "│" => "║",
++        "─" => "═",
++        other => other,
++    }
++}
++
++fn codex_detail(title: &str) -> Option<String> {
++    let value = title.rsplit(" | ").next()?.trim();
++    let mut parts = value.split_whitespace();
++    let model = parts.next()?;
++    if !model.to_ascii_lowercase().starts_with("gpt-")
++        || !model
++            .bytes()
++            .all(|c| c.is_ascii_alphanumeric() || b".-_".contains(&c))
++    {
++        return None;
++    }
++    match (parts.next(), parts.next()) {
++        (
++            Some(level @ ("none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max")),
++            None,
++        ) => Some(format!("{model} · {level}")),
++        (Some("default") | None, None) => Some(model.to_owned()),
++        _ => None,
++    }
++}
++
++fn dot_title(left: &str, detail: &str, width: u16) -> Option<String> {
++    let room = width.saturating_sub(4) as usize;
++    if detail.is_empty() || room < display_width(left) + 8 {
++        return pane_border_title(left, width, false);
++    }
++    let right_width = room - display_width(left) - 3;
++    let mut right = detail;
++    while display_width(right) > right_width {
++        if let Some((_, tail)) = right.split_once(" › ") {
++            right = tail;
++        } else {
++            break;
++        }
++    }
++    let right = truncate_end(right, right_width);
++    let fill = "═".repeat(room - display_width(left) - display_width(&right) - 2);
++    Some(format!(" {left} {fill} {right} "))
++}
++
+ fn render_pane_border_titles(
+     app: &AppState,
+     ws: &crate::workspace::Workspace,
+@@ -660,14 +721,41 @@ fn render_pane_border_titles(
+         if !info.borders.contains(Borders::TOP) || info.rect.width <= 4 {
+             continue;
+         }
+-        let Some(title) = ws
++        let Some(terminal) = ws
+             .pane_state(info.id)
+             .and_then(|pane| app.terminals.get(&pane.attached_terminal_id))
+-            .and_then(|terminal| terminal.border_label(app.show_agent_labels_on_pane_borders))
+-            .and_then(|label| pane_border_title(&label, info.rect.width, info.is_focused))
+         else {
+             continue;
+         };
++        let Some(title) = (if app.dot_spaces {
++            let osc = terminal.terminal_title_stripped().unwrap_or_default();
++            let agent = terminal.effective_agent_label();
++            let task = terminal
++                .launch_argv
++                .as_ref()
++                .and_then(|args| args.first())
++                .is_some_and(|s| s.rsplit('/').next() == Some("task-board"));
++            let (name, detail) = if task {
++                ("TASKS", String::new())
++            } else if let Some(path) = osc.strip_prefix("NVIM · ") {
++                ("NVIM", path.chars().filter(|c| !c.is_control()).collect())
++            } else if agent == Some("codex") {
++                ("CODEX", codex_detail(&osc).unwrap_or_default())
++            } else {
++                (agent.unwrap_or("TERM"), String::new())
++            };
++            let label = terminal
++                .border_label(false)
++                .unwrap_or_else(|| name.to_ascii_uppercase());
++            let mark = if info.is_focused { "▨ " } else { "" };
++            dot_title(&format!("{mark}{label}"), &detail, info.rect.width)
++        } else {
++            terminal
++                .border_label(app.show_agent_labels_on_pane_borders)
++                .and_then(|label| pane_border_title(&label, info.rect.width, info.is_focused))
++        }) else {
++            continue;
++        };
+         let y = info.rect.y;
+         if y < area.y || y >= area.y.saturating_add(area.height) {
+             continue;
+@@ -1039,6 +1127,18 @@ mod tests {
+         assert_eq!(pane_border_title("abcdef", 4, false), None);
+     }
+ 
++    #[test]
++    fn dot_header_uses_live_values_and_retains_leaf() {
++        assert_eq!(
++            codex_detail("thread | dir | GPT-6.3-Astra medium").as_deref(),
++            Some("GPT-6.3-Astra · medium")
++        );
++        assert_eq!(codex_detail("dir | ordinary title"), None);
++        let line = dot_title("NVIM", "cmd › 日本語 › main.go", 19).unwrap();
++        assert_eq!(display_width(&line), 17);
++        assert!(line.ends_with("main.go "));
++    }
++
+     #[test]
+     fn pane_border_title_truncates_cjk_by_display_width() {
+         let title = pane_border_title("1 模块组织（已定）", 12, false).unwrap();
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 9f85afc3..653fbc17 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -40,6 +40,9 @@ pub(crate) struct AgentPanelEntry {
+ }
+ 
+ fn sidebar_section_heights(total_h: u16, split_ratio: f32) -> (u16, u16) {
++    if split_ratio == 1.0 {
++        return (total_h, 0);
++    }
+     if total_h == 0 {
+         return (0, 0);
+     }
+@@ -70,7 +73,7 @@ pub(crate) fn expanded_sidebar_sections(area: Rect, split_ratio: f32) -> (Rect,
+ 
+ pub(crate) fn sidebar_section_divider_rect(area: Rect, split_ratio: f32) -> Rect {
+     let content = Rect::new(area.x, area.y, area.width.saturating_sub(1), area.height);
+-    if content.width == 0 || content.height < 6 {
++    if split_ratio == 1.0 || content.width == 0 || content.height < 6 {
+         return Rect::default();
+     }
+ 
+@@ -227,7 +230,12 @@ fn workspace_row_height_in_body(
+     indented: bool,
+     body_height: u16,
+ ) -> u16 {
+-    workspace_row_height(app, workspace, indented).min(body_height)
++    let base = workspace_row_height(app, workspace, indented);
++    if app.dot_spaces && app.workspaces.len() <= 2 && body_height >= 12 && !indented {
++        base.saturating_add(2).min(body_height)
++    } else {
++        base.min(body_height)
++    }
+ }
+ 
+ fn workspace_entry_gap(app: &AppState, entries: &[WorkspaceListEntry], entry_idx: usize) -> u16 {
+@@ -311,7 +319,7 @@ pub(crate) fn next_entry_is_indented_workspace(entries: &[WorkspaceListEntry], i
+ }
+ 
+ pub(crate) fn normalized_workspace_scroll(app: &AppState, area: Rect, requested: usize) -> usize {
+-    let ws_area = workspace_list_rect(area, app.sidebar_section_split);
++    let ws_area = workspace_list_rect(area, app.visible_sidebar_split());
+     let body = workspace_list_body_rect(ws_area, false);
+     if body.height == 0 {
+         return requested;
+@@ -659,7 +667,7 @@ pub(crate) fn compute_workspace_list_areas(
+     app: &AppState,
+     area: Rect,
+ ) -> (Vec<crate::app::state::WorkspaceCardArea>, Vec<()>) {
+-    let ws_area = workspace_list_rect(area, app.sidebar_section_split);
++    let ws_area = workspace_list_rect(area, app.visible_sidebar_split());
+     if ws_area == Rect::default() {
+         return (Vec::new(), Vec::new());
+     }
+@@ -1003,10 +1011,12 @@ pub(super) fn render_sidebar(
+         buf[(sep_x, y)].set_style(sep_style);
+     }
+ 
+-    let (ws_area, detail_area) = expanded_sidebar_sections(area, app.sidebar_section_split);
++    let (ws_area, detail_area) = expanded_sidebar_sections(area, app.visible_sidebar_split());
+ 
+     render_workspace_list(app, terminal_runtimes, frame, ws_area, is_navigating);
+-    render_agent_detail(app, terminal_runtimes, frame, detail_area);
++    if !app.dot_spaces {
++        render_agent_detail(app, terminal_runtimes, frame, detail_area);
++    }
+     render_sidebar_toggle(app, frame, area, false, p);
+ }
+ 
+@@ -1230,7 +1240,25 @@ fn render_workspace_list(
+     };
+ 
+     let list_bottom = area.y + area.height.saturating_sub(1);
+-    if area.height > 0 {
++    if app.dot_spaces && area.width >= 24 && area.height >= 2 {
++        let count = format!("{:02}", app.workspaces.len());
++        for (line, word) in ["⢎⣉⠁⣏⣉⠆⣎⣉⡆⡎⠉⠁⣏⣉⠁⢎⣉⠁", "⠤⠤⠃⠇⠀⠀⠇⠀⠇⠣⠤⠄⠧⠤⠄⠤⠤⠃"]
++            .iter()
++            .enumerate()
++        {
++            let y = area.y + line as u16;
++            let buf = frame.buffer_mut();
++            buf.set_string(
++                area.x,
++                y,
++                format!("{} {word}", if line == 0 { "✣" } else { " " }),
++                Style::default().fg(p.overlay0),
++            );
++            if line == 0 {
++                buf.set_stringn(area.right() - 3, y, &count, 3, Style::default().fg(p.text));
++            }
++        }
++    } else if area.height > 0 {
+         frame.render_widget(
+             Paragraph::new(Line::from(vec![Span::styled(
+                 " spaces",
+@@ -1281,7 +1309,12 @@ fn render_workspace_list(
+             Style::default().fg(p.subtext0)
+         };
+ 
+-        let number = format!("{} ", card.visible_position + 1);
++        let previous = app.dot_spaces && !is_active && app.previous_space.as_ref() == Some(&ws.id);
++        let number = if previous {
++            format!("{}↩", card.visible_position + 1)
++        } else {
++            format!("{} ", card.visible_position + 1)
++        };
+         let number_width = display_width(&number);
+         let number_style = if selected {
+             Style::default().fg(p.overlay1)
+@@ -1328,7 +1361,115 @@ fn render_workspace_list(
+             },
+         );
+ 
++        let roomy = app.dot_spaces
++            && !card.indented
++            && card.visible_position < 99
++            && row_height as usize >= rows.len() + 2
++            && card.rect.width >= 16
++            && row_y + row_height <= list_bottom
++            && rows.len() == 2;
++        let mut offset = 0;
++        if roomy {
++            let buf = frame.buffer_mut();
++            let x = card.rect.x;
++            let w = card.rect.width as usize;
++            let digits = [
++                [
++                    "⡎⡩⡆",
++                    "⠐⡇⠀",
++                    "⠊⢉⠆",
++                    "⢉⣉⠆",
++                    "⡠⢺⠀",
++                    "⣏⣉⠁",
++                    "⣎⣉⠀",
++                    "⠉⡩⠃",
++                    "⢎⣉⠆",
++                    "⢎⣉⡆",
++                ],
++                [
++                    "⠫⠤⠃",
++                    "⠠⠧⠀",
++                    "⠴⠥⠄",
++                    "⠤⠤⠃",
++                    "⠉⠹⠁",
++                    "⠤⠤⠃",
++                    "⠣⠤⠃",
++                    "⠸⠀⠀",
++                    "⠣⠤⠃",
++                    "⠠⠤⠃",
++                ],
++            ];
++            for (j, alphabet) in digits.iter().enumerate() {
++                let y = row_y + j as u16;
++                let id = card.visible_position + 1;
++                buf.set_string(
++                    x,
++                    y,
++                    format!("{}{}", alphabet[id / 10], alphabet[id % 10]),
++                    number_style,
++                );
++            }
++            buf.set_stringn(
++                x + 6,
++                row_y,
++                if previous { "↩" } else { state_icon.0 },
++                2,
++                state_icon.1,
++            );
++            if is_active {
++                buf.set_string(x + 6, row_y + 1, "▨", number_style);
++            }
++            let mut remaining = display_label.as_str();
++            for j in 0..2 {
++                let limit = w
++                    - 8
++                    - if j == 0 && parent_group.is_some() {
++                        2
++                    } else {
++                        0
++                    };
++                let n = remaining
++                    .char_indices()
++                    .find(|(k, c)| display_width(&remaining[..k + c.len_utf8()]) > limit)
++                    .map_or(remaining.len(), |(k, _)| k);
++                let part = if j == 1 {
++                    truncate_end(remaining, limit)
++                } else {
++                    remaining[..n].to_owned()
++                };
++                buf.set_stringn(x + 8, row_y + j, part, limit, name_style);
++                remaining = &remaining[n..];
++            }
++            if let Some(tab) = ws
++                .active_tab_display_name()
++                .filter(|t| t != &display_label && t != "1")
++            {
++                buf.set_stringn(
++                    x + 4,
++                    row_y + 2,
++                    format!("↳ {}", truncate_end(&tab, w - 6)),
++                    w - 4,
++                    Style::default().fg(p.overlay0),
++                );
++            }
++            offset = 2;
++        }
+         for (row_index, resolved) in rows.iter().enumerate() {
++            if roomy && row_index == 1 && i == 1 && app.workspaces.len() == 2 {
++                let first = &app.workspaces[0];
++                if first.branch() == ws.branch()
++                    && first.git_ahead_behind() == ws.git_ahead_behind()
++                    && first.metadata_tokens.values() == token_values
++                    && !cards[0].indented
++                    && cards[0].ws_idx == 0
++                {
++                    continue;
++                }
++            }
++            if roomy && row_index == 0 {
++                continue;
++            }
++            let draw_y = row_y + row_index as u16 + offset;
+             if row_index as u16 >= row_height || row_y + row_index as u16 >= list_bottom {
+                 break;
+             }
+@@ -1337,10 +1478,7 @@ fn render_workspace_list(
+                 spans.push(Span::styled(number.clone(), number_style));
+                 if card.indented {
+                     let connector = if is_last_child { "└" } else { "├" };
+-                    spans.push(Span::styled(
+-                        connector,
+-                        Style::default().fg(p.overlay0),
+-                    ));
++                    spans.push(Span::styled(connector, Style::default().fg(p.overlay0)));
+                     number_width + display_width(connector)
+                 } else {
+                     number_width
+@@ -1375,7 +1513,7 @@ fn render_workspace_list(
+             ));
+             frame.render_widget(
+                 Paragraph::new(Line::from(spans)),
+-                Rect::new(card.rect.x, row_y + row_index as u16, card.rect.width, 1),
++                Rect::new(card.rect.x, draw_y, card.rect.width, 1),
+             );
+         }
+ 
+@@ -1390,6 +1528,51 @@ fn render_workspace_list(
+         }
+     }
+ 
++    if app.dot_spaces && area.width >= 12 && scrollbar_rect.is_none() {
++        let start = cards
++            .last()
++            .map_or(area.y + 2, |c| c.rect.bottom())
++            .saturating_add(1);
++        let mut end = list_bottom.saturating_sub(1);
++        let buf = frame.buffer_mut();
++        let dim = Style::default().fg(p.overlay0).add_modifier(Modifier::DIM);
++        let width = area.width as usize - 2;
++        if end.saturating_sub(start) >= 4 && app.workspaces.len() > 2 {
++            if let Some((idx, ws)) = app
++                .active
++                .and_then(|i| app.workspaces.get(i).map(|w| (i, w)))
++            {
++                end -= 3;
++                let title = ws.display_name_from(&app.terminals, terminal_runtimes);
++                let n = cards
++                    .iter()
++                    .find(|c| c.ws_idx == idx)
++                    .map(|c| format!("{:02}", c.visible_position + 1))
++                    .unwrap_or_default();
++                buf.set_stringn(area.x + 1, end, format!("✣ WS{n}  ▨▨▨"), width, dim);
++                buf.set_stringn(
++                    area.x + 1,
++                    end + 1,
++                    truncate_end(&title, width),
++                    width,
++                    Style::default().fg(p.text),
++                );
++                if let Some(tab) = ws.active_tab_display_name() {
++                    buf.set_stringn(area.x + 1, end + 2, format!("↳ {tab}"), width, dim);
++                }
++            }
++        }
++        for y in start..end {
++            for dx in 1..area.width - 1 {
++                let phase = (dx as usize + 2 * (y - start) as usize) % 13;
++                if phase < 3 {
++                    buf[(area.x + dx, y)]
++                        .set_symbol(["⠂", "⠐", "⡀"][phase])
++                        .set_style(dim);
++                }
++            }
++        }
++    }
+     if let Some(y) = insertion_row.filter(|y| *y < list_bottom) {
+         let indicator_right = scrollbar_rect
+             .map(|rect| rect.x)
+@@ -2740,6 +2923,52 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         ws
+     }
+ 
++    #[test]
++    fn dot_spaces_render_without_agent_section() {
++        let config: crate::config::Config=toml::from_str("[ui]\ndot_spaces = true\n[ui.sidebar.spaces]\nrows = [[\"state_icon\",\"workspace\"],[\"$dir\",\"branch\",\"git_status\"]]").unwrap();
++        let mut app = crate::app::App::new(
++            &config,
++            true,
++            None,
++            tokio::sync::mpsc::unbounded_channel().1,
++            crate::api::EventHub::default(),
++        );
++        for count in [1, 2, 7] {
++            app.state.workspaces = (0..count)
++                .map(|_| Workspace::test_new("日本語の長い名前の表示確認"))
++                .collect();
++            app.state.active = Some(0);
++            app.state.ensure_test_terminals();
++            for (w, h) in [(26, 35), (14, 6), (26, 12)] {
++                let area = Rect::new(0, 0, w, h);
++                let (list, agents) =
++                    expanded_sidebar_sections(area, app.state.visible_sidebar_split());
++                assert_eq!(agents.height, 0);
++                assert_eq!(list.height, h);
++                app.state.view.workspace_card_areas =
++                    compute_workspace_card_areas(&app.state, area);
++                let mut term = Terminal::new(TestBackend::new(w, h)).unwrap();
++                term.draw(|frame| {
++                    render_workspace_list(&app.state, &app.terminal_runtimes, frame, list, false)
++                })
++                .unwrap();
++                let lines = (0..h)
++                    .map(|y| {
++                        (0..w)
++                            .map(|x| term.backend().buffer()[(x, y)].symbol())
++                            .collect::<String>()
++                    })
++                    .collect::<Vec<_>>();
++                if h == 35 {
++                    assert!(lines[0].contains("✣"));
++                    if count <= 2 {
++                        assert!(lines[3].replace(' ', "").contains("確認"));
++                    }
++                }
++            }
++        }
++    }
++
+     #[test]
+     fn expanded_sidebar_workspace_numbers_match_digit_shortcuts() {
+         use crate::input::TerminalKey;

@@ -360,6 +360,8 @@ func attach(path, owner string, wanted int) error {
 			h.close(b.Strip)
 			return err
 		}
+		// 見出しは枠に置き、概要の表示行数を維持する。改名失敗時も一覧は使える。
+		_, _ = h.command("pane", "rename", b.Strip.ID, "TASKS")
 		return nil
 	})
 	if err != nil {
