@@ -6,5 +6,7 @@
   "skill-slack-progress": "claude/skills/slack-draft/SKILL.md",
   "skill-html-explanation": "claude/skills/eli10/SKILL.md",
   "handoff-separate": "claude/skills/handoff/SKILL.md",
+  "handoff-dependent": "claude/skills/handoff/SKILL.md",
+  "handoff-ready": "claude/skills/handoff/SKILL.md",
   "handoff-local": "claude/skills/handoff/SKILL.md"
 }

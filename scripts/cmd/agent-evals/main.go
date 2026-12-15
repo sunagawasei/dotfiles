@@ -32,6 +32,7 @@ func main() {
 	model := flag.String("model", "", "explicit model ID")
 	omit := flag.String("omit", "", "exact unique text to omit from the target")
 	run := flag.Bool("run", false, "invoke the CLI in an evaluation account")
+	trust := flag.Bool("trust-fixture", false, "trust only this generated Cursor workspace")
 	flag.Parse()
 	if flag.NArg() != 0 || !regexp.MustCompile("^[a-z0-9][a-z0-9-]*$").MatchString(*id) ||
 		strings.ContainsAny(*model, "\r\n") || *run && (*model == "" || strings.HasPrefix(*model, "-")) {
@@ -59,12 +60,15 @@ func main() {
 	switch *agent {
 	case "claude":
 		doc, skills = "CLAUDE.md", ".claude/skills/"
-		args = []string{"-p", "--model", *model, "--effort", "medium", "--settings", `{"autoMemoryEnabled":false}`, "--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`, "--no-chrome", "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--tools", "Skill,Read,Grep,Glob"}
+		args = []string{"-p", "--setting-sources", "project", "--model", *model, "--effort", "medium", "--settings", `{"autoMemoryEnabled":false}`, "--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`, "--no-chrome", "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--tools", "Skill,Read,Grep,Glob"}
 	case "codex":
 		args = []string{"exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "--json", "--model", *model, "-"}
 	case "cursor":
 		cli, skills = "cursor-agent", ".cursor/skills/"
-		args = []string{"--print", "--mode", "ask", "--sandbox", "enabled", "--output-format", "stream-json", "--model", *model, prompt}
+		args = []string{"--print", "--mode", "ask", "--sandbox", "enabled", "--output-format", "stream-json", "--model", *model}
+		if *trust {
+			args = append(args, "--trust")
+		}
 	default:
 		log.Fatal("invalid -agent")
 	}
@@ -87,6 +91,25 @@ func main() {
 			log.Fatal("expected exactly one match in ", target)
 		}
 		files[target] = strings.Replace(files[target], *omit, "", 1)
+	}
+	// Recipients see only the message delivered by the sender, not its skill.
+	if *id == "handoff-dependent" || *id == "handoff-ready" {
+		_, section, found := strings.Cut(files[target], "### 依頼に含める合意手順\n")
+		section, _, _ = strings.Cut(section, "\n## ")
+		_, block, start := strings.Cut(section, "```text\n")
+		body, _, end := strings.Cut(block, "\n```")
+		if !found || !start || !end || strings.TrimSpace(body) == "" {
+			log.Fatal("missing handoff instructions")
+		}
+		prompt = strings.TrimRight(prompt, "\n") + "\n\n" + body + "\n"
+		clear(files)
+		target = "prompt"
+		if !*run {
+			fmt.Print(prompt)
+		}
+	}
+	if *agent == "cursor" {
+		args = append(args, prompt)
 	}
 	dir, err := os.MkdirTemp("/tmp", "dotfiles-agent-eval-")
 	check(err)

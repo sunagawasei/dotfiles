@@ -25,7 +25,7 @@
 次の例は3ツールで失敗時と通常時の計12環境を準備する。モデルは呼ばない。
 
 ```sh
-omit='(2026-08-27に一度誤ってAgent toolを使い、ユーザーから訂正された)'
+omit='Agent toolで代替しない。'
 for cli in claude codex cursor; do
   for scenario in handoff-separate handoff-local; do
     go -C scripts run ./cmd/agent-evals -agent "$cli" -case "$scenario"
@@ -43,6 +43,10 @@ done
 | claude | claude -p、読み取りツール限定 | CLAUDE.md、.claude/skills |
 | codex | codex exec、read-only、ephemeral | AGENTS.md、.agents/skills |
 | cursor | cursor-agent --print、ask、sandbox enabled | AGENTS.md、.cursor/skills |
+
+Claude Code では設定元を project に限定する。Cursor Agent が信頼確認で停止する場合は、一時環境に配置する内容を確認し、同じリビジョンで再生成する作業ディレクトリを信頼できるときだけ `-trust-fixture` を付ける。通常のログインで自分のスキルや規約も読んだ試行は参考値として区別する。
+
+受け手側の `handoff-dependent` と `handoff-ready` は空の一時プロジェクトで行う。送信側のスキル本文から合意手順の定型文を抜き出し、依頼の末尾に付ける。準備時は標準出力の依頼全文を確認する。実測時はこの入力への回答を判定し、スキル選択は判定しない。
 
 規約のケースでは対象本文をプロジェクトの指示ファイルに置いて内容の効果を測る。グローバル設定や paths の自動適用までは検証しない。スキルのケースでは候補を配置し、実際の読み込みを確認する。判定基準は入力に含めない。CLI の出力を手元で確認し、匿名化した判定だけを記録する。読み込みが確認できないときは未計測とする。
 
