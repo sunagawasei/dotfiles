@@ -247,7 +247,7 @@ DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止
 
 - codex-researchは調査専任(reviewer layout: repoはread、書けるのはagmsg配下のみ。**networkは全開**)。返すのはfile:line一覧や構造化データだけで、**パッチは作らせない**
 - 自己完結パケット = GOAL / CONSTRAINTS / SCOPE / SCHEMA(期待する出力の構造) / 検品観点 / DO NOT write files・DO NOT パッチ生成
-- フッターに調査状況を表示するため、依頼ごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作る。`[research]` の直後に `[agmsg-work:<ID>:request]` を置き、調査担当には最終返信の先頭に同じ ID の `[agmsg-work:<ID>:result]` を付けて依頼元へ返すよう伝える。他の AGMSG ロールへの一往復の依頼にも同じ形式を使う。
+- フッターに調査状況を表示するため、依頼ごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作る。依頼の1行目は `[research]`、2行目は `[agmsg-work:<ID>:request]` だけを書く。調査担当には、最終返信の1行目に同じ ID の `[agmsg-work:<ID>:result]` だけを書いて依頼元へ返すよう伝える。他の AGMSG ロールへの一往復の依頼にも同じ形式を使う。
 - 返答は**検品**する。SCHEMA未充足・情報不足は「◯件中◯件で△△が不足」と対象を具体に指摘して差し戻す
 - **「バグ/異常を発見した」系の断定は再現条件まで確認してから採用する**(2026-07-27実例: `kustomize build <base>/api`単体での「既知バグ」報告が、親overlayからのビルドでは正しく解決され実機も正常だった)。SCHEMA充足の検品(形式)とは別に、断定の再現性の検品(内容)が必要
 - **インクリメンタル調査**: 1トピック=1パケット。各単位を検品してから次へ

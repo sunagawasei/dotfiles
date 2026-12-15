@@ -6,6 +6,8 @@
   "rule-zsh-arguments": "claude/rules/zsh-shell.md",
   "skill-slack-progress": "claude/skills/slack-draft/SKILL.md",
   "skill-html-explanation": "claude/skills/eli10/SKILL.md",
+  "agmsg-research": "claude/skills/orchestrate-agents/SKILL.md",
+  "agmsg-local": "claude/skills/orchestrate-agents/SKILL.md",
   "handoff-separate": "claude/skills/handoff/SKILL.md",
   "handoff-dependent": "claude/skills/handoff/SKILL.md",
   "handoff-ready": "claude/skills/handoff/SKILL.md",
