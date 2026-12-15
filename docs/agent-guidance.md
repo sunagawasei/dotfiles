@@ -47,7 +47,34 @@ EOF
 
 新しい `cursor-agent` で `/agmsg` を入力し、スキルとユーザーコマンドの候補を確認する。
 ユーザーコマンドは Claude Code の同名コマンドとの混同を防ぐために置く。
-初回はチーム名、エージェント名、通知方法を選ぶ。
+チームに未参加の場合は、初回にチーム名とエージェント名を選ぶ。
+
+### Cursor Agent と Codex の agmsgd 受信
+
+このリポジトリでは両方とも `agmsgd` で通知を受ける。
+設定はプロジェクトごとに保存される。再設定時は Herdr のペインでリポジトリのルートを開き、個人パスを含むフックを Git のローカル除外に入れる。
+
+```sh
+git check-ignore -q .cursor/hooks.json || printf '\n/.cursor/hooks.json\n' >> .git/info/exclude
+git check-ignore -q .codex/hooks.json || printf '\n/.codex/hooks.json\n' >> .git/info/exclude
+agmsg delivery agmsgd --type cursor --project "$PWD"
+agmsg delivery agmsgd --type codex --project "$PWD"
+```
+
+新しいセッションを開き、受信設定と通知先を確認する。
+
+```sh
+agmsg delivery status --type cursor --project "$PWD"
+agmsg delivery status --type codex --project "$PWD"
+agmsg daemon status --all
+```
+
+Codex は共用フックの表示が `mode: monitor` でも、`this project: agmsgd` ならデーモンが通知を担当する。
+対象セッションの `addressable` は通知先に到達できる状態を示す。実際の着信は受信側で確認する。
+
+Cursor の通知先が `blocked` で理由が `herdr_list_failed:spawn_failed:ENOENT` の場合、`command -v herdr codex node` で実行ファイルを確認する。
+3つとも利用できるシェルで `agmsg daemon enable` を実行すると、常駐サービスが使うパスを再登録できる。
+数秒後に `agmsg daemon status --all` で対象の通知先を再確認する。
 
 ## プロジェクトごとのメモリ
 
