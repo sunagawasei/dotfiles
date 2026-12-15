@@ -136,6 +136,20 @@ index 5898f3ef..d43b5634 100644
              hide_tab_bar_when_single_tab: false,
              tab_bar_position: TabBarPositionConfig::Top,
              tab_bar_right: Vec::new(),
+diff --git a/src/app/terminal_titles.rs b/src/app/terminal_titles.rs
+index 0ed2a0f7..45dabf43 100644
+--- a/src/app/terminal_titles.rs
++++ b/src/app/terminal_titles.rs
+@@ -11,6 +11,9 @@ pub(crate) struct TerminalTitleChanges {
+ 
+ impl App {
+     pub(crate) fn terminal_title_sidebar_changed(&self, changes: &TerminalTitleChanges) -> bool {
++        if self.state.dot_spaces {
++            return changes.stripped_changed;
++        }
+         let config = &self.state.sidebar_agents;
+         std::iter::once(&config.rows)
+             .chain(config.rows_by_agent.values())
 diff --git a/src/config/model.rs b/src/config/model.rs
 index 6e48feed..34e5ea49 100644
 --- a/src/config/model.rs
@@ -171,7 +185,7 @@ index 005a9ca8..bf3688fa 100644
          app.agent_panel_scroll = app.agent_panel_scroll.min(max_agent_scroll);
      } else {
 diff --git a/src/ui/panes.rs b/src/ui/panes.rs
-index a1464352..0e4a4bb5 100644
+index a1464352..d7830ff4 100644
 --- a/src/ui/panes.rs
 +++ b/src/ui/panes.rs
 @@ -7,7 +7,6 @@ use ratatui::{
@@ -322,6 +336,60 @@ index a1464352..0e4a4bb5 100644
      #[test]
      fn pane_border_title_truncates_cjk_by_display_width() {
          let title = pane_border_title("1 模块组织（已定）", 12, false).unwrap();
+@@ -1047,6 +1147,53 @@ mod tests {
+         assert!(display_width(title.as_str()) <= 10);
+     }
+ 
++    #[test]
++    fn dot_frame_follows_terminal_title_changes() {
++        use crate::detect::{Agent, AgentState};
++        let mut app = AppState::test_new();
++        app.dot_spaces = true;
++        app.mode = Mode::Terminal;
++        let ws = Workspace::test_new("test");
++        let id = ws.tabs[0].root_pane;
++        let tid = ws.tabs[0].panes[&id].attached_terminal_id.clone();
++        let mut state = TerminalState::new(tid.clone(), "/tmp".into());
++        state.set_detected_state(Some(Agent::Codex), AgentState::Idle);
++        app.terminals.insert(tid.clone(), state);
++        app.view.pane_infos = vec![PaneInfo {
++            id,
++            rect: Rect::new(0, 0, 54, 4),
++            inner_rect: Rect::default(),
++            scrollbar_rect: None,
++            borders: Borders::ALL,
++            is_focused: true,
++        }];
++        let mut term = ratatui::Terminal::new(ratatui::backend::TestBackend::new(54, 4)).unwrap();
++        for (osc, left, right) in [
++            (
++                "thread | dir | GPT-6.3-Astra medium",
++                "CODEX",
++                "GPT-6.3-Astra · medium",
++            ),
++            (
++                "NVIM · cmd › memcheck › main.go",
++                "NVIM",
++                "cmd › memcheck › main.go",
++            ),
++        ] {
++            app.terminals
++                .get_mut(&tid)
++                .unwrap()
++                .set_terminal_title(Some(osc.into()));
++            term.draw(|frame| render_view_pane_borders(&app, &ws, frame))
++                .unwrap();
++            let line: String = (0..54)
++                .map(|x| term.backend().buffer()[(x, 0)].symbol())
++                .collect();
++            assert!(line.starts_with(&format!("╔ ▨ {left} ═")), "{line}");
++            assert!(line.ends_with(&format!(" {right} ╗")), "{line}");
++        }
++    }
++
+     #[test]
+     fn pane_border_renderer_places_adjacent_cjk_by_display_width() {
+         let mut app = AppState::test_new();
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
 index 9f85afc3..653fbc17 100644
 --- a/src/ui/sidebar.rs
