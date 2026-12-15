@@ -1,7 +1,8 @@
 {
-  "claude-global-result-first": "claude/CLAUDE.md",
+  "claude-global-result-first": "claude/AGENTS.md",
   "claude-project-homebrew": "CLAUDE.md",
   "rule-wezterm-conflict": ".claude/rules/wezterm-keybinds.md",
+  "rule-zsh-single": "claude/rules/zsh-shell.md",
   "rule-zsh-arguments": "claude/rules/zsh-shell.md",
   "skill-slack-progress": "claude/skills/slack-draft/SKILL.md",
   "skill-html-explanation": "claude/skills/eli10/SKILL.md",

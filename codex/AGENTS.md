@@ -4,14 +4,16 @@ Codex CLI の全プロジェクト共通の行動規約。
 
 - `codex/config.toml` はローカル専用。変更したら `~/.config/scripts` で `go run ./cmd/publish-codex-settings` を実行し、公開用の `codex/config.public.toml` を更新して commit する。Git 管理の範囲とセットアップ手順は `~/.config/codex/README.md` を参照する。
 
-## Claude Code と共有する規約
+## 3 ツール共通の規約
 
-- 各タスク開始時に `$CODEX_HOME/claude-rules.md`（正本 `~/.config/claude/CLAUDE.md` への symlink）を読む。コピーや同期一覧は作らない。
+- 各タスク開始時に `$CODEX_HOME/claude-rules.md`（正本 `~/.config/claude/AGENTS.md` への symlink）を読む。コピーや同期一覧は作らない。
 - 言語・出力規約・対話規約・安全規約・スクリプト言語（Go 優先）・Herdr 規約を適用する。競合時はこの `AGENTS.md` とプロジェクトの明示指示を優先する。
 - Claude Code 固有のツール名は、Codex で利用可能な同等ツールへ読み替える。同等機能がない手順は実行できない旨を明示する。
 - 「エージェント役割分担と委譲フロー」は Claude Code 用であり自動適用しない。「codex に裏取り・査読させる」指示も自己再帰呼び出しに読み替えない。独立した査読が必要なときは利用可能な別の査読者を使う。
 - グローバルの `~/.config/claude/rules/` とプロジェクトの `.claude/rules/` は、機密ファイル禁止規約を守ったうえで、`paths` が作業対象に一致する規約と `paths` のない共通規約を読む。
 - `$CODEX_HOME/skills` は `~/.config/claude/skills` への symlink。スキルの追加・変更・削除は正本で行い、Claude Code 固有機能が必要なスキルは利用可能な範囲でのみ実行する。
+
+- CUA の browser 一覧で `The browser access host is unavailable` が出ても Chrome 全体が操作不能と断定せず、`cua.getApp("com.google.Chrome")` の native app 経路も確認し、両者を分けて報告する。
 
 ## プロジェクト単位の共有
 

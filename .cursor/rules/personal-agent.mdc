@@ -1,0 +1,8 @@
+---
+description: 個人の共通規約を参照する
+alwaysApply: true
+---
+
+最初に `~/.config/claude/AGENTS.md` があれば一度読み、共通規約を適用する。プロジェクトの AGENTS.md と CLAUDE.md は同一実体なら重複して読まない。Claude Code 専用の委譲手順は適用しない。Cursor Agent 固有の設定は他の CLI に転用しない。
+
+プロジェクトの `.claude/rules/` に共通の指示がある場合、機密ファイルを除き、対象パスに合うものとパス指定のないものを適用する。

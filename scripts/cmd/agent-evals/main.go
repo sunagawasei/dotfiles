@@ -33,7 +33,19 @@ func main() {
 	omit := flag.String("omit", "", "exact unique text to omit from the target")
 	run := flag.Bool("run", false, "invoke the CLI in an evaluation account")
 	trust := flag.Bool("trust-fixture", false, "trust only this generated Cursor workspace")
+	validate := flag.Bool("validate", false, "check inputs without creating a project")
+	monthly := flag.Bool("monthly", false, "run local static audit only")
 	flag.Parse()
+	if *monthly {
+		if len(os.Args) != 2 {
+			log.Fatal("use -monthly alone")
+		}
+		audit()
+		return
+	}
+	if *validate && *run {
+		log.Fatal("cannot run while validating")
+	}
 	if flag.NArg() != 0 || !regexp.MustCompile("^[a-z0-9][a-z0-9-]*$").MatchString(*id) ||
 		strings.ContainsAny(*model, "\r\n") || *run && (*model == "" || strings.HasPrefix(*model, "-")) {
 		log.Fatal("specify -case and, for -run, -model")
@@ -104,12 +116,18 @@ func main() {
 		prompt = strings.TrimRight(prompt, "\n") + "\n\n" + body + "\n"
 		clear(files)
 		target = "prompt"
-		if !*run {
+		if !*run && !*validate {
 			fmt.Print(prompt)
 		}
 	}
 	if *agent == "cursor" {
 		args = append(args, prompt)
+	}
+	if *validate {
+		if strings.TrimSpace(files[target]) == "" && target != "prompt" {
+			log.Fatal("empty target")
+		}
+		return
 	}
 	dir, err := os.MkdirTemp("/tmp", "dotfiles-agent-eval-")
 	check(err)

@@ -8,5 +8,5 @@
 - **一致しない glob はエラー終了**: `grep -r --include=*.go` は `no matches found` でコマンド自体が走らない。`--include='*.go'` と引用する。
 - **予約変数・連動変数を使わない**: `path`・`status`・`cdpath`・`fpath` をループ変数や `read` / `local` に使わない（`path` は `PATH` と連動し、`status` は読み取り専用）。
 - **変数直後の `:英字` は修飾子**: `$c:roles` のように解釈されるため、`"${c}:roles"` と波括弧で区切る。
-
-その他の zsh の罠は `~/.config` プロジェクトメモリの `reference_zsh_colon_modifier_pitfall.md` を参照する。
+- macOS のログ検索は zsh 組み込みの `log` と区別して `/usr/bin/log show` を使う。
+- 間接展開には `${(P)var}` を使う。bash の `${!var}` は使えない。

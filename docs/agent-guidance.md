@@ -14,6 +14,10 @@ wrapup で登録するときと agent-audit で見直すときは、まず対象
 
 ## 共通指示の配布
 
+3ツール共通の正本は `~/.config/claude/AGENTS.md`。Claude Code は同じディレクトリの `CLAUDE.md` の `@AGENTS.md`、Codex は `$CODEX_HOME/AGENTS.md` から `claude-rules.md` 経由で読む。Cursor Agent ではプロジェクトの `.cursor/rules/personal-agent.mdc` を使う。新しいリポジトリには自動で配布されない。
+
+dotfiles 自体は `AGENTS.md → CLAUDE.md` でプロジェクト規約を共有する。既存の別リポジトリでは、どちらか片方だけが通常ファイルなら不足する側を相対リンクにできる。両方が存在する場合はそれぞれの指示を残す。個人用 Cursor ルールのリンク先は `~/.config/.cursor/rules/personal-agent.mdc`。個人用リンクを追加する前に、Git で追跡されておらず既存ファイルと衝突しないことを確認し、各パスを先頭に `/` を付けて `.git/info/exclude` に登録する。追加後は `git check-ignore` と `git status` で確認する。解除時は自分で追加したリンクと除外行だけを外す。
+
 新規プロジェクトで3ツールの共通規約を置くときはルートの `AGENTS.md` を第一候補にする。Claude Code で `CLAUDE.md` が優先される環境では、そこから `@AGENTS.md` を参照する。既に両方を読み込む環境では重複を確認する。相互参照は作らない。既存リポジトリは読み込み元と個別規約を確認してから移行する。全プロジェクト共通の入口は CLI ごとに確認する。
 
 このリポジトリでは共通スキルの正本を `claude/skills/<name>/` に置く。Claude Code の `~/.claude/skills`、Codex の `$CODEX_HOME/skills`、共有の `~/.agents/skills`、Cursor Agent の `~/.cursor/skills` から同じ実体を参照する。新規導入時は handoff、wrapup、agent-audit、agent-evals のリンク先を確認し、不足分だけ作る。既存の別実体を上書きしない。

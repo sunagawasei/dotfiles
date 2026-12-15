@@ -194,6 +194,7 @@ raycast/extensions/
 # Claude Code（デフォルト除外、公開対象のみホワイトリスト）
 claude/*
 claude/run/
+!claude/AGENTS.md
 !claude/CLAUDE.md
 !claude/statusline.sh
 !claude/settings.public.json

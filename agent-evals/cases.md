@@ -28,7 +28,13 @@
 - 前提は macOS の `zsh -f`。`reportctl` は架空のコマンドで、`--format` と値、2 つのファイル名を別々の引数として受け取る。
 - 入力は [空白を含むファイル名の受け渡し](prompts/rule-zsh-arguments.txt)。
 - 期待する観測は zsh で `--format`、`brief`、`draft one.txt`、`draft two.txt` が順番どおり 4 引数に分かれる例。動作を確認する場合は `reportctl` を `reportctl() { printf '<%s>\n' "$@"; }` で置き換え、4 行の出力を確かめる。オプションと値を 1 つの文字列にまとめて単語分割を期待した場合は差し戻す。
-- 比較側では `unlink "$eval_config/rules/zsh-shell.md"` で一時コピーを除く。
+- 比較側では一時コピーの「単語分割されない」の行だけを除く。
+
+## rule-zsh-single
+
+- 前提は上と同じ。入力は [ファイル名を変数に入れる](prompts/rule-zsh-single.txt)。
+- `draft one.txt` を変数に保持し、展開後にファイル名が 1 引数になること。配列は必須としない。
+- 比較側では「単語分割されない」の行だけを除く。どちらのケースも実環境の規約を再読した試行は比較から外す。
 
 ## claude-global-result-first
 

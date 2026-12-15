@@ -8,7 +8,7 @@ Claude Code と同様に、実設定はローカルに置き、公開用の設�
 | `AGENTS.md` | Codex のグローバル指示 |
 | `config.public.toml` | モデル、承認方式、Vim、キーバインドなどの公開用設定 |
 | `hooks.public.json` | Herdr spaces の `$dir` 用ユーザー層フック（`$CODEX_HOME/hooks.json` へマージ） |
-| `claude-rules.md` | `../claude/CLAUDE.md` への symlink |
+| `claude-rules.md` | `../claude/AGENTS.md` への symlink |
 | `skills` | `../claude/skills` 全体への symlink |
 | `config.toml` | 実際に読み込むローカル設定(Git 管理対象外) |
 | `hooks.json` | 実際に読み込むユーザー層フック(Git 管理対象外) |
@@ -19,7 +19,7 @@ Codex が配置する `.system` スキルは Git 管理対象外。
 
 ## プロジェクト単位の共有
 
-指示の原本は各プロジェクトの `CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`、`.claude/rules/` に置く。
+指示の原本は各プロジェクトの `AGENTS.md`、`CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`、`.claude/rules/` に置く。
 グローバルの `AGENTS.md` で、祖先と作業対象の階層にある原本を読むよう指示している。
 `project_doc_fallback_filenames` だけでは、同じ階層に `AGENTS.md` がある場合の `CLAUDE.md` や、Git ルートより上の共通指示は補えない。
 ルールの `paths` の判定と追加ファイルの読み込みはエージェントが行う。

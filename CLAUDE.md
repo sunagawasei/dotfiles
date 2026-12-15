@@ -2,9 +2,14 @@
 
 macOS 上の開発ツール設定を管理する個人用 dotfiles リポジトリ。stow などの自動化ツールは使わず手動と Nix（nix-darwin / home-manager）で管理する。
 
+応答はすべて日本語で行う。Neovim は `nvim/CLAUDE.md` も参照する。
+
+- Nix / home-manager の反映は `darwin-apply`（`sudo darwin-rebuild switch --flake ~/.config` のラッパー）を使う。
+- シェルの既定利用者は AI。ツールを追加するときは `home-manager/tools/<name>.nix` を 1 ファイル置き、パッケージと設定を同居させる。書き分けは `my.human`（人間向けエイリアス・プラグイン）/ `my.ai`（AI 向け）/ `my.env`（両方）/ `my.skills`（同梱 `SKILL.md` を Claude Code と Codex へリンク）。迷うエイリアスは `my.human` に置く。
+
 ## アーキテクチャと単一ソース
 
-- **カラーシステム**: `colors/ghost-visor.toml` を唯一の正本とし、派生ファイル（WezTerm・Neovim・home-manager・LazyGit・gh-dash・Vim・statusline・`COLOR-SYSTEM.md`）は生成スクリプトで更新する（詳細は `COLOR-SYSTEM.md`）。色関連ファイル、または色を参照するファイルの行数が変わる編集をしたら `.claude/skills/color-validation/SKILL.md` の検証を必ず通す。
+- **カラーシステム**: `colors/ghost-visor.toml` を唯一の正本とし、派生ファイル（WezTerm・Neovim・home-manager・LazyGit・gh-dash・Vim・statusline・`COLOR-SYSTEM.md`）は`cd scripts && go run ./cmd/generate-colors` で更新し、直接編集しない（詳細は `COLOR-SYSTEM.md`）。色関連ファイル、または色を参照するファイルの行数が変わる編集をしたら `.claude/skills/color-validation/SKILL.md` の検証を必ず通す。
 - **herdr ローカルパッチ**: `home-manager/patches/` や `home-manager/herdr.nix` を変更するときは `claude/skills/herdr-deploy/SKILL.md` の配備手順を通す（commit しただけでは稼働バイナリは変わらない）。
 - **公開用設定の再生成**:
   - `claude/settings.json` は `.gitignore` 対象。変更時は `cd scripts && go run ./cmd/publish-claude-settings` で個人パスや社内識別子を除いた `claude/settings.public.json` を再生成して commit する（個人値が残ると出力せず失敗する）。
@@ -44,7 +49,7 @@ darwin-apply
 ## Git 運用とコミット規約
 
 - このリポジトリの変更は、自分で diff をレビューしたうえで自分が変更したファイルだけを pathspec 指定で commit・push まで行う（承認待ち不要。無関係な既存の未 commit 変更は含めない）。
-- コミットメッセージは Conventional Commits 形式 `<type>(<scope>): <subject>` を使う。
+- コミットメッセージは Conventional Commits 形式 `<type>(<scope>): <subject>` を使う。文体と粒度は既存の履歴に合わせる。
   - `type`: `feat` / `fix` / `docs` / `refactor` / `perf` / `chore`
   - `scope`: `nvim` / `wezterm` / `theme` / `zsh` / `fish` / `git` / `scripts` / `docs` / `claude` / `codex` / `herdr`
 

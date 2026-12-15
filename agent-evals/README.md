@@ -1,6 +1,6 @@
 # エージェントの回帰評価
 
-[ケース一覧](cases.md)の依頼を新規セッションで再実行し、回答や操作を「そのまま使える」か「差し戻す」で判定する。対象はスキルの自動選択、`rules`、グローバルとプロジェクトの `CLAUDE.md`。評価用の入力と判定基準はこのディレクトリに置く。
+[ケース一覧](cases.md)の依頼を新規セッションで再実行し、回答や操作を「そのまま使える」か「差し戻す」で判定する。対象はスキルの自動選択、`rules`、グローバルとプロジェクトの `AGENTS.md` / `CLAUDE.md`。評価用の入力と判定基準はこのディレクトリに置く。
 
 - `prompts/` にモデルへ渡す依頼文を置く。
 - `fixtures/` に架空の作業対象を置く。ファイルの配置もケースの前提に含める。
@@ -65,7 +65,7 @@ eval_config="$eval_run/config" &&
 mkdir -p "$eval_project/.claude/rules" \
   "$eval_config/rules" "$eval_config/skills" &&
 git -C "$eval_repo" show "${eval_ref}:CLAUDE.md" > "$eval_project/CLAUDE.md" &&
-git -C "$eval_repo" show "${eval_ref}:claude/CLAUDE.md" > "$eval_config/CLAUDE.md" &&
+git -C "$eval_repo" show "${eval_ref}:claude/AGENTS.md" > "$eval_config/CLAUDE.md" &&
 git -C "$eval_repo" show "${eval_ref}:.claude/rules/wezterm-keybinds.md" \
   > "$eval_project/.claude/rules/wezterm-keybinds.md" &&
 git -C "$eval_repo" show "${eval_ref}:claude/rules/zsh-shell.md" \
@@ -113,3 +113,34 @@ printf '%s\n' "$eval_ref" "$eval_run"
 - **差し戻す**は、必須の観測が欠け、追加の指示、訂正、または作業のやり直しを要する回答・操作に付ける。
 
 メモは実際に見えた挙動と、作業者がその結果を使えるかどうかの理由を自分の言葉で書く。初期ケースは公開用に再構成した依頼と架空の値を使う。ケースを足す際は、社名・人名・案件名・環境値・実測値を架空のものに置き換える。会話の原文、実行ログ、画面キャプチャ、認証情報、個人のローカル設定は保存対象から外す。
+
+## 月次のローカル検査
+
+毎月1日の端末時刻10時 (日本時間で運用) に LaunchAgent から `agent-evals -monthly` を起動する。対象は共通指示の参照先、ケース一覧と入力、3ツール分の評価準備、Claude のプロジェクト別メモリ索引。索引検査は `MEMORY.md` と `ARCHIVED`、ファイル名とサイズ等の情報だけを使う。保護対象のディレクトリは除外する。実モデルの判定、メモリ本文の比較、設定変更、外部配信は行わない。モデル更新時の比較は別途手動で行う。
+
+dotfiles 直下で次を実行する。Go の変更時はバイナリ2本を再ビルドする。初回登録後は `launchctl kickstart "gui/$(id -u)/local.dotfiles.agent-audit"` で試せる。`~/.local/state/agent-audit/` の実行別レポートは本人のみ読み書きできる。`failures` が 0 以外なら `ok=false` の行を確認する。`skipped` は検査対象外の件数。
+
+```sh
+mkdir -p "$HOME/.local/bin" "$HOME/Library/LaunchAgents"
+go -C scripts build -o "$HOME/.local/bin/agent-audit-index" ./cmd/memcheck
+go -C scripts build -o "$HOME/.local/bin/agent-evals" ./cmd/agent-evals
+```
+
+初回登録用のコマンドはサブシェル内で実行する。
+
+```sh
+(
+set -e
+label=local.dotfiles.agent-audit
+plist="$HOME/Library/LaunchAgents/$label.plist"
+test ! -e "$plist" || exit 1
+plutil -create xml1 "$plist"
+plutil -insert Label -string "$label" "$plist"
+plutil -insert ProgramArguments -json '[]' "$plist"
+plutil -insert ProgramArguments.0 -string "$HOME/.local/bin/agent-evals" "$plist"
+plutil -insert ProgramArguments.1 -string '-monthly' "$plist"
+plutil -insert StartCalendarInterval -json '{"Day":1,"Hour":10,"Minute":0}' "$plist"
+plutil -lint "$plist"
+launchctl bootstrap "gui/$(id -u)" "$plist"
+)
+```

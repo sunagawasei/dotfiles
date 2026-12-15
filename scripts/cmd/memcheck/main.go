@@ -5,6 +5,7 @@
 // Usage:
 //
 //	memcheck check <dir>   index vs files, size limit; exit 1 when action is needed
+//	memcheck index <dir>   check the index without reading individual memories
 //	memcheck pairs <dir>   unresolved [[link]] pairs as "file|name", sorted
 //
 // Exit codes: 0 nothing to act on, 1 action needed, 2 usage, 3 invalid target
@@ -128,7 +129,7 @@ func memoryFiles(dir string) ([]string, error) {
 	return names, nil
 }
 
-func check(dir string) (report, error) {
+func check(dir string, links bool) (report, error) {
 	var r report
 	index, err := os.ReadFile(filepath.Join(dir, "MEMORY.md"))
 	if err != nil {
@@ -183,7 +184,9 @@ func check(dir string) (report, error) {
 		}
 	}
 
-	r.Unresolved, err = unresolved(dir, files)
+	if links {
+		r.Unresolved, err = unresolved(dir, files)
+	}
 	return r, err
 }
 
@@ -250,8 +253,8 @@ func run(args []string, home string, writer, stderr io.Writer) (exitCode int) {
 			}
 		}
 	}()
-	if len(args) != 2 || (args[0] != "check" && args[0] != "pairs") {
-		_, _ = fmt.Fprintln(stderr, "usage: memcheck check <dir> | pairs <dir>")
+	if len(args) != 2 || (args[0] != "index" && args[0] != "check" && args[0] != "pairs") {
+		_, _ = fmt.Fprintln(stderr, "usage: memcheck check <dir> | index <dir> | pairs <dir>")
 		return exitUsage
 	}
 	dir, err := validateTarget(args[1], home)
@@ -274,7 +277,7 @@ func run(args []string, home string, writer, stderr io.Writer) (exitCode int) {
 		}
 		return exitOK
 	}
-	r, err := check(dir)
+	r, err := check(dir, args[0] == "check")
 	if err != nil {
 		_, _ = fmt.Fprintln(stderr, "memcheck:", err)
 		return exitReadFail
