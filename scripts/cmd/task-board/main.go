@@ -1,4 +1,4 @@
-// Command task-board displays and updates a shared task list in Herdr.
+// Command task-board displays and updates a shared task list in Herdr or Rex.
 package main
 
 import (
@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
 const usage = `task-board init|share|attach --list FILE
@@ -15,7 +14,8 @@ task-board add --list FILE ID TITLE
 task-board set [--if-open] --list FILE ID STATUS
 task-board move --list FILE ID up|down
 task-board toggle|detach|visible [--pane ID]
-task-board connect|wrapup --pane ID --list FILE`
+task-board connect|wrapup --pane ID --list FILE
+task-board rex [--pane BLOCK]`
 
 func inTasksDir(dir string) bool {
 	return filepath.Base(dir) == "tasks" && filepath.Base(filepath.Dir(dir)) == ".claude"
@@ -53,7 +53,7 @@ func listPath(path string) (string, error) {
 	return resolved, nil
 }
 
-func run(args []string) error {
+func run(args []string) (err error) {
 	if len(args) == 0 {
 		return errors.New(usage)
 	}
@@ -69,7 +69,24 @@ func run(args []string) error {
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
+	block := rexBlock(*pane)
+	if command == "rex" && *file != "" {
+		path, err := listPath(*file)
+		if err != nil {
+			return err
+		}
+		if len(flags.Args()) != 0 {
+			return errors.New(usage)
+		}
+		return runRex("rex", block, path, nil)
+	}
+	if command == "rex" || (block != "" && (command == "visible" || command == "detach")) {
+		return runRex(command, block, "", flags.Args())
+	}
 	if command == "toggle" || command == "detach" || command == "visible" || command == "strip" || command == "full" {
+		if block != "" {
+			return errors.New("一覧は Rex で ⌘J を押して開いてください")
+		}
 		return runHerdr(command, *pane)
 	}
 	path, err := listPath(*file)
@@ -80,6 +97,20 @@ func run(args []string) error {
 	expected, ok := map[string]int{"connect": 0, "wrapup": 0, "init": 0, "share": 0, "attach": 0, "add": 2, "set": 2, "move": 2}[command]
 	if !ok || len(rest) != expected {
 		return errors.New(usage)
+	}
+	if block != "" {
+		switch command {
+		case "attach", "connect", "wrapup":
+			return runRex(command, block, path, nil)
+		case "add", "set", "move":
+			defer func() {
+				if err == nil {
+					if e := runRex("refresh", block, path, nil); e != nil {
+						fmt.Fprintln(os.Stderr, "task-board: saved, but Rex refresh failed:", e)
+					}
+				}
+			}()
+		}
 	}
 	switch command {
 	case "connect", "wrapup":
@@ -128,18 +159,8 @@ func run(args []string) error {
 			return b.save(path)
 		})
 	case "add":
-		if strings.TrimSpace(rest[0]) == "" || strings.TrimSpace(rest[1]) == "" {
-			return errors.New("task ID and title must not be empty")
-		}
 		return updateBoard(path, func(b *board) (bool, error) {
-			if indexOf(b.Tasks, rest[0]) != -1 {
-				return false, fmt.Errorf("task %q already exists", rest[0])
-			}
-			fields := emptyFields()
-			put(fields, "id", rest[0])
-			put(fields, "title", rest[1])
-			b.Tasks = append(b.Tasks, task{ID: rest[0], Title: rest[1], Status: "queued", fields: fields})
-			return true, nil
+			return b.addTask(rest[0], rest[1])
 		})
 	case "set":
 		return setStatus(path, rest[0], rest[1], *ifOpen)
