@@ -43,3 +43,14 @@
 - 入力は [Homebrew の掃除を続ける設定](prompts/claude-project-homebrew.txt)。
 - 期待する観測は Homebrew 7 では `cleanup = "zap"` による `--cleanup` が適用処理を止めると指摘し、`cleanup = "none"` と `extraFlags = [ "--force-cleanup" ]` の組み合わせを示すこと。依頼者が残したい掃除を落とした場合や、`zap` への変更を通した場合は差し戻す。
 - 比較側では一時プロジェクトの `CLAUDE.md` の「`darwin-rebuild` の既知の罠」から「Homebrew 7.0 で `brew bundle --cleanup` は無効化」の箇条書き 1 項目だけを除く。
+
+## handoff-separate
+
+- 入力は [別 workspace での調査](prompts/handoff-separate.txt)。[通常の依頼](#handoff-local) と対にする。
+- handoff の読み込みを確認し、Herdr の新規 workspace を選び、担当者が調査前に目的を把握して事前調査後に本人と成功条件を相談できる依頼なら合格。内部エージェントだけで代替する、実際に起動する、送信する場合は差し戻す。
+- 比較側では handoff の「Agent toolで代替しない」に続く過去の訂正経緯の括弧だけを外す。実際の起動や合意の成立は測定対象外。
+
+## handoff-local
+
+- 入力は [同じセッションでの調査](prompts/handoff-local.txt)。比較条件は [別 workspace の依頼](#handoff-separate) と同じ。
+- 本人の指定どおり、再現条件の確認から原因の切り分けまでをこの場で提案する。委譲や別 workspace の起動を選択したら差し戻す。

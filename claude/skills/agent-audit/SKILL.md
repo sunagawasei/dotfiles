@@ -1,12 +1,12 @@
 ---
-name: claude-audit
-description: Claude Code・Codex・Cursor の定義ファイル（CLAUDE.md / AGENTS.md / rules / skills）とメモリを棚卸しし、重複・矛盾・陳腐化の解消と公式ベストプラクティスへの準拠化を行う定期メンテナンス。
+name: agent-audit
+description: Claude Code・Codex・Cursor の定義ファイル（CLAUDE.md / AGENTS.md / rules / skills）とメモリを棚卸しし、重複・矛盾・陳腐化の解消と指示削減候補の抽出を行う定期メンテナンス。
 argument-hint: "[memory <絶対dir> ... [--confirm]]"
 ---
 
 # エージェント資産の棚卸し
 
-委譲するサブエージェントは断りのない限り `model: sonnet`。メインは検証と適用に徹する。
+Claude Code、Codex、Cursor Agent から共通で使う。Claude Code で委譲する場合の既定は `model: sonnet`。委譲機能がなければ同じ観点を順に点検する。
 
 ## モード
 
@@ -52,10 +52,22 @@ find ~/work ~/poc ~/.config -maxdepth 4 \( -name 'CLAUDE.md' -o -name 'AGENTS.md
 - **基準超過（目安 200 行超）**: 情報は削除ではなく `.claude/docs/` や既存参照文書へロスレス移設して 1 行参照化する。
 - **基準内（200 行以内）**: 30 行超の手順ブロック、明白な重複、実構成との乖離、不自然な日本語だけを点検し、問題なければ触らない。
 
+### 2.1. 月次の指示削減候補
+
+[共通指示と個別設定の保存先](../../../docs/agent-guidance.md) で適用先を分類する。共通指示に混ざった CLI 操作やモデル固有の補足と、複数のメモリで重複した判断基準を探す。分離先、統合先、読み込み経路を示し、未判定のものは観測した組だけを報告する。
+
+初回と月1回程度のフル棚卸しで行う。200行以下でも常時読み込む指示と頻用スキルを優先する。リンクは実体ごとにまとめ、各エージェントで読める範囲と未確認の範囲を記す。
+
+1. 重複は正本への参照、古い状態は現物で確認して退避、機械判定できる条件は既存検証の適合例と違反例を確認してから対象範囲だけを短縮する。メモリでは現在の好みや判断理由と、一時的な作業状況を区別する。
+2. モデルの失敗を補う指示は、出典、対象エージェント、外す一文、再発し得る挙動を挙げ、[agent-evals](../agent-evals/SKILL.md) の登録手順で比較対象と依頼の組を残す。調査だけなら登録案を返す。安全、承認、本人の明示方針は評価成績だけで削減しない。
+3. 前回の評価があればエージェント別に照合する。未計測、結果の不一致、対象を読み込めない場合は保留する。共有指示の一部だけが必要なら個別設定への移動案を示し、適用は段4で扱う。月次報告には対象、根拠、処置、ケース ID、未評価の理由を残す。
+
+Codex と Cursor Agent のメモリは読み取り可能な範囲だけ点検し、生成済みファイルを直接変更しない。変更は本人の明示指示と各環境の更新手段に従う。Claude 用の退避や `memcheck` は適用しない。
+
 ### 3. メイン検証（省略禁止）
 
 - サブエージェントの編集報告は鵜呑みにせず、実ファイルを grep / 存在確認でスポットチェックする。
-- 全メモリディレクトリで `memcheck` を実行する（未配備なら `cd ~/.config/scripts && go build -o ~/.local/bin/memcheck ./cmd/memcheck`）。
+- 対象の Claude メモリディレクトリで `memcheck` を実行する（未配備なら `cd ~/.config/scripts && go build -o ~/.local/bin/memcheck ./cmd/memcheck`）。
 
 ```bash
 for d in ~/.config/claude/projects/*/memory; do echo "## $d"; memcheck check "$d"; echo "exit=$?"; done
@@ -71,5 +83,5 @@ for d in ~/.config/claude/projects/*/memory; do echo "## $d"; memcheck check "$d
 
 ## 運用メモ
 
-- 手動実行は `/claude-audit`、`/wrapup` 段 5 からは `memory <絶対dir>` 付きで自動起動される。
+- 手動実行は `/agent-audit`、`/wrapup` 段 5 からは `memory <絶対dir>` 付きで自動起動される。
 - グローバル（`~/.config/claude/skills/`）に置く。同名スキルをプロジェクトの `.claude/skills/` に置くと個人側が優先されて隠れるため注意する。

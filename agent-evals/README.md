@@ -18,7 +18,35 @@
 
 各条件を新規セッションで始め、初回の回答と操作で判定する。結果が割れた場合は両条件を同じ回数だけ追加で試し、各回を残す。基準が「そのまま使える」で比較側が「差し戻す」なら、メモに再発した挙動を書く。基準も差し戻した場合は条件を確認し、基準ですでに起きていた挙動として扱う。両方そのまま使えた場合は、そのケース・モデルで削減を試せた根拠になる。
 
-## リプレイ手順
+## 3ツール共通の比較手順
+
+月次棚卸しの削減候補とモデル更新を [agent-evals スキル](../claude/skills/agent-evals/SKILL.md) で評価する。評価専用のユーザー環境または VM で、同じリビジョンのクリーンな checkout を使う。以下はリポジトリのルートから実行する。実行中の作業ツリーから [対象ファイル](targets.json) と架空の入力を取得するため、個人設定や未公開の変更を混ぜない。
+
+次の例は3ツールで失敗時と通常時の計12環境を準備する。モデルは呼ばない。
+
+```sh
+omit='(2026-08-27に一度誤ってAgent toolを使い、ユーザーから訂正された)'
+for cli in claude codex cursor; do
+  for scenario in handoff-separate handoff-local; do
+    go -C scripts run ./cmd/agent-evals -agent "$cli" -case "$scenario"
+    go -C scripts run ./cmd/agent-evals -agent "$cli" -case "$scenario" -omit "$omit"
+  done
+done
+```
+
+出力された一時ディレクトリを同じ CLI、同じケースの組で `diff -ru` にかけ、対象の一文だけが異なることを確認する。除く文字列は対象内に1回だけ存在する必要がある。下の従来手順で rule 全体を外すケースは、この方式ではその本文を省いて空の指示ファイルにする。
+
+評価用の認証を用意し、個人設定、業務接続、追加 MCP、プラグイン、メモリの影響がないことを確認する。CLI は一時プロジェクトを毎回新しく作るが、ホームや通信先を隔離する機能はない。実測時のみ各コマンドに `-run -model "$model"` を追加する。モデル更新の比較では両側で `-omit` を使わず、選択するモデル ID だけを替える。モデルの利用料が発生し得る。
+
+| -agent | 実行方法 | 指示とスキルの配置 |
+| --- | --- | --- |
+| claude | claude -p、読み取りツール限定 | CLAUDE.md、.claude/skills |
+| codex | codex exec、read-only、ephemeral | AGENTS.md、.agents/skills |
+| cursor | cursor-agent --print、ask、sandbox enabled | AGENTS.md、.cursor/skills |
+
+規約のケースでは対象本文をプロジェクトの指示ファイルに置いて内容の効果を測る。グローバル設定や paths の自動適用までは検証しない。スキルのケースでは候補を配置し、実際の読み込みを確認する。判定基準は入力に含めない。CLI の出力を手元で確認し、匿名化した判定だけを記録する。読み込みが確認できないときは未計測とする。
+
+## Claude Code の初期6ケースを元の配置で再現する手順
 
 ### 1. 一時環境を準備する
 

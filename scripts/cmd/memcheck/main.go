@@ -1,5 +1,5 @@
 // Command memcheck checks the consistency of one Claude Code memory directory.
-// The wrapup and claude-audit skills both call it, so the rules for the
+// The wrapup and agent-audit skills both call it, so the rules for the
 // MEMORY.md index live here and nowhere else.
 //
 // Usage:

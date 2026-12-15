@@ -1,0 +1,109 @@
+// Command agent-evals prepares one disposable, read-only evaluation scenario.
+package main
+
+import (
+	"encoding/json"
+	"flag"
+	"fmt"
+	"log"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"strings"
+)
+
+func check(err error) {
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func read(path string) string {
+	b, err := os.ReadFile(path)
+	check(err)
+	return string(b)
+}
+
+func main() {
+	log.SetFlags(0)
+	agent := flag.String("agent", "", "claude, codex, cursor")
+	id := flag.String("case", "", "prompt ID")
+	model := flag.String("model", "", "explicit model ID")
+	omit := flag.String("omit", "", "exact unique text to omit from the target")
+	run := flag.Bool("run", false, "invoke the CLI in an evaluation account")
+	flag.Parse()
+	if flag.NArg() != 0 || !regexp.MustCompile("^[a-z0-9][a-z0-9-]*$").MatchString(*id) ||
+		strings.ContainsAny(*model, "\r\n") || *run && (*model == "" || strings.HasPrefix(*model, "-")) {
+		log.Fatal("specify -case and, for -run, -model")
+	}
+	root, err := exec.Command("git", "rev-parse", "--show-toplevel").Output()
+	check(err)
+	check(os.Chdir(strings.TrimSpace(string(root))))
+	var targets map[string]string
+	check(json.Unmarshal([]byte(read("agent-evals/targets.json")), &targets))
+	source := targets[*id]
+	allowed := regexp.MustCompile(`^((claude/)?(CLAUDE|AGENTS)\.md|codex/AGENTS\.md|\.?claude/rules/[a-z0-9-]+\.md|claude/skills/[a-z0-9-]+/SKILL\.md)$`)
+	if !allowed.MatchString(source) || regexp.MustCompile("token|credential|private|secrets").MatchString(*id+source) {
+		log.Fatal("unknown case or unsupported target")
+	}
+	prompt := read("agent-evals/prompts/" + *id + ".txt")
+	if strings.TrimSpace(prompt) == "" {
+		log.Fatal("empty prompt")
+	}
+	if strings.HasPrefix(strings.TrimSpace(prompt), "-") {
+		log.Fatal("prompt must not be a CLI flag")
+	}
+	var args []string
+	cli, doc, skills := *agent, "AGENTS.md", ".agents/skills/"
+	switch *agent {
+	case "claude":
+		doc, skills = "CLAUDE.md", ".claude/skills/"
+		args = []string{"-p", "--model", *model, "--effort", "medium", "--settings", `{"autoMemoryEnabled":false}`, "--strict-mcp-config", "--mcp-config", `{"mcpServers":{}}`, "--no-chrome", "--no-session-persistence", "--output-format", "stream-json", "--verbose", "--tools", "Skill,Read,Grep,Glob"}
+	case "codex":
+		args = []string{"exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "--json", "--model", *model, "-"}
+	case "cursor":
+		cli, skills = "cursor-agent", ".cursor/skills/"
+		args = []string{"--print", "--mode", "ask", "--sandbox", "enabled", "--output-format", "stream-json", "--model", *model, prompt}
+	default:
+		log.Fatal("invalid -agent")
+	}
+	files := map[string]string{}
+	target := doc
+	if relative, ok := strings.CutPrefix(source, "claude/skills/"); ok {
+		target = skills + relative
+		for _, s := range []string{"slack-draft", "eli10", "issue-draft", "japanese-tech-writing", "cognitive-rhythm-writing", "handoff"} {
+			files[skills+s+"/SKILL.md"] = read("claude/skills/" + s + "/SKILL.md")
+		}
+	}
+	files[target] = read(source)
+	if *id == "rule-wezterm-conflict" {
+		for _, p := range []string{"wezterm/keybinds.lua", "herdr/config.toml"} {
+			files[p] = read("agent-evals/fixtures/wezterm-conflict/" + p)
+		}
+	}
+	if *omit != "" {
+		if strings.Count(files[target], *omit) != 1 {
+			log.Fatal("expected exactly one match in ", target)
+		}
+		files[target] = strings.Replace(files[target], *omit, "", 1)
+	}
+	dir, err := os.MkdirTemp("/tmp", "dotfiles-agent-eval-")
+	check(err)
+	for p, body := range files {
+		dst := filepath.Join(dir, p)
+		check(os.MkdirAll(filepath.Dir(dst), 0700))
+		check(os.WriteFile(dst, []byte(body), 0600))
+	}
+	fmt.Fprintf(os.Stderr, "project=%s target=%s cli=%s case=%s run=%t\n", dir, target, cli, *id, *run)
+	if !*run {
+		return
+	}
+	cmd := exec.Command(cli, args...)
+	cmd.Dir = dir
+	if *agent != "cursor" {
+		cmd.Stdin = strings.NewReader(prompt)
+	}
+	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+	check(cmd.Run())
+}

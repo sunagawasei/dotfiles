@@ -1,11 +1,11 @@
 ---
 name: handoff
-description: 別workspaceのClaudeへ調査や対処を委譲する。Herdrで独立したターミナルを作り、依頼の着弾を確認する。管理外のCodexからは接続先を確認し、新規workspaceだけを操作する。
+description: 別workspaceのClaude Code、Codex、Cursor Agentへ調査や対処を委譲する。Herdrで独立したターミナルを作り、依頼の着弾を確認する。管理外のCodexからは接続先を確認し、新規workspaceだけを操作する。
 ---
 
 # 別workspaceへの委譲
 
-「別workspaceを立ち上げて」「新しいworkspaceで調査/対処させて」は、Agent tool(本セッション内のサブエージェント、コンテキストを共有し同一プロセスで動く)ではなく、**herdr(ターミナルマルチプレクサ)で独立した新規ターミナル+新規claude codeプロセスを起動する**ことを意味する。"herdr"という単語が発話に含まれていなくても、この言い回しはherdrへの委譲を指している。Agent toolで代替しない(2026-08-27に一度誤ってAgent toolを使い、ユーザーから訂正された)。
+「別workspaceを立ち上げて」「新しいworkspaceで調査/対処させて」は、Agent tool(本セッション内のサブエージェント、コンテキストを共有し同一プロセスで動く)ではなく、**herdr(ターミナルマルチプレクサ)で独立した新規ターミナルと新規エージェントを起動する**ことを意味する。"herdr"という単語が発話に含まれていなくても、この言い回しはherdrへの委譲を指している。Agent toolで代替しない(2026-08-27に一度誤ってAgent toolを使い、ユーザーから訂正された)。
 
 ## 前提
 
@@ -52,11 +52,21 @@ Slack投稿、メール、GitHubコメントなどの外部送信を含む依頼
 1. 対象プロジェクトを既存の作業ディレクトリから探し、そのディレクトリをcwdにする。複数プロジェクトが並ぶ親で起動して探索を丸投げしない。読み取りで特定できない場合だけ、本人に不足情報を確認する
    同じリポジトリで独立した変更を複数のworkspaceに委譲するときは、タスクごとのworktreeを優先する。次の手順のworkspace作成に代えて `herdr worktree create --cwd <対象リポジトリ> --branch <タスクのブランチ> --base <確認済みの基点> --no-focus` を使い、返されたworkspaceとpaneに引き継ぐ。Herdrのサイドバーでは親リポジトリの下にまとまる
 2. `herdr workspace create --cwd <対象ディレクトリ> --label <タスク内容が分かるラベル> --no-focus` で新規workspaceを作る。ユーザーが切替を求めた場合だけ `--focus` を使う。レスポンスの `result.workspace` と `result.root_pane.pane_id` を控える
-3. `herdr agent start <name> --kind claude --pane <pane_id>` でclaude codeを起動する。`<name>` は英数字とハイフン/アンダースコアのみ、既存の生存agent名と重複しないこと(`herdr agent list` で確認できる)。起動後の `agent prompt`/`wait`/`read` の宛先は `<pane_id>` で指定する(`<name>` では `agent_not_found` になることがある。2026-10-09実例)
-   Remote Desktop などGUI操作が要る依頼は `--kind codex` で起動する。Claude の computer use は Team/Enterprise プランでは使えず(2026-10-23、デスクトップアプリの設定画面で確認)、codex は computer use で操作できた。初回cwdの codex は信頼確認で止まる(`herdr` skillの `references/troubleshooting.md`)
-4. `herdr agent prompt <pane_id> "<依頼内容>" --wait --until working --timeout 15000` で依頼を送る。ここで待つのは**プロンプトの着弾確認だけ**で、進行の追跡ではない。投げっぱなしの場合もこの確認は行う。`agent_prompt_stalled` やtimeoutは着弾未確認として扱い、作成したpaneを `agent read` で確認する。実行が始まっていれば再送しない
+3. `herdr agent start <name> --kind <kind> --pane <pane_id>` で起動する。今回の指定に合わせて Claude Code は `claude`、Codex は `codex`、Cursor Agent は `cursor` を使う。指定がなければ通常は `claude`。`<name>` は英数字とハイフン/アンダースコアのみ、既存の生存agent名と重複しないこと(`herdr agent list` で確認できる)。起動後の `agent prompt`/`wait`/`read` の宛先は `<pane_id>` で指定する(`<name>` では `agent_not_found` になることがある。2026-10-09実例)
+   指定がなく Remote Desktop などGUI操作が要る依頼は `--kind codex` で起動する。Claude の computer use は Team/Enterprise プランでは使えず(2026-10-23、デスクトップアプリの設定画面で確認)、codex は computer use で操作できた。初回cwdの codex は信頼確認で止まる(`herdr` skillの `references/troubleshooting.md`)
+4. `herdr agent prompt <pane_id> "<下記の合意手順を含む依頼全文>" --wait --until working --timeout 15000` で依頼を送る。ここで待つのは**プロンプトの着弾確認だけ**で、進行の追跡ではない。投げっぱなしの場合もこの確認は行う。`agent_prompt_stalled` やtimeoutは着弾未確認として扱い、作成したpaneを `agent read` で確認する。実行が始まっていれば再送しない
 
 既存paneへ追加依頼するときは、未送信の入力を確認して保持する。文面と追加依頼が両立する場合は追記できる。未送信文を勝手に消したり無視させたりせず、意図が衝突する場合は本人に確認する。
+
+### 依頼に含める合意手順
+
+日次管理などの依頼元は、送信前に本人の目的、背景、関連資料、作業範囲、既に決まったことをまとめる。先行タスクの結果で後続の依頼が変わり得るときは、その関係と何を待つかを書く。依存なしと未調査を区別する。両モードとも次の本文を初回の依頼に含め、外部送信の制約も引き継ぐ。
+
+> あなたが担当です。まず読み取りだけで事前調査し、目的、作業範囲、成功条件ごとの検証方法を本人に提示してください。成功条件は利用者ができる操作や判断として書き、原則この場で本人の合意を待ってから本作業を始めてください。
+>
+> 次の6点がすべて確定している場合だけ、根拠と上記の条件を先に示してそのまま進めます。①目的が明確、②完了を判定できる、③客観的に検証できる、④許された範囲が明確、⑤本人の意向で変わる未決事項がない、⑥別タスクの結果で目的や条件が変わらない。曖昧なら案を示して待ちます。先行結果を待つ場合は、結果を反映してから合意を取ります。
+>
+> 途中で前提が変われば該当作業を止め、変更点を相談してください。個別に必要な承認は省略できません。最後に各条件と実際の観測結果、検証環境、未確認点、残る本人判断を対応づけてください。隔離環境での確認と常用環境への反映を区別してください。
 
 ## 既定(追わない)
 
