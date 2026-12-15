@@ -17,7 +17,7 @@ Neovim 0.12 の組み込みプラグイン管理 `vim.pack` で動作する個�
 
 ## エージェント送信キー
 
-Claude Code と Codex への送信操作は共通キーを使い、Herdr workspace を基準に宛先を選ぶ（両方起動中は選択）。Claude Code へは IDE 接続（WebSocket）があればそちら、なければ Herdr で貼り付ける。対応キーは `codex/README.md` を参照。
+Claude Code、Codex、Cursor Agent への送信には共通キーを使う。Herdr workspace 内に複数の種類のエージェントがいるときは送信先を選ぶ。Claude Code へは IDE 接続（WebSocket）があればそちら、なければ Herdr で貼り付ける。対応キーは `codex/README.md` を参照。
 
 ## 踏んだ罠
 

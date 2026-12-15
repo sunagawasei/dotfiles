@@ -55,10 +55,10 @@ vim.keymap.set("n", "<leader>ra", function()
     return
   end
 
-  local codex = require("utils.codex_herdr")
-  codex.route(function()
+  local herdr = require("utils.codex_herdr")
+  herdr.route(function()
     send_to_claude(content, count)
-  end, function()
-    codex.send(content)
+  end, function(kind)
+    herdr.send_to(kind, content)
   end)
 end, { desc = "Send review to agent" })

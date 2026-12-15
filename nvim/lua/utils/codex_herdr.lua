@@ -3,7 +3,7 @@ local M = {}
 local function workspace_agents()
   local workspace = vim.env.HERDR_WORKSPACE_ID
   if not workspace or workspace == "" then
-    return nil, "Codex へ送るには Herdr workspace 内で Neovim を開いてください"
+    return nil, "Herdr workspace 内で Neovim を開いてください"
   end
   if vim.fn.executable("herdr") ~= 1 then
     return nil, "herdr CLI が見つかりません"
@@ -24,9 +24,8 @@ local function workspace_agents()
   end, response.result.agents)
 end
 
-local labels = { codex = "Codex", claude = "Claude Code" }
+local labels = { codex = "Codex", claude = "Claude Code", cursor = "Cursor Agent" }
 
--- Herdr の pane へ貼り付けて送る。agent は "codex" か "claude"。
 function M.send_to(agent_kind, content)
   local label = labels[agent_kind]
   local agents, err = workspace_agents()
@@ -48,7 +47,7 @@ function M.send_to(agent_kind, content)
     return
   end
   content = content:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("[%z\1-\8\11-\31\127]", "")
-  -- Codex が終了して zsh に戻った直後でも改行を Enter として扱わせない。
+  -- エージェントが終了して zsh に戻った直後でも改行を Enter として扱わせない。
   local paste = "\27[200~" .. content .. "\27[201~"
   local sent = vim.system({ "herdr", "pane", "send-text", target.pane_id, paste }, { timeout = 2000 }):wait()
   if sent.code ~= 0 then
@@ -103,7 +102,7 @@ function M.send_range(first, last, agent_kind)
     return
   end
   local reference
-  if agent_kind == "claude" then
+  if agent_kind == "claude" or agent_kind == "cursor" then
     reference = "@" .. path .. "#L" .. first
     if first ~= last then
       reference = reference .. "-" .. last
@@ -118,7 +117,7 @@ function M.send_range(first, last, agent_kind)
   M.send_to(agent_kind or "codex", reference)
 end
 
-function M.route(send_to_claude, send_to_codex)
+function M.route(send_to_claude, send_to_pane)
   if (vim.env.HERDR_WORKSPACE_ID or "") == "" then
     send_to_claude()
     return
@@ -129,25 +128,34 @@ function M.route(send_to_claude, send_to_codex)
     vim.notify(err, vim.log.levels.WARN)
     return
   end
-  local has_codex = vim.iter(agents):any(function(agent)
-    return agent.agent == "codex"
-  end)
-  if not has_codex then
+  local present = {}
+  for _, agent in ipairs(agents) do
+    if labels[agent.agent] then
+      present[agent.agent] = true
+    end
+  end
+  if not present.codex and not present.cursor then
     send_to_claude()
     return
   end
 
-  local has_claude = require("claudecode").is_claude_connected() or vim.iter(agents):any(function(agent)
-    return agent.agent == "claude"
-  end)
-  if not has_claude then
-    send_to_codex()
+  present.claude = present.claude or require("claudecode").is_claude_connected()
+  local choices = vim.tbl_filter(function(kind)
+    return present[kind]
+  end, { "claude", "codex", "cursor" })
+  if #choices == 1 then
+    send_to_pane(choices[1])
     return
   end
 
   local buffer = vim.api.nvim_get_current_buf()
   local changedtick = vim.api.nvim_buf_get_changedtick(buffer)
-  vim.ui.select({ "Claude Code", "Codex" }, { prompt = "送信先" }, function(choice)
+  vim.ui.select(choices, {
+    prompt = "送信先",
+    format_item = function(kind)
+      return labels[kind]
+    end,
+  }, function(choice)
     if not choice then
       return
     end
@@ -155,10 +163,10 @@ function M.route(send_to_claude, send_to_codex)
       vim.notify("元のバッファが変わりました。もう一度選択してください", vim.log.levels.WARN)
       return
     end
-    if choice == "Codex" then
-      send_to_codex()
-    else
+    if choice == "claude" then
       send_to_claude(true)
+    else
+      send_to_pane(choice)
     end
   end)
 end
@@ -177,8 +185,8 @@ local function send_selection(visual)
     end, function()
       M.send_range(first, last, "claude")
     end)
-  end, function()
-    M.send_range(first, last)
+  end, function(kind)
+    M.send_range(first, last, kind)
   end)
 end
 

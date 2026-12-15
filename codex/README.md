@@ -85,7 +85,7 @@ go run ./cmd/verify-codex-hooks
 
 `nvim-context` はプロンプトを送信する時点で、同じ Herdr workspace にいる Neovim の現在ファイルのパスを文脈に加える。エディタが閉じている場合は文脈を追加しない。
 
-Neovim から明示的に送る共通キーは、カーソル行や選択行が `<leader>as`、現在のファイルが `<leader>ab`、Oil のファイルが `<leader>at`、レビューコメントが `<leader>ra`。Claude Code と Codex が両方いる場合は送信先を選ぶ。
+Neovim から明示的に送る共通キーは、カーソル行や選択行が `<leader>as`、現在のファイルが `<leader>ab`、Oil のファイルが `<leader>at`、レビューコメントが `<leader>ra`。Claude Code、Codex、Cursor Agent のうち複数の種類が使えるときは送信先を選ぶ。Cursor Agent には Herdr 経由で入力欄に貼り付け、Enter は送らない。
 
 ### 対話 zsh での起動
 
