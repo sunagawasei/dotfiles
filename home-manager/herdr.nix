@@ -54,6 +54,7 @@ let
     ./patches/herdr-suppress-finished-desktop-notifications.patch
     ./patches/herdr-dot-spaces.patch
     ./patches/herdr-daily.patch
+    ./patches/herdr-dot-rail.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in
