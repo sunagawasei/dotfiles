@@ -39,7 +39,6 @@ mouse_scroll_speed = 1.0
 notifications = false
 status_line = ['model-with-reasoning', 'fast-mode', 'current-dir', 'git-branch', 'pull-request-number', 'context-used', 'five-hour-limit', 'weekly-limit']
 status_line_use_colors = true
-terminal_title = ['thread-title', 'current-dir', 'model-with-reasoning']
 vim_mode_default = true
 
 [tui.keymap]
