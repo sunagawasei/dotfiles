@@ -374,6 +374,7 @@
 
   imports = [
     ./gen-interface-jp.nix
+    ./herdr-dot.nix
     ./home_manager.nix
     ./homebrew.nix
   ];

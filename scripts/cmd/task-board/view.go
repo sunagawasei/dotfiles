@@ -85,9 +85,42 @@ func countLine(done, active, open []task) string {
 	return fmt.Sprintf("  %d tasks (%d done, %d in progress, %d open)", len(done)+len(active)+len(open), len(done), len(active), len(open))
 }
 
+const dotTasks = "\U0010F054\U0010F041\U0010F053\U0010F04B\U0010F053"
+
+func hasSummary(out string) bool {
+	return strings.Contains(out, " tasks (") || strings.Contains(out, dotTasks+" ")
+}
+
+func stripHeader(done, active, open, cols int) string {
+	total := done + active + open
+	if os.Getenv("HERDR_DOT_FONT") != "1" {
+		return terminalText(fmt.Sprintf("  %d tasks (%d done, %d in progress, %d open)  Enter で全件タブ", total, done, active, open), cols)
+	}
+	// Keep the shortcut visible when the full breakdown does not fit.
+	for _, counts := range []string{
+		fmt.Sprintf("%d (%d done, %d in progress, %d open)", total, done, active, open),
+		fmt.Sprintf("%d (%d/%d/%d)", total, done, active, open),
+		fmt.Sprint(total),
+	} {
+		// TASKS, a space and the six cells of "↵ 全件" (including a trailing margin).
+		if gap := cols - 6 - len(counts) - 6; gap > 0 {
+			return dotTasks + " " + counts + strings.Repeat(" ", gap) + faint + "↵ 全件" + reset
+		}
+	}
+	return string([]rune(dotTasks)[:max(0, min(cols, 5))]) + terminalText(fmt.Sprintf(" %d", total), cols-5)
+}
+
+func stripRow(t task, cols int) string {
+	row := taskRow(t, cols, false)
+	if os.Getenv("HERDR_DOT_FONT") == "1" {
+		return strings.TrimPrefix(row, "  ")
+	}
+	return row
+}
+
 func stripView(b board, rows, cols int) []string {
 	done, active, open := splitTasks(b.Tasks)
-	lines := []string{terminalText(countLine(done, active, open)+"  Enter で全件タブ", cols)}
+	lines := []string{stripHeader(len(done), len(active), len(open), cols)}
 	var recent task
 	for _, t := range done {
 		if t.CompletedAt.After(recent.CompletedAt) {
@@ -96,14 +129,14 @@ func stripView(b board, rows, cols int) []string {
 	}
 	remaining := append(active, open...)
 	if recent.ID != "" && (rows > 2 || rows == 2 && len(remaining) == 0) {
-		lines = append(lines, taskRow(recent, cols, false))
+		lines = append(lines, stripRow(recent, cols))
 	}
 	visible := max(0, min(len(remaining), 5, rows-len(lines)))
 	if len(remaining) > visible {
 		visible = max(0, min(visible, rows-len(lines)-1))
 	}
 	for _, t := range remaining[:visible] {
-		lines = append(lines, taskRow(t, cols, false))
+		lines = append(lines, stripRow(t, cols))
 	}
 	if omitted := len(remaining) - visible; omitted > 0 && len(lines) < rows {
 		lines = append(lines, faint+terminalText(fmt.Sprintf("  … +%d pending", omitted), cols)+reset)
