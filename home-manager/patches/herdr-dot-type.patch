@@ -1,0 +1,667 @@
+diff --git a/src/app/mod.rs b/src/app/mod.rs
+index c271e62e..cb411792 100644
+--- a/src/app/mod.rs
++++ b/src/app/mod.rs
+@@ -659,6 +659,7 @@ impl App {
+             dim_inactive_panes: config.ui.dim_inactive_panes,
+             show_agent_labels_on_pane_borders: config.ui.show_agent_labels_on_pane_borders,
+             dot_spaces: config.ui.dot_spaces,
++            dot_font: std::env::var("HERDR_DOT_FONT").as_deref() == Ok("1"),
+             previous_space: None,
+             hide_tab_bar_when_single_tab: config.ui.hide_tab_bar_when_single_tab,
+             tab_bar_position: config.ui.tab_bar_position,
+diff --git a/src/app/state.rs b/src/app/state.rs
+index d43b5634..f7162b9d 100644
+--- a/src/app/state.rs
++++ b/src/app/state.rs
+@@ -1497,6 +1497,7 @@ pub struct AppState {
+     pub show_agent_labels_on_pane_borders: bool,
+     /// Render the workspace-only sidebar and double pane frames.
+     pub dot_spaces: bool,
++    pub dot_font: bool,
+     pub previous_space: Option<String>,
+     pub hide_tab_bar_when_single_tab: bool,
+     pub tab_bar_position: TabBarPositionConfig,
+@@ -1916,6 +1917,7 @@ impl AppState {
+             dim_inactive_panes: true,
+             show_agent_labels_on_pane_borders: false,
+             dot_spaces: false,
++            dot_font: false,
+             previous_space: None,
+             hide_tab_bar_when_single_tab: false,
+             tab_bar_position: TabBarPositionConfig::Top,
+diff --git a/src/ui.rs b/src/ui.rs
+index cc719cbe..caf2e975 100644
+--- a/src/ui.rs
++++ b/src/ui.rs
+@@ -16,6 +16,23 @@ mod release_notes;
+ mod scrollbar;
+ mod settings;
+ mod sidebar;
++
++// Ghostty maps this private range to Herdr Dot. Other clients retain plain text.
++fn dot_text(app: &AppState, label: &str) -> String {
++    if !app.dot_spaces || !app.dot_font {
++        return label.to_owned();
++    }
++    label
++        .chars()
++        .map(|c| {
++            if "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#+/".contains(c) {
++                char::from_u32(0x10f000 + c as u32).unwrap_or(c)
++            } else {
++                c
++            }
++        })
++        .collect()
++}
+ mod status;
+ mod tab_surface;
+ mod tabs;
+diff --git a/src/ui/panes.rs b/src/ui/panes.rs
+index b72b4443..78c3bb18 100644
+--- a/src/ui/panes.rs
++++ b/src/ui/panes.rs
+@@ -213,7 +213,7 @@ pub(super) fn resize_tab_panes(
+             } else {
+                 Borders::NONE
+             };
+-            let pane_inner = pane_inner_rect(area, borders);
++            let pane_inner = dot_inner(app, area, borders, Some(terminal_id));
+             let inner_rect = terminal_inner_rect(rt, pane_inner, app.pane_scrollbars);
+             if !app.direct_attach_resize_locks.contains(terminal_id) {
+                 rt.resize(
+@@ -233,7 +233,7 @@ pub(super) fn resize_tab_panes(
+         app.pane_gaps,
+         app.pane_outer_borders,
+     ) {
+-        let pane_inner = pane_inner_rect(info.rect, info.borders);
++        let pane_inner = dot_inner(app, info.rect, info.borders, tab.terminal_id(info.id));
+ 
+         if let Some((terminal_id, rt)) = runtime_for_tab_pane(terminal_runtimes, tab, info.id) {
+             let inner_rect = terminal_inner_rect(rt, pane_inner, app.pane_scrollbars);
+@@ -273,7 +273,7 @@ pub(super) fn compute_pane_infos(
+         } else {
+             Borders::NONE
+         };
+-        let pane_inner = pane_inner_rect(area, borders);
++        let pane_inner = dot_inner(app, area, borders, ws.terminal_id(focused_id));
+         let mut inner_rect = pane_inner;
+         let mut scrollbar_rect = None;
+         if let Some(rt) = app.runtime_for_pane_in_workspace(terminal_runtimes, ws_idx, focused_id) {
+@@ -310,7 +310,7 @@ pub(super) fn compute_pane_infos(
+     );
+ 
+     for info in &mut pane_infos {
+-        let pane_inner = pane_inner_rect(info.rect, info.borders);
++        let pane_inner = dot_inner(app, info.rect, info.borders, ws.terminal_id(info.id));
+ 
+         let mut inner_rect = pane_inner;
+         let mut scrollbar_rect = None;
+@@ -670,6 +670,45 @@ fn double_line(single: &'static str) -> &'static str {
+     }
+ }
+ 
++fn dot_app(t: &crate::terminal::TerminalState) -> Option<&'static str> {
++    match t.effective_agent_label() {
++        Some("codex") => Some("CODEX"),
++        Some("claude" | "claude-code") => Some("CLAUDE"),
++        Some("cursor" | "cursor-agent") => Some("CURSOR"),
++        _ if t
++            .terminal_title
++            .as_deref()
++            .is_some_and(|s| s == "NVIM" || s.starts_with("NVIM · ")) =>
++        {
++            Some("NVIM")
++        }
++        _ => None,
++    }
++}
++
++fn dot_inner(
++    app: &AppState,
++    rect: Rect,
++    borders: Borders,
++    tid: Option<&crate::terminal::TerminalId>,
++) -> Rect {
++    let mut inner = pane_inner_rect(rect, borders);
++    if app.dot_spaces
++        && app.dot_font
++        && borders.contains(Borders::TOP)
++        && inner.width >= 14
++        && inner.height >= 5
++        && tid
++            .and_then(|id| app.terminals.get(id))
++            .and_then(dot_app)
++            .is_some()
++    {
++        inner.y += 1;
++        inner.height -= 1;
++    }
++    inner
++}
++
+ fn render_pane_border_titles(
+     app: &AppState,
+     ws: &crate::workspace::Workspace,
+@@ -689,21 +728,66 @@ fn render_pane_border_titles(
+             continue;
+         };
+         let Some(title) = (if app.dot_spaces {
+-            let label = match terminal.effective_agent_label() {
+-                Some("codex") => "CODEX".to_owned(),
+-                Some("claude" | "claude-code") => "CLAUDE".to_owned(),
+-                Some("cursor" | "cursor-agent") => "CURSOR".to_owned(),
+-                _ if terminal
+-                    .terminal_title
+-                    .as_deref()
+-                    .is_some_and(|t| t == "NVIM" || t.starts_with("NVIM · ")) =>
++            if let Some(name) = dot_app(terminal) {
++                if app.dot_font
++                    && info.inner_rect.y == info.rect.y + 2
++                    && info.inner_rect.width >= 14
+                 {
+-                    "NVIM".to_owned()
++                    let p = &app.palette;
++                    let y = info.rect.y + 1;
++                    let x = info.inner_rect.x;
++                    let width = info.inner_rect.width;
++                    let bar = Rect::new(x, y, width, 1).intersection(area);
++                    if bar.width != width || bar.height == 0 {
++                        continue;
++                    }
++                    let blend = |base, fg, amount| match (color_to_rgb(base), color_to_rgb(fg)) {
++                        (Some(b), Some(f)) => {
++                            let (r, g, b) = mix_rgb(b, f, amount);
++                            Color::Rgb(r, g, b)
++                        }
++                        _ => base,
++                    };
++                    let background = blend(p.surface1, p.overlay0, 0.17);
++                    let style = Style::default().bg(background).fg(p.text);
++                    buf.set_string(x, y, " ".repeat(width as usize), style);
++                    let index = 1 + pane_infos
++                        .iter()
++                        .filter(|other| {
++                            other.inner_rect.y == other.rect.y + 2
++                                && (other.rect.y, other.rect.x) < (info.rect.y, info.rect.x)
++                        })
++                        .count();
++                    let badge = if info.is_focused {
++                        style.bg(p.accent).fg(p.surface1)
++                    } else {
++                        style.bg(p.surface1)
++                    };
++                    let prefix = format!(" {index:02} ");
++                    buf.set_string(x, y, &prefix, badge.add_modifier(Modifier::BOLD));
++                    let start = x + prefix.len() as u16 + 1;
++                    buf.set_string(start, y, super::dot_text(app, name), style);
++                    let hatch = start + name.len() as u16 + 1;
++                    for (i, col) in (hatch..bar.right()).take(8).enumerate() {
++                        let strength = if info.is_focused { 1.0 } else { 0.32 };
++                        let ink =
++                            blend(background, p.text, strength * (1. - i as f32 / 8.).powi(2));
++                        buf.set_string(col, y, "╱", style.fg(ink));
++                    }
++                    continue;
+                 }
+-                agent => terminal
+-                    .border_label(false)
+-                    .unwrap_or_else(|| agent.unwrap_or("TERM").to_ascii_uppercase()),
+-            };
++            }
++            let label = dot_app(terminal).map(str::to_owned).unwrap_or_else(|| {
++                terminal.border_label(false).unwrap_or_else(|| {
++                    terminal
++                        .effective_agent_label()
++                        .unwrap_or("TERM")
++                        .to_ascii_uppercase()
++                })
++            });
++            if app.dot_font && label == "TASKS" {
++                continue;
++            }
+             pane_border_title(&label, info.rect.width, info.is_focused)
+         } else {
+             terminal
+@@ -1131,6 +1215,27 @@ mod tests {
+                 .map(|x| term.backend().buffer()[(x, 0)].symbol())
+                 .collect();
+             assert_eq!(line, format!("╔ {name} {}╗", "═".repeat(50 - name.len())));
++            app.dot_font = true;
++            let rect = Rect::new(0, 0, 54, 10);
++            let inner = dot_inner(&app, rect, Borders::ALL, Some(&tid));
++            assert_eq!(inner, Rect::new(1, 2, 52, 7));
++            app.view.pane_infos[0].rect = rect;
++            app.view.pane_infos[0].inner_rect = inner;
++            let mut canvas =
++                ratatui::Terminal::new(ratatui::backend::TestBackend::new(54, 10)).unwrap();
++            canvas
++                .draw(|frame| render_view_pane_borders(&app, &ws, frame))
++                .unwrap();
++            let header: String = (1..53)
++                .map(|x| canvas.backend().buffer()[(x, 1)].symbol())
++                .collect();
++            assert!(
++                header.starts_with(&format!(" 01  {} ╱", super::super::dot_text(&app, name))),
++                "{header}"
++            );
++            app.dot_font = false;
++            app.view.pane_infos[0].rect = Rect::new(0, 0, 54, 4);
++            app.view.pane_infos[0].inner_rect = Rect::default();
+         }
+     }
+ 
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 316d5b02..20938ed2 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -928,7 +928,13 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
+         let (top, first, order) = dot_rail(app, area);
+         let w = (area.width - 1) as usize;
+         if top > area.y {
+-            buf.set_stringn(area.x, area.y, " ✣", w, Style::default().fg(p.overlay0));
++            buf.set_stringn(
++                area.x,
++                area.y,
++                if app.dot_font { " \u{10f023}" } else { " ✣" },
++                w,
++                Style::default().fg(p.overlay0),
++            );
+         }
+         for (k, &i) in order.iter().enumerate() {
+             let ws = &app.workspaces[i];
+@@ -955,7 +961,13 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
+                 icon
+             };
+             let n = first + k + 1;
+-            buf.set_stringn(area.x, y, format!("{n:02} "), w, style);
++            buf.set_stringn(
++                area.x,
++                y,
++                super::dot_text(app, &format!("{n:02} ")),
++                w,
++                style,
++            );
+             if w >= 3 && n < 100 {
+                 ink.bg = style.bg;
+                 buf.set_stringn(area.x + 2, y, mark, 1, ink);
+@@ -1478,15 +1490,19 @@ fn render_workspace_list(
+         buf.set_string(
+             area.x,
+             area.y,
+-            "✣ SPACES",
++            if app.dot_font {
++                super::dot_text(app, "# SPACES")
++            } else {
++                "✣ SPACES".to_owned()
++            },
+             Style::default().fg(p.overlay0).add_modifier(Modifier::BOLD),
+         );
+         buf.set_stringn(
+             area.right() - 3,
+             area.y,
+-            &count,
++            super::dot_text(app, &count),
+             3,
+-            Style::default().fg(p.text).bg(p.surface0),
++            Style::default().fg(p.text).bg(p.surface1),
+         );
+     } else if area.height > 0 {
+         frame.render_widget(
+@@ -1656,7 +1672,7 @@ fn render_workspace_list(
+                 };
+                 let prefix = format!("{link}{:02} ", card.visible_position + 1);
+                 let id = card.visible_position + 1;
+-                let pixel = w >= 22 && row_height >= 2 && id < 100;
++                let pixel = !app.dot_font && w >= 22 && row_height >= 2 && id < 100;
+                 let start = if pixel {
+                     display_width(link) + 7
+                 } else {
+@@ -1687,7 +1703,7 @@ fn render_workspace_list(
+                         );
+                     }
+                 } else {
+-                    buf.set_stringn(x, row_y, &prefix, w, number_style);
++                    buf.set_stringn(x, row_y, super::dot_text(app, &prefix), w, number_style);
+                 }
+                 buf.set_stringn(
+                     x + start as u16,
+@@ -1771,6 +1787,115 @@ fn render_workspace_list(
+             && rows.len() == 2
+             && card.rect.width >= 16
+             && !card.indented;
++        if app.dot_spaces
++            && app.dot_font
++            && !card.indented
++            && rows.len() == 2
++            && row_height >= 2
++            && card.rect.width >= 16
++            && row_y + row_height <= list_bottom
++        {
++            let x = card.rect.x;
++            let w = card.rect.width as usize;
++            let id = card.visible_position + 1;
++            let index = super::dot_text(app, &id.to_string());
++            let indent = display_width(&index) + 2;
++            let buf = frame.buffer_mut();
++            let index_ink = if is_active { p.green } else { p.text };
++            buf.set_string(x + 1, row_y, index, Style::default().fg(index_ink));
++            if previous {
++                buf.set_string(x + 1, row_y + 1, "↩", number_style);
++            }
++            let mut rest = display_label.as_str();
++            let height = if roomy { 2 } else { 1 };
++            for j in 0..height {
++                let limit = w
++                    - indent
++                    - if j == 0 && parent_group.is_some() {
++                        2
++                    } else {
++                        0
++                    };
++                let n = rest
++                    .char_indices()
++                    .find(|(k, c)| display_width(&rest[..k + c.len_utf8()]) > limit)
++                    .map_or(rest.len(), |(k, _)| k);
++                let part = if j + 1 == height {
++                    truncate_end(rest, limit)
++                } else {
++                    rest[..n].to_owned()
++                };
++                buf.set_stringn(x + indent as u16, row_y + j, part, limit, name_style);
++                rest = &rest[n..];
++            }
++            let y = row_y + height;
++            let mut line = vec![Span::styled(state_icon.0, state_icon.1)];
++            if common.is_some() {
++                let t = ws.active_tab_display_name().unwrap_or_default();
++                let caption = if t == "1" || t == display_label {
++                    format!(" TAB {:02}", ws.active_tab + 1)
++                } else {
++                    format!(" {t}")
++                };
++                line.push(Span::styled(
++                    truncate_end(&caption, w - indent - 1),
++                    branch_style,
++                ));
++            } else {
++                line.extend(resolved_token_spans(
++                    &rows[1],
++                    state_icon,
++                    state_text_style,
++                    name_style,
++                    branch_style,
++                    branch_style,
++                    p,
++                    w - indent - 1,
++                ));
++            }
++            let line = Line::from(line);
++            frame.render_widget(
++                Paragraph::new(line),
++                Rect::new(x + indent as u16, y, (w - indent) as u16, 1),
++            );
++            let buf = frame.buffer_mut();
++            if is_active || previous || parent_group.is_some() {
++                for yy in row_y..=y {
++                    let mut xx = x;
++                    let mut free = 0;
++                    while xx < card.rect.right() {
++                        let cell = &mut buf[(xx, yy)];
++                        let step = display_width(cell.symbol()).max(1) as u16;
++                        if cell.symbol() == " " {
++                            free += 1;
++                            if !is_active {
++                                cell.set_char(if previous { '\u{10f071}' } else { '\u{10f073}' })
++                                    .set_fg(p.overlay0);
++                            }
++                        } else {
++                            free = 0;
++                        }
++                        xx += step;
++                    }
++                    if is_active && free >= 2 {
++                        buf.set_string(
++                            xx - free.min(6),
++                            yy,
++                            "\u{10f070}".repeat(free.min(6) as usize),
++                            Style::default().fg(p.accent),
++                        );
++                        break;
++                    }
++                }
++            }
++            if let Some((_, collapsed)) = parent_group {
++                frame.render_widget(
++                    Paragraph::new(if collapsed { "▸" } else { "▾" }),
++                    workspace_group_chevron_rect(card),
++                );
++            }
++            continue;
++        }
+         let pixel = app.dot_spaces
+             && !card.indented
+             && card.visible_position < 9
+@@ -1956,11 +2081,7 @@ fn render_workspace_list(
+                 );
+             }
+         }
+-        if root.is_none()
+-            && end.saturating_sub(start) >= 4
+-            && !app.workspaces.is_empty()
+-            && app.workspaces.len() != 2
+-        {
++        if root.is_none() && end.saturating_sub(start) >= 4 && !app.workspaces.is_empty() {
+             if let Some((idx, ws)) = app
+                 .active
+                 .and_then(|i| app.workspaces.get(i).map(|w| (i, w)))
+@@ -1972,7 +2093,31 @@ fn render_workspace_list(
+                     .find(|c| c.ws_idx == idx)
+                     .map(|c| format!("{}", c.visible_position + 1))
+                     .unwrap_or_default();
+-                buf.set_stringn(area.x + 1, end, format!("WS{n}  ╱╱╱╱╱╱╱╱╱"), width, dim);
++                let label = format!("WS{n}");
++                buf.set_stringn(
++                    area.x + 1,
++                    end,
++                    super::dot_text(app, &label),
++                    width,
++                    Style::default().fg(p.green),
++                );
++                let left = label.len() + 1;
++                let stripes = width.saturating_sub(left);
++                for k in 0..stripes {
++                    let style = if k * 3 < stripes {
++                        Style::default().fg(p.overlay0)
++                    } else if k * 3 < 2 * stripes {
++                        dim
++                    } else {
++                        Style::default().fg(p.surface_dim)
++                    };
++                    buf.set_string(
++                        area.x + 1 + (left + k) as u16,
++                        end,
++                        if app.dot_font { "\u{10f02f}" } else { "╱" },
++                        style,
++                    );
++                }
+                 buf.set_stringn(
+                     area.x + 1,
+                     end + 1,
+@@ -1980,16 +2125,33 @@ fn render_workspace_list(
+                     width,
+                     Style::default().fg(p.text),
+                 );
+-                if let Some(tab) = ws
++                let tab = ws
+                     .active_tab_display_name()
+                     .filter(|t| t != &title && t != "1")
+-                {
+-                    buf.set_stringn(area.x + 1, end + 2, format!("↳ {tab}"), width, dim);
+-                }
++                    .unwrap_or_else(|| format!("TAB {:02}", ws.active_tab + 1));
++                buf.set_stringn(
++                    area.x + 1,
++                    end + 2,
++                    truncate_end(&format!("↳ {tab}"), width),
++                    width,
++                    Style::default().fg(p.overlay0),
++                );
+             }
+         }
+         let size = (end.saturating_sub(start)).min((area.width - 2) / 2).min(9);
+-        if size >= 5 {
++        if app.dot_font && size >= 6 {
++            let left = area.x + (area.width - 12) / 2;
++            let top = start + (end - start - 6) / 2;
++            let flip = app.active.unwrap_or(0) % 2;
++            for y in 0..6 {
++                for x in 0..12 {
++                    let cp = 0x10f080 + 72 * flip as u32 + 12 * y as u32 + x as u32;
++                    buf[(left + x, top + y)]
++                        .set_char(char::from_u32(cp).unwrap())
++                        .set_style(dim);
++                }
++            }
++        } else if size >= 5 {
+             let left = area.x + (area.width - 2 * size) / 2;
+             let top = start + (end - start - size) / 2;
+             for y in 0..size {
+@@ -3458,7 +3620,15 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+             tokio::sync::mpsc::unbounded_channel().1,
+             crate::api::EventHub::default(),
+         );
+-        for count in [1, 2, 7] {
++        for (count, font) in [
++            (1, false),
++            (2, false),
++            (7, false),
++            (1, true),
++            (2, true),
++            (7, true),
++        ] {
++            app.state.dot_font = font;
+             app.state.workspaces = (0..count)
+                 .map(|_| Workspace::test_new("日本語の長い名前の表示確認"))
+                 .collect();
+@@ -3485,7 +3655,16 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                     })
+                     .collect::<Vec<_>>();
+                 if h == 35 {
+-                    assert!(lines[0].contains("✣"));
++                    if font {
++                        assert!(lines[0].contains(&crate::ui::dot_text(&app.state, "# SPACES")));
++                        assert!(lines
++                            .iter()
++                            .any(|l| l.contains(&crate::ui::dot_text(&app.state, "WS1"))));
++                        assert!(lines.iter().any(|l| l.contains("TAB 01")));
++                        assert!(lines.iter().any(|l| l.contains('\u{10f080}')));
++                    } else {
++                        assert!(lines[0].contains("✣"));
++                    }
+                     assert!(lines.iter().all(|line| !line.contains("› ›")));
+                     if count <= 2 {
+                         assert!(lines[3].replace(' ', "").contains("確認"));
+diff --git a/src/ui/tabs.rs b/src/ui/tabs.rs
+index 5c53260f..e7b7d7b3 100644
+--- a/src/ui/tabs.rs
++++ b/src/ui/tabs.rs
+@@ -441,10 +441,44 @@ pub(super) fn render_tab_bar(app: &AppState, frame: &mut Frame, area: Rect) {
+         }
+         if app.dot_spaces && width >= 4 {
+             let inner = Rect::new(rect.x + 1, rect.y, rect.width - 2, 1);
++            let fill = if active { p.accent } else { p.surface1 };
++            frame
++                .buffer_mut()
++                .set_style(rect, Style::default().bg(fill));
++            if tab.custom_name.is_none() {
++                name = super::dot_text(app, &name);
++            }
++            if rect.right().saturating_add(3) < area.right()
++                && idx + 1 == ws.tabs.len()
++                && app.view.new_tab_hit_area.width > 0
++            {
++                let start = app.view.new_tab_hit_area.right() + 1;
++                let end = tab_bar_content_area(app, area).right();
++                if start.saturating_add(12) < end && app.view.tab_scroll_right_hit_area.width == 0 {
++                    for j in 0..5 {
++                        let ink = if j < 2 { p.overlay0 } else { p.surface_dim };
++                        frame.buffer_mut().set_string(
++                            start + j,
++                            rect.y,
++                            if app.dot_font {
++                                super::dot_text(app, "/")
++                            } else {
++                                "╱".to_owned()
++                            },
++                            Style::default().fg(ink),
++                        );
++                    }
++                }
++            }
+             let len = display_width_u16(&name).min(inner.width);
+             let badge = Rect::new(inner.x + (inner.width - len) / 2, rect.y, len, 1);
+             frame.render_widget(
+-                Paragraph::new(name).style(style.add_modifier(Modifier::BOLD)),
++                Paragraph::new(name).style(
++                    style
++                        .bg(fill)
++                        .remove_modifier(Modifier::DIM)
++                        .add_modifier(Modifier::BOLD),
++                ),
+                 badge,
+             );
+             continue;
+@@ -480,7 +514,7 @@ pub(super) fn render_tab_bar(app: &AppState, frame: &mut Frame, area: Rect) {
+ 
+     if app.mouse_capture && app.view.new_tab_hit_area.width > 0 {
+         frame.render_widget(
+-            Paragraph::new(" + ").style(Style::default().fg(p.overlay1)),
++            Paragraph::new(super::dot_text(app, " + ")).style(Style::default().fg(p.overlay1)),
+             app.view.new_tab_hit_area,
+         );
+     }
+@@ -541,13 +575,22 @@ pub(super) fn render_tab_bar(app: &AppState, frame: &mut Frame, area: Rect) {
+             None => format!("{dir}  ✣"),
+         };
+         let available = area.right().saturating_sub(right);
+-        let label = if display_width_u16(&label).saturating_add(2) >= available && !dir.is_empty() {
++        let label = if display_width_u16(&label).saturating_add(8) >= available && !dir.is_empty() {
+             format!("{dir}  ✣")
+         } else {
+             label
+         };
++        let label = if app.dot_font {
++            format!(
++                "{}{}",
++                label.trim_end_matches('✣'),
++                super::dot_text(app, "#")
++            )
++        } else {
++            label
++        };
+         let len = display_width_u16(&label);
+-        if area.right().saturating_sub(right) > len.saturating_add(2) {
++        if area.right().saturating_sub(right) > len.saturating_add(8) {
+             frame.render_widget(
+                 Paragraph::new(label).style(Style::default().fg(p.overlay1)),
+                 Rect::new(area.right() - len - 1, area.y, len, 1),
+@@ -626,6 +669,17 @@ mod tests {
+             row.contains("01") && row.contains(".config") && row.contains("✣"),
+             "{row}"
+         );
++        app.dot_font = true;
++        terminal
++            .draw(|frame| render_tab_bar(&app, frame, area))
++            .unwrap();
++        let row = buffer_row_text(terminal.backend().buffer(), area, 0);
++        assert!(
++            row.contains(&crate::ui::dot_text(&app, "01"))
++                && row.contains('日')
++                && row.contains('\u{10f02f}'),
++            "{row}"
++        );
+     }
+     #[test]
+     fn tab_bar_marks_zoomed_tabs_without_renaming_them() {

@@ -67,7 +67,7 @@ func (h herdr) connect(owner, path string) error {
 	if err != nil {
 		return err
 	}
-	if !strings.Contains(string(out), " tasks (") {
+	if !hasSummary(string(out)) {
 		return errors.New("task summary not visible")
 	}
 	fmt.Println(path, b.Strip.ID)
