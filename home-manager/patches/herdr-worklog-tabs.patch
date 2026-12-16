@@ -157,45 +157,60 @@ index 0cec7279..2bcf6359 100644
                      } else {
                          assert!(lines[0].contains("✣"));
 diff --git a/src/ui/tabs.rs b/src/ui/tabs.rs
-index e7b7d7b3..1570c10c 100644
+index e7b7d7b3..69941fe1 100644
 --- a/src/ui/tabs.rs
 +++ b/src/ui/tabs.rs
-@@ -442,9 +442,16 @@ pub(super) fn render_tab_bar(app: &AppState, frame: &mut Frame, area: Rect) {
+@@ -441,10 +441,20 @@ pub(super) fn render_tab_bar(app: &AppState, frame: &mut Frame, area: Rect) {
+         }
          if app.dot_spaces && width >= 4 {
              let inner = Rect::new(rect.x + 1, rect.y, rect.width - 2, 1);
-             let fill = if active { p.accent } else { p.surface1 };
+-            let fill = if active { p.accent } else { p.surface1 };
 -            frame
 -                .buffer_mut()
 -                .set_style(rect, Style::default().bg(fill));
-+            let buf = frame.buffer_mut();
-+            buf.set_style(inner, Style::default().bg(fill));
-+            let edge = Style::default().fg(fill).bg(p.panel_bg);
-+            let (left, right) = if active {
-+                ("▟", "▙")
-+            } else {
-+                ("▗", "▖")
-+            };
-+            buf.set_string(rect.x, rect.y, left, edge);
-+            buf.set_string(rect.right() - 1, rect.y, right, edge);
++            let fill = if active { p.accent } else { p.panel_bg };
++            if active {
++                // Ghostty draws both Powerline triangles edge-to-edge in one cell.
++                let edges = Style::default().fg(fill).bg(p.panel_bg);
++                frame
++                    .buffer_mut()
++                    .set_style(inner, Style::default().bg(fill));
++                frame
++                    .buffer_mut()
++                    .set_string(rect.x, rect.y, "\u{e0ba}", edges);
++                frame
++                    .buffer_mut()
++                    .set_string(rect.right() - 1, rect.y, "\u{e0bc}", edges);
++            }
              if tab.custom_name.is_none() {
                  name = super::dot_text(app, &name);
              }
-@@ -660,6 +667,7 @@ mod tests {
-         app.view.tab_scroll_left_hit_area = view.scroll_left_hit_area;
-         app.view.tab_scroll_right_hit_area = view.scroll_right_hit_area;
-         assert_eq!(app.view.tab_hit_areas[0].width, 4);
-+        app.workspaces[0].active_tab = 0;
-         let mut terminal = Terminal::new(TestBackend::new(48, 1)).unwrap();
-         terminal
-             .draw(|frame| render_tab_bar(&app, frame, area))
-@@ -675,7 +683,9 @@ mod tests {
+@@ -651,6 +661,7 @@ mod tests {
+         let mut ws = Workspace::test_new("one");
+         ws.identity_cwd = "/demo/.config".into();
+         ws.test_add_tab(Some("日本語"));
++        ws.active_tab = 0;
+         app.workspaces = vec![ws];
+         app.active = Some(0);
+         let area = Rect::new(0, 0, 48, 1);
+@@ -666,7 +677,7 @@ mod tests {
+             .unwrap();
+         let row = buffer_row_text(terminal.backend().buffer(), area, 0);
+         assert!(
+-            row.contains("01") && row.contains(".config") && row.contains("✣"),
++            row.contains("\u{e0ba}01\u{e0bc}") && row.contains(".config") && row.contains("✣"),
+             "{row}"
+         );
+         app.dot_font = true;
+@@ -675,7 +686,10 @@ mod tests {
              .unwrap();
          let row = buffer_row_text(terminal.backend().buffer(), area, 0);
          assert!(
 -            row.contains(&crate::ui::dot_text(&app, "01"))
-+            row.contains(&format!("▟{}▙", crate::ui::dot_text(&app, "01")))
-+                && row.contains('▗')
-+                && row.contains('▖')
++            row.contains(&format!(
++                "\u{e0ba}{}\u{e0bc}",
++                crate::ui::dot_text(&app, "01")
++            )) && row.matches('\u{e0ba}').count() == 1
                  && row.contains('日')
                  && row.contains('\u{10f02f}'),
              "{row}"
