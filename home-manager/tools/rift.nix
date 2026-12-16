@@ -23,6 +23,10 @@ in
     [settings.ui.mission_control]
     enabled = true
 
+    # 新規ワークスペースの既定レイアウト(Ctrl+Alt+R の scrolling と同じ)
+    [settings.layout]
+    mode = "scrolling"
+
     # 窓の外側にフォーカス枠が描かれても壁紙が見えるようにする
     [settings.layout.gaps.outer]
     top = 16
