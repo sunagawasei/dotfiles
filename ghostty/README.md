@@ -60,6 +60,16 @@ herdr plugin install choplin/herdr-quickselect --ref 5e14c0097345adfed51153ec8ab
 herdr server reload-config
 ```
 
+### Herdr の画面構成と使い方
+
+仕事の日は WS1 で一日のタスクを整理し、そこから Claude Code や Codex に個別の作業を引き継ぐことが多い。
+作業先を選ぶときは左の SPACES を主に見ていて、Agents 一覧はほとんど使わない。
+各作業の進捗はタスク一覧で追い、計測中の案件と今日の合計時間はタスク一覧を閉じていても左下の WORKLOG で確認する。
+
+端末らしい装飾は今の配色を保ち、文字や記号の形で操作対象を区別するのが好み。
+たとえば WS 件数とタブ番号がどちらも `01` のとき、件数は四角い表示のまま、選択中のタブだけを斜めのタグにすると見分けやすい。
+Codex、Claude Code、Cursor Agent、Neovim のペインは二重枠とドット書体のアプリ名で区別し、モデル名やファイル名は各アプリ内で見る。
+
 ### Herdr のタブ切り替えを検証する
 
 macOS 版 Ghostty では、`Ctrl+Tab` を `unbind` しても端末へ届かない場合がある。
