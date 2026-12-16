@@ -56,6 +56,7 @@ let
     ./patches/herdr-daily.patch
     ./patches/herdr-dot-rail.patch
     ./patches/herdr-dot-type.patch
+    ./patches/herdr-worklog.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

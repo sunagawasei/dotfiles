@@ -86,20 +86,7 @@ func durationText(seconds float64) string {
 	return fmt.Sprintf("%d:%02d", m/60, m%60)
 }
 
-func linkedSpace(spaces []dailySpace, root, project string) string {
-	var match string
-	for _, w := range spaces {
-		if (w.ID == root || w.Tokens["parentws"] == root) && w.Label == project {
-			if match != "" {
-				return ""
-			}
-			match = w.ID
-		}
-	}
-	return match
-}
-
-// 概要ペインが突然閉じた場合も、計測表示を残さないよう有効期限を付ける。
+// 概要を閉じた後にDAILYの表示が残らないよう有効期限を付ける。
 func (h herdr) watchDaily(b binding, summaries <-chan string) {
 	for counts := range summaries {
 		if !h.exists(b.Owner) || !h.exists(b.Strip) {
@@ -122,29 +109,9 @@ func (h herdr) watchDaily(b binding, summaries <-chan string) {
 		if other {
 			continue
 		}
-		name, elapsed, total, ws := "取得不可", "—", "—", ""
-		if c, err := readClock(); err == nil {
-			var sum float64
-			for _, s := range c.Summaries {
-				sum += s.Seconds
-			}
-			total = durationText(sum)
-			name = "停止中"
-			if active := c.Status; active != nil {
-				name = "▶ " + terminalText(active.Project, 24)
-				elapsed = durationText(active.Seconds)
-				ws = linkedSpace(spaces, root, active.Project)
-			}
-		}
 		args := []string{"workspace", "report-metadata", root, "--source", "daily-board", "--ttl-ms", "45000",
 			"--token", "daily=" + time.Now().Format("01/02"), "--token", "dailyowner=" + b.Owner.ID,
-			"--token", "daytasks=" + counts, "--token", "project=" + name,
-			"--token", "elapsed=" + elapsed, "--token", "today=" + total}
-		if ws != "" {
-			args = append(args, "--token", "timedws="+ws)
-		} else {
-			args = append(args, "--clear-token", "timedws")
-		}
+			"--token", "daytasks=" + counts}
 		if _, err := h.command(args...); err != nil {
 			fmt.Fprintln(os.Stderr, "DAILY: workspace metadata unavailable")
 		}

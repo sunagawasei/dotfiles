@@ -6,7 +6,9 @@
 
 ## DAILY と worklog
 
-`work-management/.claude/tasks/` の一覧を Herdr で開くと、その概要ペインが DAILY の日付・総数・残件数を通知する。WORKLOG 欄は約15秒ごとに `worklog status --json` から更新する。概要を閉じると約45秒以内に表示が消える。計測は続く。
+Herdr はタスク一覧の有無にかかわらず、約15秒ごとに `worklog status --json` を読み取る。計測中はサイドバー下部に WORKLOG と計測先・経過時間・本日合計を表示し、折りたたみ時は ▶ を表示する。停止中は本日の記録があるときだけ合計を表示する。取得失敗時は欄を隠す。
+
+`work-management/.claude/tasks/` の一覧を開くと、概要ペインが DAILY の日付・総数・残件数を通知する。概要を閉じると約45秒以内に DAILY が消える。WORKLOG の表示と計測は続く。
 
 DAILY の画面で prefix に続けて Shift+L を押す。今日の作業または引き継ぎ先を番号で選び、必要ならタグ ID を入力する。新しい作業は `n`、停止は `s`。確認画面で `yes` を入力すると計測が変わる。空欄で取り消せる。通常の WS 移動は計測に影響しない。
 

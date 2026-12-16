@@ -1,0 +1,379 @@
+diff --git a/src/app/mod.rs b/src/app/mod.rs
+index cb411792..208ce74d 100644
+--- a/src/app/mod.rs
++++ b/src/app/mod.rs
+@@ -659,6 +659,7 @@ impl App {
+             dim_inactive_panes: config.ui.dim_inactive_panes,
+             show_agent_labels_on_pane_borders: config.ui.show_agent_labels_on_pane_borders,
+             dot_spaces: config.ui.dot_spaces,
++            worklog: None,
+             dot_font: std::env::var("HERDR_DOT_FONT").as_deref() == Ok("1"),
+             previous_space: None,
+             hide_tab_bar_when_single_tab: config.ui.hide_tab_bar_when_single_tab,
+@@ -946,6 +947,7 @@ impl App {
+         }
+         self.query_host_terminal_theme();
+ 
++        let mut clock = Box::pin(crate::worklog::poll(true));
+         let mut needs_render = true;
+         let mut sent_window_title: Option<Option<String>> = None;
+         let mut host_mouse_capture_active = self.state.mouse_capture;
+@@ -1156,6 +1158,14 @@ impl App {
+             let event = {
+                 let input_rx = self.input_rx.as_mut();
+                 tokio::select! {
++                    next = &mut clock, if self.state.dot_spaces => {
++                        clock.set(crate::worklog::poll(false));
++                        if self.state.worklog != next {
++                            self.state.worklog = next;
++                            needs_render = true;
++                        }
++                        LoopEvent::Timer
++                    }
+                     maybe_api = self.api_rx.recv() => match maybe_api {
+                         Some(msg) => LoopEvent::Api(Box::new(msg)),
+                         None => LoopEvent::Timer,
+diff --git a/src/app/state.rs b/src/app/state.rs
+index f7162b9d..e7831cdb 100644
+--- a/src/app/state.rs
++++ b/src/app/state.rs
+@@ -1498,6 +1498,7 @@ pub struct AppState {
+     /// Render the workspace-only sidebar and double pane frames.
+     pub dot_spaces: bool,
+     pub dot_font: bool,
++    pub worklog: Option<crate::worklog::Clock>,
+     pub previous_space: Option<String>,
+     pub hide_tab_bar_when_single_tab: bool,
+     pub tab_bar_position: TabBarPositionConfig,
+@@ -1918,6 +1919,7 @@ impl AppState {
+             show_agent_labels_on_pane_borders: false,
+             dot_spaces: false,
+             dot_font: false,
++            worklog: None,
+             previous_space: None,
+             hide_tab_bar_when_single_tab: false,
+             tab_bar_position: TabBarPositionConfig::Top,
+diff --git a/src/main.rs b/src/main.rs
+index 8f9ee658..bc119e54 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -100,6 +100,7 @@ mod terminal_notify;
+ mod terminal_theme;
+ mod ui;
+ mod update;
++mod worklog;
+ mod workspace;
+ mod worktree;
+ 
+diff --git a/src/server/headless.rs b/src/server/headless.rs
+index 546e46b6..d0fe92f4 100644
+--- a/src/server/headless.rs
++++ b/src/server/headless.rs
+@@ -565,6 +565,8 @@ impl HeadlessServer {
+         // We use None for input_rx so the event loop doesn't try to read from stdin.
+         self.app.input_rx = None;
+ 
++        let mut clock = Box::pin(crate::worklog::poll(true));
++        let mut polling = false;
+         let mut needs_render = true;
+         let mut needs_full_render = true;
+         let mut needs_graphics_render = false;
+@@ -822,8 +824,23 @@ impl HeadlessServer {
+                 .fold(next_deadline, |deadline, pending| {
+                     Some(deadline.map_or(pending, |current| current.min(pending)))
+                 });
++            let enabled = self.app.state.dot_spaces && self.foreground_client_id.is_some();
++            if polling && !enabled {
++                clock.set(crate::worklog::poll(true));
++                self.app.state.worklog = None;
++            }
++            polling = enabled;
+             let event = {
+                 tokio::select! {
++                    next = &mut clock, if polling => {
++                        clock.set(crate::worklog::poll(false));
++                        if self.app.state.worklog != next {
++                            self.app.state.worklog = next;
++                            needs_render = true;
++                            needs_full_render = true;
++                        }
++                        LoopEvent::Timer
++                    }
+                     maybe_api = self.app.api_rx.recv() => match maybe_api {
+                         Some(msg) => LoopEvent::Api(Box::new(msg)),
+                         None => LoopEvent::Timer,
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 20938ed2..0cec7279 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -261,14 +261,28 @@ fn daily_root(app: &AppState) -> Option<usize> {
+     })
+ }
+ 
+-fn daily_footer(app: &AppState, area: Rect) -> u16 {
+-    if area.width >= 16 && area.height >= 17 && daily_root(app).is_some() {
+-        5
+-    } else {
+-        0
++fn worklog_footer(app: &AppState, area: Rect) -> u16 {
++    if !app.dot_spaces || area.width < 16 || area.height < 17 {
++        return 0;
++    }
++    match &app.worklog {
++        None => 0,
++        Some(clock) if clock.active.is_none() => 2,
++        Some(_) if daily_root(app).is_some() => 5,
++        Some(_) => 4,
+     }
+ }
+ 
++fn timed_space(app: &AppState, root: usize) -> Option<usize> {
++    let (project, _) = app.worklog.as_ref()?.active.as_ref()?;
++    let mut matches = app.workspaces.iter().enumerate().filter(|(i, w)| {
++        (*i == root || w.metadata_tokens.values().get("parentws") == Some(&app.workspaces[root].id))
++            && w.custom_name.as_ref() == Some(project)
++    });
++    let (index, _) = matches.next()?;
++    matches.next().is_none().then_some(index)
++}
++
+ fn daily_pinned(app: &AppState, body: Rect) -> bool {
+     body.height >= 9 && app.sidebar_spaces.row_gap < 3 && daily_root(app).is_some()
+ }
+@@ -547,7 +561,7 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
+     let footer_y = area.y + area.height.saturating_sub(1);
+     let body_height = footer_y
+         .saturating_sub(body_y)
+-        .saturating_sub(daily_footer(app, area));
++        .saturating_sub(worklog_footer(app, area));
+     let body_width = area.width.saturating_sub(u16::from(has_scrollbar));
+     Rect::new(area.x, body_y, body_width, body_height)
+ }
+@@ -975,13 +989,7 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
+         }
+         if area.height >= 7
+             && top + (order.len() as u16) < area.bottom() - 2
+-            && daily_root(app).is_some_and(|i| {
+-                app.workspaces[i]
+-                    .metadata_tokens
+-                    .values()
+-                    .get("project")
+-                    .is_some_and(|s| s.starts_with('▶'))
+-            })
++            && app.worklog.as_ref().is_some_and(|c| c.active.is_some())
+         {
+             buf.set_stringn(
+                 area.x,
+@@ -1445,44 +1453,63 @@ fn render_workspace_list(
+     };
+ 
+     let root = daily_root(app);
+-    let reserve = daily_footer(app, area);
++    let reserve = worklog_footer(app, area);
+     let list_bottom = area.y + area.height.saturating_sub(1 + reserve);
+-    if let Some(daily) = root.filter(|_| reserve > 0) {
+-        let values = app.workspaces[daily].metadata_tokens.values();
+-        let get = |key: &str| values.get(key).map(String::as_str).unwrap_or("—");
++    let timed = root.and_then(|r| timed_space(app, r));
++    if let Some(clock) = app.worklog.as_ref().filter(|_| reserve > 0) {
+         let buf = frame.buffer_mut();
+         let x = area.x + 1;
+         let width = area.width as usize - 2;
+         let dim = Style::default().fg(p.overlay0);
+         let text = Style::default().fg(p.text);
+-        buf.set_stringn(
+-            x,
+-            list_bottom,
+-            "✣ WORKLOG",
+-            width,
+-            text.add_modifier(Modifier::BOLD),
+-        );
+-        let elapsed = get("elapsed");
+-        let time_width = display_width(elapsed).min(7);
+-        buf.set_stringn(
+-            x,
+-            list_bottom + 1,
+-            truncate_end(get("project"), width - time_width - 1),
+-            width - time_width - 1,
+-            text,
+-        );
+-        buf.set_stringn(
+-            x + (width - time_width) as u16,
+-            list_bottom + 1,
+-            elapsed,
+-            time_width,
+-            Style::default().fg(p.mauve),
+-        );
+-        buf.set_stringn(x, list_bottom + 2, "TODAY", width, dim);
+-        let total = get("today");
+-        let n = display_width(total).min(7);
+-        buf.set_stringn(x + (width - n) as u16, list_bottom + 2, total, n, text);
+-        buf.set_stringn(x, list_bottom + 3, "[prefix L] worklog", width, dim);
++        let mut y = list_bottom;
++        if let Some((project, elapsed)) = &clock.active {
++            buf.set_string(
++                x,
++                y,
++                super::dot_text(
++                    app,
++                    if app.dot_font {
++                        "# WORKLOG"
++                    } else {
++                        "✣ WORKLOG"
++                    },
++                ),
++                text,
++            );
++            for j in 10..width {
++                let color = if j <= (width + 10) / 2 {
++                    p.overlay0
++                } else {
++                    p.surface_dim
++                };
++                buf.set_string(x + j as u16, y, "╱", Style::default().fg(color));
++            }
++            y += 1;
++            let n = elapsed.len().min(7);
++            buf.set_string(x, y, "▶", Style::default().fg(p.green));
++            buf.set_stringn(
++                x + 2,
++                y,
++                truncate_end(project, width - n - 3),
++                width - n - 3,
++                text,
++            );
++            buf.set_stringn(
++                x + (width - n) as u16,
++                y,
++                elapsed,
++                n,
++                Style::default().fg(p.mauve),
++            );
++            y += 1;
++            if root.is_some() {
++                buf.set_stringn(x, y + 1, "[prefix L] worklog", width, dim);
++            }
++        }
++        let n = clock.today.len().min(7);
++        buf.set_string(x, y, "TODAY", dim);
++        buf.set_stringn(x + (width - n) as u16, y, &clock.today, n, text);
+     }
+     if app.dot_spaces && area.width >= 24 && area.height >= 2 {
+         let count = format!("{:02}", app.workspaces.len());
+@@ -1683,7 +1710,7 @@ fn render_workspace_list(
+                 } else {
+                     "DAILY"
+                 };
+-                let mark = if meta.get("timedws") == Some(&ws.id) {
++                let mark = if timed == Some(i) {
+                     "▶"
+                 } else if previous {
+                     "↩"
+@@ -3556,13 +3583,14 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         for (i, ws) in app.workspaces.iter_mut().enumerate() {
+             ws.id = format!("test{i}");
+         }
++        app.worklog = Some(crate::worklog::Clock {
++            active: Some(("CCR".into(), "01:42".into())),
++            today: "05:23".into(),
++        });
+         app.workspaces[2].metadata_tokens.patch(
+             std::collections::HashMap::from([
+                 ("daily".into(), Some("12/16".into())),
+                 ("daytasks".into(), Some("08 tasks · 5 left".into())),
+-                ("project".into(), Some("CCR".into())),
+-                ("elapsed".into(), Some("1:42".into())),
+-                ("today".into(), Some("5:23".into())),
+             ]),
+             None,
+             std::time::Instant::now(),
+diff --git a/src/worklog.rs b/src/worklog.rs
+new file mode 100644
+index 00000000..a32be168
+--- /dev/null
++++ b/src/worklog.rs
+@@ -0,0 +1,84 @@
++use serde::Deserialize;
++use std::time::Duration;
++
++#[derive(Default, Debug, Clone, PartialEq, Eq)]
++pub struct Clock {
++    pub active: Option<(String, String)>,
++    pub today: String,
++}
++
++#[derive(Deserialize)]
++struct Status {
++    status: Option<Session>,
++    summaries: Vec<Summary>,
++}
++#[derive(Deserialize)]
++struct Session {
++    project: String,
++    current_session_seconds: f64,
++}
++#[derive(Deserialize)]
++struct Summary {
++    total_seconds: f64,
++}
++
++fn duration(seconds: f64) -> Option<String> {
++    if !seconds.is_finite() || seconds < 0.0 {
++        return None;
++    }
++    let minutes = seconds as u64 / 60;
++    Some(format!("{:02}:{:02}", minutes / 60, minutes % 60))
++}
++
++fn parse(data: &[u8]) -> Option<Clock> {
++    let status: Status = serde_json::from_slice(data).ok()?;
++    if status.status.is_none() && status.summaries.is_empty() {
++        return None;
++    }
++    // The CLI already includes the running session in today's summaries.
++    let today = duration(status.summaries.iter().map(|s| s.total_seconds).sum())?;
++    let active = if let Some(s) = status.status {
++        let project: String = s
++            .project
++            .chars()
++            .filter(|c| !c.is_control())
++            .take(128)
++            .collect();
++        if project.trim().is_empty() {
++            return None;
++        }
++        Some((project, duration(s.current_session_seconds)?))
++    } else {
++        None
++    };
++    Some(Clock { active, today })
++}
++
++// Keep the same future across event-loop iterations, even during continuous PTY output.
++pub async fn poll(first: bool) -> Option<Clock> {
++    if !first {
++        tokio::time::sleep(Duration::from_secs(15)).await;
++    }
++    let bin = std::env::var_os("HOME")
++        .map(std::path::PathBuf::from)
++        .map(|p| p.join(".local/bin/worklog"))
++        .filter(|p| p.is_file())
++        .or_else(|| {
++            std::env::split_paths(&std::env::var_os("PATH")?)
++                .filter(|p| p.is_absolute())
++                .map(|p| p.join("worklog"))
++                .find(|p| p.is_file())
++        })?;
++    let mut cmd = tokio::process::Command::new(bin);
++    cmd.args(["status", "--json"])
++        .kill_on_drop(true)
++        .stdin(std::process::Stdio::null());
++    let out = tokio::time::timeout(Duration::from_secs(5), cmd.output())
++        .await
++        .ok()?
++        .ok()?;
++    if !out.status.success() {
++        return None;
++    }
++    parse(&out.stdout)
++}
