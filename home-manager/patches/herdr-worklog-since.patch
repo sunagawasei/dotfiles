@@ -1,102 +1,385 @@
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
-index c56a4762..79610c84 100644
+index c56a4762..0c5d5de6 100644
 --- a/src/ui/sidebar.rs
 +++ b/src/ui/sidebar.rs
-@@ -344,6 +344,16 @@ fn worklog_name_lines(project: &str, elapsed: &str, width: usize) -> Vec<String>
+@@ -261,11 +261,6 @@ fn daily_root(app: &AppState) -> Option<usize> {
+     })
+ }
+ 
+-fn worklog_badge_width(elapsed: &str, width: usize) -> usize {
+-    let n = elapsed.len().min(7);
+-    n + 2 * usize::from(width >= n + 11)
+-}
+-
+ // Characters that must not begin or end a line (Japanese line-breaking rules).
+ const NO_LINE_START: &str = "、。，．・：；？！ー々ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ）」』】〕〉》,.:;?!)]}";
+ const NO_LINE_END: &str = "（「『【〔〈《([{";
+@@ -276,74 +271,80 @@ fn breaks_kinsoku(text: &str, k: usize) -> bool {
+     next.is_some_and(|c| NO_LINE_START.contains(c)) || prev.is_some_and(|c| NO_LINE_END.contains(c))
+ }
+ 
+-// A break between words: at a space, after a separator, or between ASCII and
+-// non-ASCII text.
+-fn natural_break(text: &str, k: usize) -> bool {
+-    let (Some(prev), Some(next)) = (text[..k].chars().next_back(), text[k..].chars().next()) else {
+-        return false;
+-    };
+-    prev.is_whitespace()
+-        || next.is_whitespace()
+-        || "-_/.".contains(prev)
+-        || prev.is_ascii() != next.is_ascii()
+-}
+-
+-// Task name lines (at most two). The elapsed badge sits at the right end of
+-// the last line, so the last line has less room than the first.
+-fn worklog_name_lines(project: &str, elapsed: &str, width: usize) -> Vec<String> {
++// Task name lines (at most two). A name that fits the row stays on one line;
++// a longer one fills the first line and ends the second with an ellipsis.
++fn worklog_name_lines(project: &str, width: usize) -> Vec<String> {
+     let full = width.saturating_sub(2);
+-    let last = full.saturating_sub(worklog_badge_width(elapsed, width) + 1);
+-    if display_width(project) <= last {
++    if display_width(project) <= full {
+         return vec![project.to_owned()];
+     }
+-    let mut first_end = project
+-        .char_indices()
+-        .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > full)
+-        .map_or(project.len(), |(k, _)| k);
+-    if first_end < project.len() {
+-        // The name overflows two lines: fill the first, and step back over
+-        // characters that may not start the second line.
+-        while first_end > 0 && breaks_kinsoku(project, first_end) {
+-            first_end = project[..first_end]
+-                .char_indices()
+-                .next_back()
+-                .map_or(0, |(k, _)| k);
+-        }
+-        if first_end == 0 {
+-            first_end = project
+-                .char_indices()
+-                .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > full)
+-                .map_or(project.len(), |(k, _)| k);
+-        }
+-        return vec![
+-            project[..first_end].trim_end().to_owned(),
+-            truncate_end(project[first_end..].trim_start(), last),
+-        ];
++    let fill = |limit: usize| {
++        project
++            .char_indices()
++            .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > limit)
++            .map_or(project.len(), |(k, _)| k)
++    };
++    // Step back over characters that may not start the second line.
++    let mut end = fill(full);
++    while end > 0 && breaks_kinsoku(project, end) {
++        end = project[..end]
++            .char_indices()
++            .next_back()
++            .map_or(0, |(k, _)| k);
++    }
++    if end == 0 {
++        end = fill(full);
+     }
+-    // The name fits the first line but its badge needs a line of its own.
+-    // Pick the break that avoids kinsoku violations, prefers word boundaries,
+-    // then balances the two lines.
+-    let best = project
+-        .char_indices()
+-        .map(|(k, _)| k)
+-        .filter(|&k| k > 0)
+-        .filter(|&k| display_width(project[k..].trim_start()) <= last)
+-        .min_by_key(|&k| {
+-            let head = display_width(project[..k].trim_end());
+-            let tail = display_width(project[k..].trim_start());
+-            (
+-                breaks_kinsoku(project, k),
+-                !natural_break(project, k),
+-                head.abs_diff(tail),
+-            )
+-        });
+-    let k = best.unwrap_or_else(|| project.char_indices().next_back().map_or(0, |(k, _)| k));
+     vec![
+-        project[..k].trim_end().to_owned(),
+-        project[k..].trim_start().to_owned(),
++        project[..end].trim_end().to_owned(),
++        truncate_end(project[end..].trim_start(), full),
      ]
  }
  
-+// Start time and elapsed minutes under the task name. The label is dropped
-+// when the row is too narrow for it.
-+fn worklog_since_line(start: &str, minutes: u64, width: usize) -> String {
-+    let long = format!("{start}〜 経過 {minutes}分");
-+    if display_width(&long) <= width {
-+        return long;
++#[derive(Clone, Copy, PartialEq, Debug)]
++enum MetaPart {
++    Tag,
++    Sep,
++    Start,
++    Elapsed,
++}
++
++// Tag, start time and elapsed time on one row, separated by bars. The bars
++// lose their padding, then the tag is shortened, when the row is narrow.
++fn worklog_meta(
++    tag: Option<&str>,
++    start: Option<&str>,
++    elapsed: &str,
++    width: usize,
++) -> Vec<(MetaPart, String)> {
++    let start = start.map(|s| format!("{s}〜"));
++    let core_width = display_width(elapsed) + start.as_deref().map_or(0, display_width);
++    let seps = usize::from(start.is_some());
++    let mut parts = Vec::new();
++    for sep in [" │ ", "│"] {
++        let sep_width = display_width(sep);
++        let room = width.saturating_sub(core_width + seps * sep_width + sep_width);
++        let tag = tag.filter(|t| !t.is_empty() && room >= 2);
++        let tag = match tag {
++            Some(t) if display_width(t) <= room => Some(t.to_owned()),
++            Some(t) if sep == "│" => Some(truncate_end(t, room)),
++            Some(_) => continue,
++            None => None,
++        };
++        if let Some(t) = tag {
++            parts.push((MetaPart::Tag, t));
++            parts.push((MetaPart::Sep, sep.to_owned()));
++        }
++        if let Some(s) = start.clone() {
++            parts.push((MetaPart::Start, s));
++            parts.push((MetaPart::Sep, sep.to_owned()));
++        }
++        parts.push((MetaPart::Elapsed, elapsed.to_owned()));
++        return parts;
 +    }
-+    truncate_end(&format!("{start}〜 {minutes}分"), width)
++    unreachable!("the tight separator always returns")
 +}
 +
  const WORKLOG_IDLE_LABEL: &str = "未計測";
  
  // Rows reserved below the workspace list: heading, task name lines, the
-@@ -360,7 +370,9 @@ fn worklog_footer(app: &AppState, area: Rect) -> u16 {
+@@ -358,9 +359,10 @@ fn worklog_footer(app: &AppState, area: Rect) -> u16 {
+     };
+     match &clock.active {
          None if area.width >= 18 => 2,
-         Some((project, elapsed)) if area.width >= 16 => {
-             let lines = worklog_name_lines(project, elapsed, area.width as usize - 2).len();
+-        Some((project, elapsed)) if area.width >= 16 => {
+-            let lines = worklog_name_lines(project, elapsed, area.width as usize - 2).len();
 -            2 + lines as u16 + u16::from(daily_root(app).is_some())
-+            2 + lines as u16
-+                + u16::from(clock.since.is_some())
-+                + u16::from(daily_root(app).is_some())
++        Some((project, _)) if area.width >= 16 => {
++            let lines = worklog_name_lines(project, area.width as usize - 2).len();
++            // heading, name lines, the meta row, and a spacer
++            3 + lines as u16 + u16::from(daily_root(app).is_some())
          }
          _ => 0,
      }
-@@ -1711,6 +1723,16 @@ fn render_workspace_list(
-                     .bg(p.accent)
-                     .add_modifier(Modifier::BOLD),
+@@ -1645,17 +1647,8 @@ fn render_workspace_list(
+             Style::default().fg(if active { p.green } else { p.overlay0 }),
+         );
+         let idle_width = display_width(WORKLOG_IDLE_LABEL);
+-        // The tag sits at the right end of the heading row and only shows when
+-        // at least three stripe cells remain beside it.
+-        let tag = clock
+-            .tag
+-            .as_deref()
+-            .filter(|_| active)
+-            .map(|t| truncate_end(t, width.saturating_sub(10 + 3 + 1)))
+-            .filter(|t| !t.is_empty());
+-        let tag_width = tag.as_deref().map_or(0, display_width);
+         let stripes = if active {
+-            width - 10 - if tag_width > 0 { tag_width + 1 } else { 0 }
++            width - 10
+         } else {
+             width.saturating_sub(10 + idle_width + 1)
+         };
+@@ -1674,43 +1667,33 @@ fn render_workspace_list(
+                 ink,
              );
-+            if let Some((start, minutes)) = &clock.since {
-+                buf.set_stringn(
-+                    x + 2,
-+                    y,
-+                    worklog_since_line(start, *minutes, width - 2),
-+                    width - 2,
-+                    dim,
-+                );
-+                y += 1;
+         }
+-        if let Some(tag) = tag.as_deref().filter(|_| tag_width > 0) {
+-            buf.set_string(
+-                x + (width - tag_width) as u16,
+-                y,
+-                tag,
+-                Style::default().fg(p.teal).add_modifier(Modifier::BOLD),
+-            );
+-        }
+         if let Some((project, elapsed)) = &clock.active {
+             y += 1;
+-            let lines = worklog_name_lines(project, elapsed, width);
++            let lines = worklog_name_lines(project, width);
+             for (k, line) in lines.iter().enumerate() {
+                 if k == 0 {
+                     buf.set_string(x, y, "▶", Style::default().fg(p.green));
+                 }
+-                buf.set_stringn(
+-                    x + 2,
+-                    y,
+-                    line,
+-                    width - 2,
+-                    text.add_modifier(Modifier::BOLD),
+-                );
++                buf.set_stringn(x + 2, y, line, width - 2, text.add_modifier(Modifier::BOLD));
+                 y += 1;
+             }
+-            let n = elapsed.len().min(7);
+-            let pad = usize::from(width >= n + 11);
+-            let time = format!("{:pad$}{}{:pad$}", "", elapsed, "");
+-            buf.set_stringn(
+-                x + (width - n - 2 * pad) as u16,
+-                y - 1,
+-                time,
+-                n + 2 * pad,
+-                Style::default()
+-                    .fg(p.surface1)
+-                    .bg(p.accent)
+-                    .add_modifier(Modifier::BOLD),
+-            );
++            let mut col = 2;
++            for (part, piece) in worklog_meta(
++                clock.tag.as_deref(),
++                clock.since.as_deref(),
++                elapsed,
++                width - 2,
++            ) {
++                let style = match part {
++                    MetaPart::Tag => Style::default().fg(p.teal).add_modifier(Modifier::BOLD),
++                    MetaPart::Sep => dim,
++                    MetaPart::Start => Style::default().fg(p.subtext0).add_modifier(Modifier::BOLD),
++                    MetaPart::Elapsed => text.add_modifier(Modifier::BOLD),
++                };
++                buf.set_stringn(x + col as u16, y, &piece, width.saturating_sub(col), style);
++                col += display_width(&piece);
 +            }
++            y += 1;
              if root.is_some() {
                  buf.set_stringn(x, y, "[prefix L] worklog", width, dim);
              }
-@@ -3742,6 +3764,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3742,6 +3725,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
          app.worklog = Some(crate::worklog::Clock {
              active: Some(("CCR".into(), "01:42".into())),
              tag: Some("others".into()),
-+            since: Some(("14:05".into(), 102)),
++            since: Some("14:05".into()),
          });
          app.workspaces[2].metadata_tokens.patch(
              std::collections::HashMap::from([
-@@ -3788,7 +3811,16 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3788,7 +3772,9 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
                  .iter()
                  .map(|c| c.symbol())
                  .collect();
 -            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "others"] {
 +            for text in [
-+                "DAILY",
-+                "08 tasks",
-+                "WORKLOG",
-+                "CCR",
-+                "1:42",
-+                "others",
-+                "14:05",
-+                "102分",
++                "DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "others", "14:05",
 +            ] {
                  assert!(content.contains(text), "{content}");
              }
          }
-@@ -4431,6 +4463,13 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
-         assert_eq!(lines, vec!["abcdefgh".to_owned(), "ijklmn".to_owned()]);
+@@ -4399,60 +4385,51 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
      }
  
-+    #[test]
-+    fn worklog_since_line_drops_its_label_on_narrow_rows() {
-+        assert_eq!(worklog_since_line("14:05", 42, 20), "14:05〜 経過 42分");
-+        assert_eq!(worklog_since_line("14:05", 102, 14), "14:05〜 102分");
-+        assert_eq!(worklog_since_line("14:05", 102, 8), "14:05〜…");
+     #[test]
+-    fn worklog_name_keeps_the_elapsed_badge_on_a_name_line() {
+-        let (elapsed, width) = ("01:42", 20);
+-        let full = width - 2;
+-        let last = full - (worklog_badge_width(elapsed, width) + 1);
+-        for len in [last, last + 1, full, full + 1, full + last, full + last + 5] {
+-            let name = "a".repeat(len);
+-            let lines = worklog_name_lines(&name, elapsed, width);
+-            if len <= last {
+-                assert_eq!(lines, vec![name.clone()], "len {len}");
+-                continue;
+-            }
+-            assert_eq!(lines.len(), 2, "len {len}");
+-            assert!(!lines[1].is_empty(), "len {len}: 2行目が空");
+-            assert!(display_width(&lines[0]) <= full, "len {len}");
+-            assert!(display_width(&lines[1]) <= last, "len {len}");
+-            if len <= full + last {
+-                assert_eq!(lines.concat(), name, "len {len}: 省略なしなら連結が原文");
+-            } else {
+-                assert!(lines[1].ends_with('…'), "len {len}");
+-            }
+-        }
+-        let wide = "日本語名".to_owned();
+-        let lines = worklog_name_lines(&wide, elapsed, 16);
+-        assert_eq!(lines, vec!["日本".to_owned(), "語名".to_owned()]);
+-        // 全角 7 文字(幅 14 = full)は 1 行目に最大限詰め、残りを 2 行目へ省略なしで置く。
+-        let lines = worklog_name_lines("日本語名の確認", elapsed, 16);
+-        assert_eq!(lines, vec!["日本語名".to_owned(), "の確認".to_owned()]);
+-        // 半角 14 文字でも 2 行目は last 幅(6)以内で、連結が原文に一致する。
+-        let lines = worklog_name_lines("abcdefghijklmn", elapsed, 16);
+-        assert_eq!(lines, vec!["abcdefgh".to_owned(), "ijklmn".to_owned()]);
++    fn worklog_name_stays_on_one_line_while_it_fits_the_row() {
++        // 幅 25 の行は名前に 23 桁使える。全角 9 文字 + 半角 3 文字(幅 21)は 1 行のまま。
++        assert_eq!(
++            worklog_name_lines("PHPアップデート対応", 25),
++            vec!["PHPアップデート対応".to_owned()]
++        );
++        let exact = "a".repeat(23);
++        assert_eq!(worklog_name_lines(&exact, 25), vec![exact.clone()]);
++        let lines = worklog_name_lines(&"a".repeat(24), 25);
++        assert_eq!(lines, vec!["a".repeat(23), "a".to_owned()]);
+     }
+ 
+     #[test]
+-    fn worklog_name_breaks_avoid_line_start_prohibited_characters() {
+-        let elapsed = "00:00";
+-        // 1 行目に収まる名前でも「ッ」「ー」で 2 行目を始めず、両行を均等に分ける。
+-        let lines = worklog_name_lines("PHPアップデート対応", elapsed, 25);
+-        assert_eq!(lines, vec!["PHPアップ".to_owned(), "デート対応".to_owned()]);
+-        // 空白と英数字・日本語の境目を優先し、空白は行頭・行末へ残さない。
+-        let lines = worklog_name_lines("Terraform 移行作業", elapsed, 25);
+-        assert_eq!(lines, vec!["Terraform".to_owned(), "移行作業".to_owned()]);
+-        let lines = worklog_name_lines("ReviewレビューAAAAA", elapsed, 25);
+-        assert_eq!(lines, vec!["Review".to_owned(), "レビューAAAAA".to_owned()]);
+-        // 2 行に収まらない名前も、2 行目を禁則文字で始めない。
+-        let lines = worklog_name_lines(
+-            "あいうえおかきくけこさしすせそたちつてとなにぬねの",
+-            elapsed,
+-            12,
+-        );
++    fn worklog_name_wraps_at_full_width_and_avoids_line_start_prohibited_characters() {
++        // 1 行目は幅いっぱいまで使い、2 行目は省略記号で終える。
++        let lines = worklog_name_lines(&"a".repeat(60), 25);
++        assert_eq!(display_width(&lines[0]), 23);
++        assert!(lines[1].ends_with('…') && display_width(&lines[1]) <= 23);
++        // 「ッ」「ー」などで 2 行目を始めない。
++        let lines = worklog_name_lines("あいうえおかきくけこさしー対応作業", 25);
++        assert!(!lines[1].starts_with('ー'), "{lines:?}");
++        let lines = worklog_name_lines("あいうえおかきくけこさしすせそたちつてとなにぬねの", 12);
+         for l in &lines {
+             assert!(!l.starts_with(|c| NO_LINE_START.contains(c)), "{l}");
+         }
+-        let lines = worklog_name_lines("あいうえおかきくけこさしー", elapsed, 12);
+-        assert!(!lines[1].starts_with('ー'), "{lines:?}");
 +    }
 +
++    fn meta_text(parts: &[(MetaPart, String)]) -> String {
++        parts.iter().map(|(_, s)| s.as_str()).collect()
++    }
++
++    #[test]
++    fn worklog_meta_row_degrades_with_the_available_width() {
++        let m = |tag, start, width| meta_text(&worklog_meta(tag, start, "00:27", width));
++        assert_eq!(m(Some("CAAD"), Some("23:00"), 22), "CAAD │ 23:00〜 │ 00:27");
++        // 区切りの余白を詰めてタグを残す。
++        assert_eq!(m(Some("others"), Some("23:00"), 22), "others│23:00〜│00:27");
++        // それでも入らないタグは省略記号で縮める。
++        assert_eq!(
++            m(Some("abcdefghijkl"), Some("23:00"), 22),
++            "abcdefg…│23:00〜│00:27"
++        );
++        assert_eq!(m(None, Some("23:00"), 22), "23:00〜 │ 00:27");
++        assert_eq!(m(Some("CAAD"), None, 22), "CAAD │ 00:27");
++        assert_eq!(m(None, None, 22), "00:27");
+     }
+ 
      #[test]
-     fn worklog_name_breaks_avoid_line_start_prohibited_characters() {
-         let elapsed = "00:00";
 diff --git a/src/worklog.rs b/src/worklog.rs
-index 4804c98e..94354485 100644
+index 4804c98e..177b7631 100644
 --- a/src/worklog.rs
 +++ b/src/worklog.rs
 @@ -5,6 +5,8 @@ use std::time::Duration;
  pub struct Clock {
      pub active: Option<(String, String)>,
      pub tag: Option<String>,
-+    /// Local start time ("HH:MM") and elapsed whole minutes of the running session.
-+    pub since: Option<(String, u64)>,
++    /// Local start time ("HH:MM") of the running session.
++    pub since: Option<String>,
  }
  
  #[derive(Deserialize)]
@@ -127,17 +410,13 @@ index 4804c98e..94354485 100644
      let active = match root.as_object()?.get("status")? {
          serde_json::Value::Null => None,
          status if status.is_object() => {
-@@ -46,11 +61,17 @@ fn parse(data: &[u8]) -> Option<Clock> {
+@@ -46,11 +61,13 @@ fn parse(data: &[u8]) -> Option<Clock> {
                  .tag_name
                  .map(|t| t.chars().filter(|c| !c.is_control()).take(32).collect())
                  .filter(|t: &String| !t.trim().is_empty());
 -            Some((project, duration(s.current_session_seconds)?))
 +            let elapsed = duration(s.current_session_seconds)?;
-+            since = s
-+                .start_time
-+                .as_deref()
-+                .and_then(start_clock)
-+                .map(|start| (start, s.current_session_seconds as u64 / 60));
++            since = s.start_time.as_deref().and_then(start_clock);
 +            Some((project, elapsed))
          }
          _ => return None,
@@ -147,7 +426,7 @@ index 4804c98e..94354485 100644
  }
  
  // Keep the same future across event-loop iterations, even during continuous PTY output.
-@@ -88,12 +109,13 @@ mod tests {
+@@ -88,12 +105,13 @@ mod tests {
  
      #[test]
      fn running_session_is_active() {
@@ -158,7 +437,7 @@ index 4804c98e..94354485 100644
              Some(Clock {
                  active: Some(("CCR".into(), "01:42".into())),
                  tag: Some("others".into()),
-+                since: Some(("14:05".into(), 102)),
++                since: Some("14:05".into()),
              })
          );
      }
