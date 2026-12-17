@@ -1,5 +1,5 @@
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
-index 5d86a444..b8b6ffcf 100644
+index 5d86a444..05d292e5 100644
 --- a/src/ui/sidebar.rs
 +++ b/src/ui/sidebar.rs
 @@ -333,12 +333,49 @@ fn daily_pinned(app: &AppState, body: Rect) -> bool {
@@ -184,7 +184,41 @@ index 5d86a444..b8b6ffcf 100644
                  let gap = workspace_entry_gap(app, &entries, entry_idx);
                  if row_y.saturating_add(row_height) > body_bottom {
                      break;
-@@ -1904,11 +1978,12 @@ fn render_workspace_list(
+@@ -1524,8 +1598,17 @@ fn render_workspace_list(
+             Style::default().fg(if active { p.green } else { p.overlay0 }),
+         );
+         let idle_width = display_width(WORKLOG_IDLE_LABEL);
++        // The tag sits at the right end of the heading row and only shows when
++        // at least three stripe cells remain beside it.
++        let tag = clock
++            .tag
++            .as_deref()
++            .filter(|_| active)
++            .map(|t| truncate_end(t, width.saturating_sub(10 + 3 + 1)))
++            .filter(|t| !t.is_empty());
++        let tag_width = tag.as_deref().map_or(0, display_width);
+         let stripes = if active {
+-            width - 10
++            width - 10 - if tag_width > 0 { tag_width + 1 } else { 0 }
+         } else {
+             width.saturating_sub(10 + idle_width + 1)
+         };
+@@ -1544,6 +1627,14 @@ fn render_workspace_list(
+                 ink,
+             );
+         }
++        if let Some(tag) = tag.as_deref().filter(|_| tag_width > 0) {
++            buf.set_string(
++                x + (width - tag_width) as u16,
++                y,
++                tag,
++                Style::default().fg(p.teal).add_modifier(Modifier::BOLD),
++            );
++        }
+         if let Some((project, elapsed)) = &clock.active {
+             y += 1;
+             let lines = worklog_name_lines(project, elapsed, width);
+@@ -1904,11 +1995,12 @@ fn render_workspace_list(
              let buf = frame.buffer_mut();
              let index_ink = if is_active { p.green } else { p.text };
              buf.set_string(x + 1, row_y, index, Style::default().fg(index_ink));
@@ -200,7 +234,24 @@ index 5d86a444..b8b6ffcf 100644
              for j in 0..height {
                  let limit = w
                      - indent
-@@ -4226,6 +4301,228 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3602,6 +3694,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         }
+         app.worklog = Some(crate::worklog::Clock {
+             active: Some(("CCR".into(), "01:42".into())),
++            tag: Some("others".into()),
+         });
+         app.workspaces[2].metadata_tokens.patch(
+             std::collections::HashMap::from([
+@@ -3648,7 +3741,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                 .iter()
+                 .map(|c| c.symbol())
+                 .collect();
+-            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42"] {
++            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "others"] {
+                 assert!(content.contains(text), "{content}");
+             }
+         }
+@@ -4226,6 +4319,228 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
          assert_ne!(display_width("9 "), display_width("10 "));
      }
  

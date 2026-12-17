@@ -347,22 +347,25 @@ index 20938ed2..33262b02 100644
          }
 diff --git a/src/worklog.rs b/src/worklog.rs
 new file mode 100644
-index 00000000..11a5370e
+index 00000000..4804c98e
 --- /dev/null
 +++ b/src/worklog.rs
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,141 @@
 +use serde::Deserialize;
 +use std::time::Duration;
 +
 +#[derive(Default, Debug, Clone, PartialEq, Eq)]
 +pub struct Clock {
 +    pub active: Option<(String, String)>,
++    pub tag: Option<String>,
 +}
 +
 +#[derive(Deserialize)]
 +struct Session {
 +    project: String,
 +    current_session_seconds: f64,
++    #[serde(default)]
++    tag_name: Option<String>,
 +}
 +
 +fn duration(seconds: f64) -> Option<String> {
@@ -378,6 +381,7 @@ index 00000000..11a5370e
 +// trustworthy, so nothing is shown.
 +fn parse(data: &[u8]) -> Option<Clock> {
 +    let root: serde_json::Value = serde_json::from_slice(data).ok()?;
++    let mut tag = None;
 +    let active = match root.as_object()?.get("status")? {
 +        serde_json::Value::Null => None,
 +        status if status.is_object() => {
@@ -391,11 +395,15 @@ index 00000000..11a5370e
 +            if project.trim().is_empty() {
 +                return None;
 +            }
++            tag = s
++                .tag_name
++                .map(|t| t.chars().filter(|c| !c.is_control()).take(32).collect())
++                .filter(|t: &String| !t.trim().is_empty());
 +            Some((project, duration(s.current_session_seconds)?))
 +        }
 +        _ => return None,
 +    };
-+    Some(Clock { active })
++    Some(Clock { active, tag })
 +}
 +
 +// Keep the same future across event-loop iterations, even during continuous PTY output.
@@ -433,24 +441,36 @@ index 00000000..11a5370e
 +
 +    #[test]
 +    fn running_session_is_active() {
-+        let json = br#"{"status":{"project":"CCR","current_session_seconds":6120.5},"summaries":[]}"#;
++        let json = br#"{"status":{"project":"CCR","tag_name":"others","current_session_seconds":6120.5},"summaries":[]}"#;
 +        assert_eq!(
 +            parse(json),
 +            Some(Clock {
-+                active: Some(("CCR".into(), "01:42".into()))
++                active: Some(("CCR".into(), "01:42".into())),
++                tag: Some("others".into()),
 +            })
 +        );
++    }
++
++    #[test]
++    fn missing_or_blank_tag_is_hidden() {
++        for json in [
++            &br#"{"status":{"project":"CCR","current_session_seconds":60.0}}"#[..],
++            br#"{"status":{"project":"CCR","tag_name":"  ","current_session_seconds":60.0}}"#,
++            br#"{"status":{"project":"CCR","tag_name":null,"current_session_seconds":60.0}}"#,
++        ] {
++            assert_eq!(parse(json).map(|c| c.tag), Some(None));
++        }
 +    }
 +
 +    #[test]
 +    fn null_status_is_stopped_even_without_history() {
 +        assert_eq!(
 +            parse(br#"{"status":null,"summaries":[]}"#),
-+            Some(Clock { active: None })
++            Some(Clock::default())
 +        );
 +        assert_eq!(
 +            parse(br#"{"status":null,"summaries":[{"total_seconds":10.0}]}"#),
-+            Some(Clock { active: None })
++            Some(Clock::default())
 +        );
 +    }
 +
