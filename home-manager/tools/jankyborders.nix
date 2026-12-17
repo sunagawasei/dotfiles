@@ -16,7 +16,7 @@ in
         "${borders}/bin/borders"
         "style=round"
         "order=below"
-        "width=3.0"
+        "width=6.0"
         "hidpi=on"
         "active_color=0xffC69BF6"
         "inactive_color=0x00000000"

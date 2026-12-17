@@ -3,7 +3,7 @@ let
   user = config.home.username;
   # レイアウトを切り替えた後に枠の幅を再設定する。しないと、ゆっくり切り替えたとき枠が前のレイアウトの幅で残る
   # borders が未起動のまま引数だけ渡すと、設定のない別インスタンスが起動して launchd 側を塞ぐため、稼働中のときだけ送る
-  setLayout = mode: "${rift}/bin/rift-cli execute workspace set-layout ${mode}; sleep 0.5; /usr/bin/pgrep -x borders >/dev/null && ${pkgs.jankyborders}/bin/borders width=3.0";
+  setLayout = mode: "${rift}/bin/rift-cli execute workspace set-layout ${mode}; sleep 0.5; /usr/bin/pgrep -x borders >/dev/null && ${pkgs.jankyborders}/bin/borders width=6.0";
 in
 {
   home.packages = [ rift ];
