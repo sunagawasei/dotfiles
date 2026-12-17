@@ -67,11 +67,22 @@ digestの期待値を再生成する必要があるかは、**そのパッチが
 段9の査読で修正が入って実装commitを差し替えるときは、作業用branchを実装commitに置き直して
 amendし、手順4以降をやり直す。
 
+## 使い捨て worktree で開発する(herdr-stack)
+
+パッチファイル(`home-manager/patches/`)を正本とし、開発ツリーは作業ごとに作り直す。`herdr.nix`の並び順どおりに1パッチ=1 commitの stack を組むので、パッチ列の途中の修正も commit の差し替えで済む。`HERDR_SRC_REPO`には rev を含む herdr の git リポジトリを渡す。
+
+1. 組み立て: `herdr-stack build --repo <herdrのgit repo> --worktree <新しいdir> --branch <新branch>`。`flake.lock`の rev から全パッチを順に当てる。
+2. 実装: 修正は対象パッチの commit へ fixup し、`GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <rev>`で畳む。新しいパッチは先に`herdr.nix`へ登録し、digest の手前へ commit する。commit の件名はパッチファイル名と一致させる。
+3. 書き戻し: `herdr-stack export --worktree <dir>`。件名の並びが`herdr.nix`と一致しないと止まる。正本に未 commit の変更があると全件書く前に止まる(自分の直前の export なら`--overwrite`)。パッチ先頭の手書きコメントは引き継ぐ。
+4. 検証: 新しい worktree へもう一度`build`して、木が開発ツリーと一致することを確かめてから`verify-herdr-deploy`を通す。
+
+`herdr-stack`は`cd scripts && go build -o ~/.local/bin/herdr-stack ./cmd/herdr-stack`で入れる。`herdr.nix`は書き換えない。
+
 ## テストの走らせ方
 
 `cargo`は`nix develop`の中にしかない。`nix develop --command cargo test --bin herdr <filter>`。
 `--lib`は無い(binary crate)。フィルタ無しの全件実行は`pty::actor`付近でSIGPIPEにより中断するので
-ゲートに使えない。モジュールフィルタ(`app::` / `ui::` / `detect::` / `config::`)で回す。
+ゲートに使えない。モジュールフィルタ(`app::` / `ui::` / `detect::` / `config::`)で回す。モジュールごとに全部回す場合は、`ghostty::`が止まり`tests::`がSIGPIPEで落ちる(開発前の木でも同じ)ので、240秒程度の制限を付けて両者を除外して判定する。
 **合否は件数でなく失敗テスト名の集合の一致で判定する** — 詳細は
 `claude/projects/-Users-s23159--config/memory/reference_herdr_test_non_hermetic.md`。
 
