@@ -86,6 +86,7 @@ amendし、手順4以降をやり直す。
 `cargo`は`nix develop`の中にしかない。`nix develop --command cargo test --bin herdr <filter>`。
 `--lib`は無い(binary crate)。フィルタ無しの全件実行は`pty::actor`付近でSIGPIPEにより中断するので
 ゲートに使えない。モジュールフィルタ(`app::` / `ui::` / `detect::` / `config::`)で回す。モジュールごとに全部回す場合は、`ghostty::`が止まり`tests::`がSIGPIPEで落ちる(開発前の木でも同じ)ので、240秒程度の制限を付けて両者を除外して判定する。
+開発ツリーが detached HEAD だと`ui::sidebar::tests::dot_spaces_render_without_agent_section`が(変更と無関係に)落ちる。テストは cwd の branch 名を行に描くため、rebase や cherry-pick の途中ではなく名前付き branch 上で回す。
 **合否は件数でなく失敗テスト名の集合の一致で判定する** — 詳細は
 `claude/projects/-Users-s23159--config/memory/reference_herdr_test_non_hermetic.md`。
 
