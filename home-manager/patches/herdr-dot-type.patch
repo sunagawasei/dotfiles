@@ -214,7 +214,7 @@ index b72b4443..78c3bb18 100644
 +                terminal.border_label(false).unwrap_or_else(|| {
 +                    terminal
 +                        .effective_agent_label()
-+                        .unwrap_or("TERM")
++                        .unwrap_or("TERMINAL")
 +                        .to_ascii_uppercase()
 +                })
 +            });
