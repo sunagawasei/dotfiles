@@ -48,7 +48,7 @@ cd claude/hooks && go build -o . ./...
 cd scripts && go run ./cmd/verify-claude-hooks
 ```
 
-検査対象は `PreToolUse:Bash -> bounded-background`、`PostToolUse:Write|Edit|MultiEdit|NotebookEdit -> add_newline`、`Notification:idle_prompt -> herdr-notify` の 3 件と `bg-deadline` の実在。`mtime` 比較による簡易検査であり、ソース一致の厳密保証ではない。`claude/` 配下変更時の完了報告には出力を貼る（`config-change` スキル規定）。
+検査対象は `PreToolUse:Bash -> bounded-background`、`PostToolUse:Write|Edit|MultiEdit|NotebookEdit -> add_newline`、`StopFailure -> herdr-notify` の 3 件と `bg-deadline` の実在。`mtime` 比較による簡易検査であり、ソース一致の厳密保証ではない。`claude/` 配下変更時の完了報告には出力を貼る（`config-change` スキル規定）。
 
 ## 記述の原則
 

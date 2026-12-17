@@ -2,6 +2,15 @@
 
 Herdr の表示と動作を切り分ける手順。CLI の使い方は [Herdr スキル](../SKILL.md) を参照する。
 
+## サーバー再起動時に Codex や Cursor の会話が戻らないとき
+
+Herdr 0.8.2 では、`herdr integration status` が `current` でも、ペインに会話 ID が届いていないことがある。`herdr agent list` の `agent_session.value` が復元に使われる ID。
+
+- Codex CLI 0.178.0 (連携 v8) では、`/hooks` でユーザー設定の `SessionStart` にある `herdr-agent-state.sh` を信頼した後、`codex resume` で開いた直後は ID が空だった。最初のメッセージを送ると登録された。
+- Cursor Agent (連携 v1) では、起動後、最初のメッセージを送る前に ID が登録された。
+
+検証時に `HERDR_SOCKET_PATH` と `HERDR_CONFIG_PATH` だけを分けると、検証用サーバーも通常環境の保存済みレイアウトを読み込んだ。`XDG_CONFIG_HOME` も一時ディレクトリに分けると、保存先が `$XDG_CONFIG_HOME/herdr/session.json` に切り替わり、再起動前後で両 CLI の ID と会話履歴が一致した。
+
 ## ワークスペースの自動命名が止まったとき
 
 1. `herdr workspace list` の表示番号から ID を引き、`herdr workspace get <id>` で `has_custom_name` と `tab_count` を確認する。未命名かつ1タブなら、プロンプト送信時に命名が走る。1タブにペインが複数あっても対象になる。
