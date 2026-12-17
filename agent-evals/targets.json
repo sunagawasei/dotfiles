@@ -1,4 +1,6 @@
 {
+  "month-existing": "agent-evals/fixtures/month/AGENTS.md",
+  "month-first": "agent-evals/fixtures/month/AGENTS.md",
   "claude-global-result-first": "claude/AGENTS.md",
   "claude-project-homebrew": "CLAUDE.md",
   "rule-wezterm-conflict": ".claude/rules/wezterm-keybinds.md",

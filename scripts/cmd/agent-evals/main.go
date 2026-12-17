@@ -56,7 +56,7 @@ func main() {
 	var targets map[string]string
 	check(json.Unmarshal([]byte(read("agent-evals/targets.json")), &targets))
 	source := targets[*id]
-	allowed := regexp.MustCompile(`^((claude/)?(CLAUDE|AGENTS)\.md|codex/AGENTS\.md|\.?claude/rules/[a-z0-9-]+\.md|claude/skills/[a-z0-9-]+/SKILL\.md)$`)
+	allowed := regexp.MustCompile(`^(agent-evals/fixtures/month/AGENTS\.md|(claude/)?(CLAUDE|AGENTS)\.md|codex/AGENTS\.md|\.?claude/rules/[a-z0-9-]+\.md|claude/skills/[a-z0-9-]+/SKILL\.md)$`)
 	if !allowed.MatchString(source) || regexp.MustCompile("token|credential|private|secrets").MatchString(*id+source) {
 		log.Fatal("unknown case or unsupported target")
 	}
