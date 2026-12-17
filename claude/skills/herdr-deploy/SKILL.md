@@ -74,6 +74,9 @@ amendし、手順4以降をやり直す。
 1. 組み立て: `herdr-stack build --repo <herdrのgit repo> --worktree <新しいdir> --branch <新branch>`。`flake.lock`の rev から全パッチを順に当てる。
 2. 実装: 修正は対象パッチの commit へ fixup し、`GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash <rev>`で畳む。新しいパッチは先に`herdr.nix`へ登録し、digest の手前へ commit する。commit の件名はパッチファイル名と一致させる。
 3. 書き戻し: `herdr-stack export --worktree <dir>`。件名の並びが`herdr.nix`と一致しないと止まる。正本に未 commit の変更があると全件書く前に止まる(自分の直前の export なら`--overwrite`)。パッチ先頭の手書きコメントは引き継ぐ。
+   - 開発ツリーで`cargo fmt`を全体に走らせない。上流が未整形のため無関係ファイルまで書き換わり、fixup に混ざる。整形は対象ファイルだけに限り、`git diff`で自分の hunk だけをステージする。
+   - fixup は hunk が属するパッチごとに分ける。後続パッチが足した周辺(テスト等)へ触れる hunk を先行 commit の fixup に混ぜると、autosquash が conflict する。
+   - `export`は変更していないパッチにも空白行と`index`行の差分を出す。意図した対象以外は`git checkout -- <patch>`で戻す。
 4. 検証: 新しい worktree へもう一度`build`して、木が開発ツリーと一致することを確かめてから`verify-herdr-deploy`を通す。
 
 `herdr-stack`は`cd scripts && go build -o ~/.local/bin/herdr-stack ./cmd/herdr-stack`で入れる。`herdr.nix`は書き換えない。
