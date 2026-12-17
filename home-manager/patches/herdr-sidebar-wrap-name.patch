@@ -1,0 +1,431 @@
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 5d86a444..b8b6ffcf 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -333,12 +333,49 @@ fn daily_pinned(app: &AppState, body: Rect) -> bool {
+     body.height >= 9 && app.sidebar_spaces.row_gap < 3 && daily_root(app).is_some()
+ }
+ 
++// Width of the first name line, mirroring the layout in render_workspace_list
++// (digit column, state icon and the group chevron when present).
++fn workspace_name_limit(app: &AppState, ws_idx: usize, width: u16, entry_idx: usize) -> usize {
++    let id = entry_idx + 1;
++    let prefix = if app.dot_font {
++        display_width(&super::dot_text(app, &id.to_string())) + 2
++    } else if entry_idx < 9 {
++        8
++    } else {
++        display_width(&format!("{id} ")) + 2
++    };
++    let chevron = if workspace_parent_group_state(app, ws_idx).is_some() {
++        2
++    } else {
++        0
++    };
++    (width as usize).saturating_sub(prefix + chevron)
++}
++
++// Whether the name needs a second line. Grouped children and narrow cards
++// keep the single-line layout.
++fn workspace_name_wraps(
++    app: &AppState,
++    ws_idx: usize,
++    workspace: &crate::workspace::Workspace,
++    width: u16,
++    entry_idx: usize,
++) -> bool {
++    app.dot_spaces
++        && width >= 16
++        && display_width(&workspace.display_name_from_terminals(&app.terminals))
++            > workspace_name_limit(app, ws_idx, width, entry_idx)
++}
++
+ fn workspace_row_height_in_body(
+     app: &AppState,
++    ws_idx: usize,
+     workspace: &crate::workspace::Workspace,
+     indented: bool,
+-    body_height: u16,
++    body: Rect,
++    entry_idx: usize,
+ ) -> u16 {
++    let body_height = body.height;
+     if app.dot_spaces {
+         let meta = workspace.metadata_tokens.values();
+         if meta.contains_key("daily") {
+@@ -349,7 +386,11 @@ fn workspace_row_height_in_body(
+         }
+     }
+     let base = workspace_row_height(app, workspace, indented);
+-    if app.dot_spaces && app.workspaces.len() <= 2 && body_height >= 12 && !indented {
++    let padded = app.dot_spaces && app.workspaces.len() <= 2 && body_height >= 12 && !indented;
++    let wraps = !indented
++        && base == 2
++        && workspace_name_wraps(app, ws_idx, workspace, body.width, entry_idx);
++    if padded || wraps {
+         base.saturating_add(1).min(body_height)
+     } else {
+         base.min(body_height)
+@@ -612,8 +653,13 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
+     Rect::new(area.x, body_y, body_width, body_height)
+ }
+ 
+-fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> usize {
+-    let body = workspace_list_body_rect(app, area, false);
++fn workspace_list_visible_count(
++    app: &AppState,
++    area: Rect,
++    scroll: usize,
++    has_scrollbar: bool,
++) -> usize {
++    let body = workspace_list_body_rect(app, area, has_scrollbar);
+     if body.width == 0 || body.height == 0 {
+         return 0;
+     }
+@@ -635,7 +681,7 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
+                     continue;
+                 };
+                 (
+-                    workspace_row_height_in_body(app, ws, *indented, body.height),
++                    workspace_row_height_in_body(app, *ws_idx, ws, *indented, body, entry_idx),
+                     workspace_entry_gap(app, &entries, entry_idx),
+                 )
+             }
+@@ -650,8 +696,19 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
+     visible
+ }
+ 
++// Whether the list needs a scrollbar. Names wrap against the width left after
++// the scrollbar column, so the answer is taken at the full width first and
++// every height is then measured at the width that will actually be drawn.
++fn workspace_list_has_scrollbar(app: &AppState, area: Rect) -> bool {
++    should_show_scrollbar(workspace_list_metrics_at(app, area, false))
++}
++
+ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+-    let body = workspace_list_body_rect(app, area, false);
++    workspace_list_bottom_start_at(app, area, workspace_list_has_scrollbar(app, area))
++}
++
++fn workspace_list_bottom_start_at(app: &AppState, area: Rect, has_scrollbar: bool) -> usize {
++    let body = workspace_list_body_rect(app, area, has_scrollbar);
+     let entries = workspace_list_entries(app);
+     let mut used_rows = 0u16;
+     let mut start = entries.len();
+@@ -668,8 +725,9 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+             continue;
+         };
+         let gap = workspace_entry_gap(app, &entries, entry_idx);
+-        let needed = workspace_row_height_in_body(app, workspace, *indented, body.height)
+-            .saturating_add(gap);
++        let needed =
++            workspace_row_height_in_body(app, *ws_idx, workspace, *indented, body, entry_idx)
++                .saturating_add(gap);
+         if used_rows.saturating_add(needed) > body.height {
+             break;
+         }
+@@ -681,13 +739,14 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+         .saturating_sub(usize::from(pin))
+ }
+ 
+-pub(crate) fn workspace_list_scroll_metrics(
++fn workspace_list_metrics_at(
+     app: &AppState,
+     area: Rect,
++    has_scrollbar: bool,
+ ) -> crate::pane::ScrollMetrics {
+-    let max_scroll = workspace_list_bottom_start(app, area);
++    let max_scroll = workspace_list_bottom_start_at(app, area, has_scrollbar);
+     let scroll = app.workspace_scroll.min(max_scroll);
+-    let viewport_rows = workspace_list_visible_count(app, area, scroll);
++    let viewport_rows = workspace_list_visible_count(app, area, scroll, has_scrollbar);
+ 
+     crate::pane::ScrollMetrics {
+         offset_from_bottom: max_scroll.saturating_sub(scroll),
+@@ -696,6 +755,17 @@ pub(crate) fn workspace_list_scroll_metrics(
+     }
+ }
+ 
++pub(crate) fn workspace_list_scroll_metrics(
++    app: &AppState,
++    area: Rect,
++) -> crate::pane::ScrollMetrics {
++    if workspace_list_has_scrollbar(app, area) {
++        workspace_list_metrics_at(app, area, true)
++    } else {
++        workspace_list_metrics_at(app, area, false)
++    }
++}
++
+ pub(crate) fn workspace_list_scrollbar_rect(app: &AppState, area: Rect) -> Option<Rect> {
+     let metrics = workspace_list_scroll_metrics(app, area);
+     let body = workspace_list_body_rect(app, area, true);
+@@ -840,8 +910,11 @@ pub(crate) fn compute_workspace_list_areas(
+         return (Vec::new(), Vec::new());
+     }
+ 
+-    let metrics = workspace_list_scroll_metrics(app, ws_area);
+-    let body = workspace_list_body_rect(app, ws_area, should_show_scrollbar(metrics));
++    // Measure and draw at the same width: the column stays reserved when the
++    // full-width list needs a bar, even if narrower wrapping would make it fit.
++    let has_scrollbar = workspace_list_has_scrollbar(app, ws_area);
++    let metrics = workspace_list_metrics_at(app, ws_area, has_scrollbar);
++    let body = workspace_list_body_rect(app, ws_area, has_scrollbar);
+     if body.width == 0 || body.height == 0 {
+         return (Vec::new(), Vec::new());
+     }
+@@ -870,7 +943,8 @@ pub(crate) fn compute_workspace_list_areas(
+                 let Some(ws) = app.workspaces.get(*ws_idx) else {
+                     continue;
+                 };
+-                let row_height = workspace_row_height_in_body(app, ws, *indented, body.height);
++                let row_height =
++                    workspace_row_height_in_body(app, *ws_idx, ws, *indented, body, entry_idx);
+                 let gap = workspace_entry_gap(app, &entries, entry_idx);
+                 if row_y.saturating_add(row_height) > body_bottom {
+                     break;
+@@ -1904,11 +1978,12 @@ fn render_workspace_list(
+             let buf = frame.buffer_mut();
+             let index_ink = if is_active { p.green } else { p.text };
+             buf.set_string(x + 1, row_y, index, Style::default().fg(index_ink));
+-            if previous {
+-                buf.set_string(x + 1, row_y + 1, "↩", number_style);
+-            }
+             let mut rest = display_label.as_str();
+             let height = if roomy { 2 } else { 1 };
++            if previous {
++                // Under the index on the detail row, not on a name continuation.
++                buf.set_string(x + 1, row_y + height, "↩", number_style);
++            }
+             for j in 0..height {
+                 let limit = w
+                     - indent
+@@ -4226,6 +4301,228 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         assert_ne!(display_width("9 "), display_width("10 "));
+     }
+ 
++    fn wrap_app(names: &[&str]) -> AppState {
++        let mut app = AppState::test_new();
++        app.dot_spaces = true;
++        app.dot_font = false;
++        app.workspaces = names
++            .iter()
++            .map(|name| {
++                let mut ws = Workspace::test_new(name);
++                ws.set_custom_name((*name).to_string());
++                ws
++            })
++            .collect();
++        app.sidebar_spaces.rows = vec![
++            vec![
++                crate::config::SpaceSidebarToken::StateIcon,
++                crate::config::SpaceSidebarToken::Workspace,
++            ],
++            vec![crate::config::SpaceSidebarToken::StateText],
++        ];
++        app.sidebar_spaces.row_gap = 0;
++        app.ensure_test_terminals();
++        app
++    }
++
++    fn card_heights(app: &AppState, area: Rect) -> Vec<u16> {
++        compute_workspace_list_areas(app, area)
++            .0
++            .iter()
++            .map(|c| c.rect.height)
++            .collect()
++    }
++
++    #[test]
++    fn worklog_name_keeps_the_elapsed_badge_on_a_name_line() {
++        let (elapsed, width) = ("01:42", 20);
++        let full = width - 2;
++        let last = full - (worklog_badge_width(elapsed, width) + 1);
++        for len in [last, last + 1, full, full + 1, full + last, full + last + 5] {
++            let name = "a".repeat(len);
++            let lines = worklog_name_lines(&name, elapsed, width);
++            if len <= last {
++                assert_eq!(lines, vec![name.clone()], "len {len}");
++                continue;
++            }
++            assert_eq!(lines.len(), 2, "len {len}");
++            assert!(!lines[1].is_empty(), "len {len}: 2行目が空");
++            assert!(display_width(&lines[0]) <= full, "len {len}");
++            assert!(display_width(&lines[1]) <= last, "len {len}");
++            if len <= full + last {
++                assert_eq!(lines.concat(), name, "len {len}: 省略なしなら連結が原文");
++            } else {
++                assert!(lines[1].ends_with('…'), "len {len}");
++            }
++        }
++        let wide = "日本語名".to_owned();
++        let lines = worklog_name_lines(&wide, elapsed, 16);
++        assert_eq!(lines, vec!["日".to_owned(), "本語名".to_owned()]);
++        // 全角 7 文字(幅 14 = full)は 1 行目に最大限詰め、残りを 2 行目へ省略なしで置く。
++        let lines = worklog_name_lines("日本語名の確認", elapsed, 16);
++        assert_eq!(lines, vec!["日本語名".to_owned(), "の確認".to_owned()]);
++        // 半角 14 文字でも 2 行目は last 幅(6)以内で、連結が原文に一致する。
++        let lines = worklog_name_lines("abcdefghijklmn", elapsed, 16);
++        assert_eq!(lines, vec!["abcdefgh".to_owned(), "ijklmn".to_owned()]);
++    }
++
++    #[test]
++    fn long_names_get_a_second_row_and_short_names_do_not() {
++        let app = wrap_app(&[
++            "short",
++            "HerdrのWSworklog表示改善",
++            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++        ]);
++        assert_eq!(card_heights(&app, Rect::new(0, 0, 27, 40)), vec![2, 3, 3]);
++    }
++
++    // 先頭 WS・dot_font なしの 1 行目の名前幅。番号列と状態アイコン分の 8 桁を引く。
++    fn first_line_limit(app: &AppState, area: Rect) -> usize {
++        let cards = compute_workspace_list_areas(app, area).0;
++        cards[0].rect.width as usize - 8
++    }
++
++    #[test]
++    fn name_wraps_exactly_when_it_exceeds_the_first_line_width() {
++        let probe = wrap_app(&["probe"]);
++        let area = Rect::new(0, 0, 27, 40);
++        let limit = first_line_limit(&probe, area);
++        let fits = "a".repeat(limit);
++        let over = "a".repeat(limit + 1);
++        let wide_fits = "あ".repeat(limit / 2);
++        let wide_over = "あ".repeat(limit / 2 + 1);
++        let app = wrap_app(&[&fits, &over, &wide_fits, &wide_over]);
++        // 4 件目までの番号はすべて 1 桁なので上限は変わらない(全角は 2 桁換算)。
++        let expected = if limit.is_multiple_of(2) {
++            vec![2, 3, 2, 3]
++        } else {
++            vec![2, 3, 2, 2]
++        };
++        assert_eq!(card_heights(&app, area), expected);
++    }
++
++    #[test]
++    fn scrollbar_column_is_counted_when_deciding_to_wrap() {
++        let area_loose = Rect::new(0, 0, 27, 80);
++        let limit = first_line_limit(&wrap_app(&["probe"]), area_loose);
++        let mut names: Vec<String> = (0..8).map(|i| format!("ws{i}")).collect();
++        names[3] = "a".repeat(limit);
++        let refs: Vec<&str> = names.iter().map(String::as_str).collect();
++        let mut app = wrap_app(&refs);
++        let tight = Rect::new(0, 0, 27, 10);
++        assert_eq!(
++            card_heights(&app, area_loose)[3],
++            2,
++            "バーなしでは上限ちょうどの名前が収まる"
++        );
++        assert!(should_show_scrollbar(workspace_list_scroll_metrics(
++            &app, tight
++        )));
++        app.workspace_scroll = 3;
++        let cards = compute_workspace_list_areas(&app, tight).0;
++        let wrapped = cards.iter().find(|c| c.ws_idx == 3).expect("card");
++        assert_eq!(wrapped.rect.height, 3, "バー 1 列分で上限が 1 桁減り折り返す");
++        app.workspace_scroll = workspace_list_bottom_start(&app, tight);
++        let cards = compute_workspace_list_areas(&app, tight).0;
++        let last = cards.last().expect("cards");
++        assert_eq!(last.ws_idx, 7, "折り返し後も最終 WS まで到達できる");
++        let body = workspace_list_body_rect(&app, tight, true);
++        assert!(last.rect.bottom() <= body.bottom());
++    }
++
++    #[test]
++    fn dot_font_previous_marker_stays_on_the_detail_row_of_a_wrapped_card() {
++        let name = "b".repeat(60);
++        let mut app = wrap_app(&["x", &name, "y"]);
++        app.dot_font = true;
++        app.active = Some(0);
++        app.previous_space = Some(app.workspaces[1].id.clone());
++        let area = Rect::new(0, 0, 27, 40);
++        let (cards, _) = compute_workspace_list_areas(&app, area);
++        app.view.workspace_card_areas = cards.clone();
++        let card = cards.iter().find(|c| c.ws_idx == 1).expect("card").clone();
++        assert_eq!(card.rect.height, 3);
++        let mut terminal = Terminal::new(TestBackend::new(27, 40)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(&app, &TerminalRuntimeRegistry::new(), frame, area, false)
++            })
++            .unwrap();
++        let buffer = terminal.backend().buffer();
++        let at = |dy: u16| buffer[(card.rect.x + 1, card.rect.y + dy)].symbol().to_owned();
++        assert_ne!(at(1), "↩", "継続行に戻りマークを置かない");
++        assert_eq!(at(2), "↩", "補足行のインデックス下に置く");
++    }
++
++    #[test]
++    fn card_heights_always_match_the_width_the_card_is_drawn_at() {
++        for count in 3..=6 {
++            let names: Vec<String> = (0..count).map(|i| format!("{i}{}", "c".repeat(30))).collect();
++            let refs: Vec<&str> = names.iter().map(String::as_str).collect();
++            let app = wrap_app(&refs);
++            for width in 16..=34 {
++                for height in 6..=30 {
++                    let area = Rect::new(0, 0, width, height);
++                    let cards = compute_workspace_list_areas(&app, area).0;
++                    if cards.last().is_some_and(|c| c.ws_idx + 1 < count) {
++                        assert!(
++                            workspace_list_scrollbar_rect(&app, area).is_some(),
++                            "count {count} area {width}x{height}: 隠れた WS があるのにバーが無い"
++                        );
++                    }
++                    for card in &cards {
++                        let ws = &app.workspaces[card.ws_idx];
++                        let probe = Rect::new(0, 0, card.rect.width, 40);
++                        let want = workspace_row_height_in_body(
++                            &app,
++                            card.ws_idx,
++                            ws,
++                            card.indented,
++                            probe,
++                            card.visible_position,
++                        );
++                        assert_eq!(
++                            card.rect.height, want,
++                            "count {count} area {width}x{height} card {}",
++                            card.ws_idx
++                        );
++                    }
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn wrapped_name_continues_under_the_first_line_and_ends_with_ellipsis() {
++        let name = "b".repeat(60);
++        let mut app = wrap_app(&["x", &name, "y"]);
++        let area = Rect::new(0, 0, 27, 40);
++        let (cards, _) = compute_workspace_list_areas(&app, area);
++        app.view.workspace_card_areas = cards.clone();
++        let card = cards.iter().find(|c| c.ws_idx == 1).expect("card").clone();
++        assert_eq!(card.rect.height, 3);
++        let limit = card.rect.width as usize - 8;
++        let mut terminal = Terminal::new(TestBackend::new(27, 40)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(&app, &TerminalRuntimeRegistry::new(), frame, area, false)
++            })
++            .unwrap();
++        let buffer = terminal.backend().buffer();
++        let row = |y: u16| -> String {
++            (card.rect.x..card.rect.right())
++                .map(|x| buffer[(x, y)].symbol())
++                .collect::<String>()
++        };
++        let first = row(card.rect.y);
++        let second = row(card.rect.y + 1);
++        assert!(first.contains(&"b".repeat(limit)), "{first}");
++        assert!(second.trim_end().ends_with('…'), "{second}");
++        let first_col = first.chars().position(|c| c == 'b').expect("first line name");
++        let second_col = second.chars().position(|c| c == 'b').expect("second line name");
++        assert_eq!(first_col, second_col, "2 行目は 1 行目の名前の先頭に揃う");
++    }
++
+     #[test]
+     fn parent_workspace_row_stays_clickable_when_grouped() {
+         let mut app = AppState::test_new();

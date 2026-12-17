@@ -32,6 +32,7 @@ let
   # を共有し、offにするとpaneは無確認・workspaceは常時確認になる。
   # cursor-agentの会話履歴はホストscrollbackにある。Alt+J/K/U/Dは pane scroll APIで
   # そのviewportを動かす(1行と1ページ)。Codexのwheel/Pageと、それ以外へのAlt透過は維持。
+  # sidebar-wrap-nameは長いWS名を最大2行に折り返す(スクロールバー列も加味して行数を決める)。
   # combined-frame-digestは個別機能ではなく、上記UIパッチ全部の合成描画を固定する
   # integration fixture。必ず最後に適用し、UIパッチを変えたらdigestを再生成する。
   # 並び順は開発branch v082-upgrade(専用worktreeで保持)のcommit順と一致させる。
@@ -58,6 +59,7 @@ let
     ./patches/herdr-dot-type.patch
     ./patches/herdr-worklog.patch
     ./patches/herdr-worklog-tabs.patch
+    ./patches/herdr-sidebar-wrap-name.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

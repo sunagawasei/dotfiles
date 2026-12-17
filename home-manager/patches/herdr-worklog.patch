@@ -103,10 +103,10 @@ index 546e46b6..d0fe92f4 100644
                          Some(msg) => LoopEvent::Api(Box::new(msg)),
                          None => LoopEvent::Timer,
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
-index 20938ed2..0cec7279 100644
+index 20938ed2..33262b02 100644
 --- a/src/ui/sidebar.rs
 +++ b/src/ui/sidebar.rs
-@@ -261,14 +261,28 @@ fn daily_root(app: &AppState) -> Option<usize> {
+@@ -261,12 +261,72 @@ fn daily_root(app: &AppState) -> Option<usize> {
      })
  }
  
@@ -115,18 +115,64 @@ index 20938ed2..0cec7279 100644
 -        5
 -    } else {
 -        0
++fn worklog_badge_width(elapsed: &str, width: usize) -> usize {
++    let n = elapsed.len().min(7);
++    n + 2 * usize::from(width >= n + 11)
++}
++
++// Task name lines (at most two). The elapsed badge sits at the right end of
++// the last line, so the last line has less room than the first.
++fn worklog_name_lines(project: &str, elapsed: &str, width: usize) -> Vec<String> {
++    let full = width.saturating_sub(2);
++    let last = full.saturating_sub(worklog_badge_width(elapsed, width) + 1);
++    if display_width(project) <= last {
++        return vec![project.to_owned()];
++    }
++    // Break by display width. A name that fits on the first line still needs a
++    // name line of its own for the badge: keep the longest tail that fits beside it.
++    let first_end = project
++        .char_indices()
++        .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > full)
++        .map_or(project.len(), |(k, _)| k);
++    if first_end < project.len() {
++        return vec![
++            project[..first_end].to_owned(),
++            truncate_end(&project[first_end..], last),
++        ];
+     }
++    let tail_start = project
++        .char_indices()
++        .map(|(k, _)| k)
++        .find(|&k| k > 0 && display_width(&project[k..]) <= last)
++        .unwrap_or_else(|| project.char_indices().next_back().map_or(0, |(k, _)| k));
++    vec![
++        project[..tail_start].to_owned(),
++        project[tail_start..].to_owned(),
++    ]
++}
++
++const WORKLOG_IDLE_LABEL: &str = "未計測";
++
++// Rows reserved below the workspace list: heading, task name lines, the
++// daily key hint, and one spacer row. Nothing is reserved when the worklog
++// CLI output is unavailable.
 +fn worklog_footer(app: &AppState, area: Rect) -> u16 {
-+    if !app.dot_spaces || area.width < 16 || area.height < 17 {
++    if !app.dot_spaces || area.height < 17 {
 +        return 0;
 +    }
-+    match &app.worklog {
-+        None => 0,
-+        Some(clock) if clock.active.is_none() => 2,
-+        Some(_) if daily_root(app).is_some() => 5,
-+        Some(_) => 4,
-     }
- }
- 
++    let Some(clock) = &app.worklog else {
++        return 0;
++    };
++    match &clock.active {
++        None if area.width >= 18 => 2,
++        Some((project, elapsed)) if area.width >= 16 => {
++            let lines = worklog_name_lines(project, elapsed, area.width as usize - 2).len();
++            2 + lines as u16 + u16::from(daily_root(app).is_some())
++        }
++        _ => 0,
++    }
++}
++
 +fn timed_space(app: &AppState, root: usize) -> Option<usize> {
 +    let (project, _) = app.worklog.as_ref()?.active.as_ref()?;
 +    let mut matches = app.workspaces.iter().enumerate().filter(|(i, w)| {
@@ -135,12 +181,10 @@ index 20938ed2..0cec7279 100644
 +    });
 +    let (index, _) = matches.next()?;
 +    matches.next().is_none().then_some(index)
-+}
-+
- fn daily_pinned(app: &AppState, body: Rect) -> bool {
-     body.height >= 9 && app.sidebar_spaces.row_gap < 3 && daily_root(app).is_some()
  }
-@@ -547,7 +561,7 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
+ 
+ fn daily_pinned(app: &AppState, body: Rect) -> bool {
+@@ -547,7 +607,7 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
      let footer_y = area.y + area.height.saturating_sub(1);
      let body_height = footer_y
          .saturating_sub(body_y)
@@ -149,7 +193,7 @@ index 20938ed2..0cec7279 100644
      let body_width = area.width.saturating_sub(u16::from(has_scrollbar));
      Rect::new(area.x, body_y, body_width, body_height)
  }
-@@ -975,13 +989,7 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
+@@ -975,13 +1035,7 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
          }
          if area.height >= 7
              && top + (order.len() as u16) < area.bottom() - 2
@@ -164,7 +208,7 @@ index 20938ed2..0cec7279 100644
          {
              buf.set_stringn(
                  area.x,
-@@ -1445,44 +1453,63 @@ fn render_workspace_list(
+@@ -1445,44 +1499,72 @@ fn render_workspace_list(
      };
  
      let root = daily_root(app);
@@ -191,12 +235,23 @@ index 20938ed2..0cec7279 100644
 -        let elapsed = get("elapsed");
 -        let time_width = display_width(elapsed).min(7);
 -        buf.set_stringn(
--            x,
++        let mut y = list_bottom;
++        buf.set_string(
+             x,
 -            list_bottom + 1,
 -            truncate_end(get("project"), width - time_width - 1),
 -            width - time_width - 1,
--            text,
--        );
++            y,
++            super::dot_text(
++                app,
++                if app.dot_font {
++                    "# WORKLOG"
++                } else {
++                    "✣ WORKLOG"
++                },
++            ),
+             text,
+         );
 -        buf.set_stringn(
 -            x + (width - time_width) as u16,
 -            list_bottom + 1,
@@ -209,58 +264,53 @@ index 20938ed2..0cec7279 100644
 -        let n = display_width(total).min(7);
 -        buf.set_stringn(x + (width - n) as u16, list_bottom + 2, total, n, text);
 -        buf.set_stringn(x, list_bottom + 3, "[prefix L] worklog", width, dim);
-+        let mut y = list_bottom;
++        let idle_width = display_width(WORKLOG_IDLE_LABEL);
++        let stripes_end = if clock.active.is_some() {
++            width
++        } else {
++            width - idle_width - 1
++        };
++        for j in 10..stripes_end {
++            let color = if j <= (width + 10) / 2 {
++                p.overlay0
++            } else {
++                p.surface_dim
++            };
++            buf.set_string(x + j as u16, y, "╱", Style::default().fg(color));
++        }
 +        if let Some((project, elapsed)) = &clock.active {
-+            buf.set_string(
-+                x,
-+                y,
-+                super::dot_text(
-+                    app,
-+                    if app.dot_font {
-+                        "# WORKLOG"
-+                    } else {
-+                        "✣ WORKLOG"
-+                    },
-+                ),
-+                text,
-+            );
-+            for j in 10..width {
-+                let color = if j <= (width + 10) / 2 {
-+                    p.overlay0
-+                } else {
-+                    p.surface_dim
-+                };
-+                buf.set_string(x + j as u16, y, "╱", Style::default().fg(color));
-+            }
 +            y += 1;
++            let lines = worklog_name_lines(project, elapsed, width);
++            for (k, line) in lines.iter().enumerate() {
++                if k == 0 {
++                    buf.set_string(x, y, "▶", Style::default().fg(p.green));
++                }
++                buf.set_stringn(x + 2, y, line, width - 2, text);
++                y += 1;
++            }
 +            let n = elapsed.len().min(7);
-+            buf.set_string(x, y, "▶", Style::default().fg(p.green));
-+            buf.set_stringn(
-+                x + 2,
-+                y,
-+                truncate_end(project, width - n - 3),
-+                width - n - 3,
-+                text,
-+            );
 +            buf.set_stringn(
 +                x + (width - n) as u16,
-+                y,
++                y - 1,
 +                elapsed,
 +                n,
 +                Style::default().fg(p.mauve),
 +            );
-+            y += 1;
 +            if root.is_some() {
-+                buf.set_stringn(x, y + 1, "[prefix L] worklog", width, dim);
++                buf.set_stringn(x, y, "[prefix L] worklog", width, dim);
 +            }
++        } else {
++            buf.set_string(
++                x + (width - idle_width) as u16,
++                y,
++                WORKLOG_IDLE_LABEL,
++                Style::default().fg(p.yellow),
++            );
 +        }
-+        let n = clock.today.len().min(7);
-+        buf.set_string(x, y, "TODAY", dim);
-+        buf.set_stringn(x + (width - n) as u16, y, &clock.today, n, text);
      }
      if app.dot_spaces && area.width >= 24 && area.height >= 2 {
          let count = format!("{:02}", app.workspaces.len());
-@@ -1683,7 +1710,7 @@ fn render_workspace_list(
+@@ -1683,7 +1765,7 @@ fn render_workspace_list(
                  } else {
                      "DAILY"
                  };
@@ -269,13 +319,12 @@ index 20938ed2..0cec7279 100644
                      "▶"
                  } else if previous {
                      "↩"
-@@ -3556,13 +3583,14 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3556,13 +3638,13 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
          for (i, ws) in app.workspaces.iter_mut().enumerate() {
              ws.id = format!("test{i}");
          }
 +        app.worklog = Some(crate::worklog::Clock {
 +            active: Some(("CCR".into(), "01:42".into())),
-+            today: "05:23".into(),
 +        });
          app.workspaces[2].metadata_tokens.patch(
              std::collections::HashMap::from([
@@ -287,34 +336,33 @@ index 20938ed2..0cec7279 100644
              ]),
              None,
              std::time::Instant::now(),
+@@ -3604,7 +3686,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                 .iter()
+                 .map(|c| c.symbol())
+                 .collect();
+-            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "5:23"] {
++            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42"] {
+                 assert!(content.contains(text), "{content}");
+             }
+         }
 diff --git a/src/worklog.rs b/src/worklog.rs
 new file mode 100644
-index 00000000..a32be168
+index 00000000..11a5370e
 --- /dev/null
 +++ b/src/worklog.rs
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,121 @@
 +use serde::Deserialize;
 +use std::time::Duration;
 +
 +#[derive(Default, Debug, Clone, PartialEq, Eq)]
 +pub struct Clock {
 +    pub active: Option<(String, String)>,
-+    pub today: String,
 +}
 +
-+#[derive(Deserialize)]
-+struct Status {
-+    status: Option<Session>,
-+    summaries: Vec<Summary>,
-+}
 +#[derive(Deserialize)]
 +struct Session {
 +    project: String,
 +    current_session_seconds: f64,
-+}
-+#[derive(Deserialize)]
-+struct Summary {
-+    total_seconds: f64,
 +}
 +
 +fn duration(seconds: f64) -> Option<String> {
@@ -325,28 +373,29 @@ index 00000000..a32be168
 +    Some(format!("{:02}:{:02}", minutes / 60, minutes % 60))
 +}
 +
++// `status` is `null` while nothing is being measured and an object while a
++// session runs. A missing key or a malformed body means the CLI output is not
++// trustworthy, so nothing is shown.
 +fn parse(data: &[u8]) -> Option<Clock> {
-+    let status: Status = serde_json::from_slice(data).ok()?;
-+    if status.status.is_none() && status.summaries.is_empty() {
-+        return None;
-+    }
-+    // The CLI already includes the running session in today's summaries.
-+    let today = duration(status.summaries.iter().map(|s| s.total_seconds).sum())?;
-+    let active = if let Some(s) = status.status {
-+        let project: String = s
-+            .project
-+            .chars()
-+            .filter(|c| !c.is_control())
-+            .take(128)
-+            .collect();
-+        if project.trim().is_empty() {
-+            return None;
++    let root: serde_json::Value = serde_json::from_slice(data).ok()?;
++    let active = match root.as_object()?.get("status")? {
++        serde_json::Value::Null => None,
++        status if status.is_object() => {
++            let s: Session = Session::deserialize(status).ok()?;
++            let project: String = s
++                .project
++                .chars()
++                .filter(|c| !c.is_control())
++                .take(128)
++                .collect();
++            if project.trim().is_empty() {
++                return None;
++            }
++            Some((project, duration(s.current_session_seconds)?))
 +        }
-+        Some((project, duration(s.current_session_seconds)?))
-+    } else {
-+        None
++        _ => return None,
 +    };
-+    Some(Clock { active, today })
++    Some(Clock { active })
 +}
 +
 +// Keep the same future across event-loop iterations, even during continuous PTY output.
@@ -376,4 +425,50 @@ index 00000000..a32be168
 +        return None;
 +    }
 +    parse(&out.stdout)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn running_session_is_active() {
++        let json = br#"{"status":{"project":"CCR","current_session_seconds":6120.5},"summaries":[]}"#;
++        assert_eq!(
++            parse(json),
++            Some(Clock {
++                active: Some(("CCR".into(), "01:42".into()))
++            })
++        );
++    }
++
++    #[test]
++    fn null_status_is_stopped_even_without_history() {
++        assert_eq!(
++            parse(br#"{"status":null,"summaries":[]}"#),
++            Some(Clock { active: None })
++        );
++        assert_eq!(
++            parse(br#"{"status":null,"summaries":[{"total_seconds":10.0}]}"#),
++            Some(Clock { active: None })
++        );
++    }
++
++    #[test]
++    fn untrustworthy_output_shows_nothing() {
++        for json in [
++            &br#"{"summaries":[]}"#[..],
++            br#"[]"#,
++            br#"not json"#,
++            br#"{"status":{"project":"","current_session_seconds":1.0}}"#,
++            br#"{"status":{"project":"CCR","current_session_seconds":-1.0}}"#,
++            br#"{"status":{"project":"CCR"}}"#,
++            br#"{"status":"running"}"#,
++            br#"{"status":["CCR",60.0]}"#,
++            br#"{"status":42}"#,
++            br#"{"status":true}"#,
++        ] {
++            assert_eq!(parse(json), None, "{}", String::from_utf8_lossy(json));
++        }
++    }
 +}
