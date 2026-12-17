@@ -1,8 +1,8 @@
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
-index 33262b02..5d86a444 100644
+index 8515f23c..f619af42 100644
 --- a/src/ui/sidebar.rs
 +++ b/src/ui/sidebar.rs
-@@ -1509,6 +1509,7 @@ fn render_workspace_list(
+@@ -1556,6 +1556,7 @@ fn render_workspace_list(
          let dim = Style::default().fg(p.overlay0);
          let text = Style::default().fg(p.text);
          let mut y = list_bottom;
@@ -10,7 +10,7 @@ index 33262b02..5d86a444 100644
          buf.set_string(
              x,
              y,
-@@ -1520,21 +1521,28 @@ fn render_workspace_list(
+@@ -1567,21 +1568,28 @@ fn render_workspace_list(
                      "✣ WORKLOG"
                  },
              ),
@@ -48,7 +48,7 @@ index 33262b02..5d86a444 100644
          }
          if let Some((project, elapsed)) = &clock.active {
              y += 1;
-@@ -1543,16 +1551,27 @@ fn render_workspace_list(
+@@ -1590,16 +1598,27 @@ fn render_workspace_list(
                  if k == 0 {
                      buf.set_string(x, y, "▶", Style::default().fg(p.green));
                  }
@@ -81,7 +81,7 @@ index 33262b02..5d86a444 100644
              );
              if root.is_some() {
                  buf.set_stringn(x, y, "[prefix L] worklog", width, dim);
-@@ -1562,7 +1581,7 @@ fn render_workspace_list(
+@@ -1609,7 +1628,7 @@ fn render_workspace_list(
                  x + (width - idle_width) as u16,
                  y,
                  WORKLOG_IDLE_LABEL,
@@ -90,7 +90,7 @@ index 33262b02..5d86a444 100644
              );
          }
      }
-@@ -2163,63 +2182,6 @@ fn render_workspace_list(
+@@ -2210,63 +2229,6 @@ fn render_workspace_list(
                  );
              }
          }
@@ -154,7 +154,7 @@ index 33262b02..5d86a444 100644
          let size = (end.saturating_sub(start)).min((area.width - 2) / 2).min(9);
          if app.dot_font && size >= 6 {
              let left = area.x + (area.width - 12) / 2;
-@@ -3739,10 +3701,10 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3786,10 +3748,10 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
                  if h == 35 {
                      if font {
                          assert!(lines[0].contains(&crate::ui::dot_text(&app.state, "# SPACES")));

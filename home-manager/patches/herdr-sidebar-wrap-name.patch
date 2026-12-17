@@ -1,8 +1,8 @@
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
-index 5d86a444..05d292e5 100644
+index f619af42..c56a4762 100644
 --- a/src/ui/sidebar.rs
 +++ b/src/ui/sidebar.rs
-@@ -333,12 +333,49 @@ fn daily_pinned(app: &AppState, body: Rect) -> bool {
+@@ -380,12 +380,49 @@ fn daily_pinned(app: &AppState, body: Rect) -> bool {
      body.height >= 9 && app.sidebar_spaces.row_gap < 3 && daily_root(app).is_some()
  }
  
@@ -53,7 +53,7 @@ index 5d86a444..05d292e5 100644
      if app.dot_spaces {
          let meta = workspace.metadata_tokens.values();
          if meta.contains_key("daily") {
-@@ -349,7 +386,11 @@ fn workspace_row_height_in_body(
+@@ -396,7 +433,11 @@ fn workspace_row_height_in_body(
          }
      }
      let base = workspace_row_height(app, workspace, indented);
@@ -66,7 +66,7 @@ index 5d86a444..05d292e5 100644
          base.saturating_add(1).min(body_height)
      } else {
          base.min(body_height)
-@@ -612,8 +653,13 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
+@@ -659,8 +700,13 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
      Rect::new(area.x, body_y, body_width, body_height)
  }
  
@@ -82,7 +82,7 @@ index 5d86a444..05d292e5 100644
      if body.width == 0 || body.height == 0 {
          return 0;
      }
-@@ -635,7 +681,7 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
+@@ -682,7 +728,7 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
                      continue;
                  };
                  (
@@ -91,7 +91,7 @@ index 5d86a444..05d292e5 100644
                      workspace_entry_gap(app, &entries, entry_idx),
                  )
              }
-@@ -650,8 +696,19 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
+@@ -697,8 +743,19 @@ fn workspace_list_visible_count(app: &AppState, area: Rect, scroll: usize) -> us
      visible
  }
  
@@ -112,7 +112,7 @@ index 5d86a444..05d292e5 100644
      let entries = workspace_list_entries(app);
      let mut used_rows = 0u16;
      let mut start = entries.len();
-@@ -668,8 +725,9 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+@@ -715,8 +772,9 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
              continue;
          };
          let gap = workspace_entry_gap(app, &entries, entry_idx);
@@ -124,7 +124,7 @@ index 5d86a444..05d292e5 100644
          if used_rows.saturating_add(needed) > body.height {
              break;
          }
-@@ -681,13 +739,14 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
+@@ -728,13 +786,14 @@ fn workspace_list_bottom_start(app: &AppState, area: Rect) -> usize {
          .saturating_sub(usize::from(pin))
  }
  
@@ -142,7 +142,7 @@ index 5d86a444..05d292e5 100644
  
      crate::pane::ScrollMetrics {
          offset_from_bottom: max_scroll.saturating_sub(scroll),
-@@ -696,6 +755,17 @@ pub(crate) fn workspace_list_scroll_metrics(
+@@ -743,6 +802,17 @@ pub(crate) fn workspace_list_scroll_metrics(
      }
  }
  
@@ -160,7 +160,7 @@ index 5d86a444..05d292e5 100644
  pub(crate) fn workspace_list_scrollbar_rect(app: &AppState, area: Rect) -> Option<Rect> {
      let metrics = workspace_list_scroll_metrics(app, area);
      let body = workspace_list_body_rect(app, area, true);
-@@ -840,8 +910,11 @@ pub(crate) fn compute_workspace_list_areas(
+@@ -887,8 +957,11 @@ pub(crate) fn compute_workspace_list_areas(
          return (Vec::new(), Vec::new());
      }
  
@@ -174,7 +174,7 @@ index 5d86a444..05d292e5 100644
      if body.width == 0 || body.height == 0 {
          return (Vec::new(), Vec::new());
      }
-@@ -870,7 +943,8 @@ pub(crate) fn compute_workspace_list_areas(
+@@ -917,7 +990,8 @@ pub(crate) fn compute_workspace_list_areas(
                  let Some(ws) = app.workspaces.get(*ws_idx) else {
                      continue;
                  };
@@ -184,7 +184,7 @@ index 5d86a444..05d292e5 100644
                  let gap = workspace_entry_gap(app, &entries, entry_idx);
                  if row_y.saturating_add(row_height) > body_bottom {
                      break;
-@@ -1524,8 +1598,17 @@ fn render_workspace_list(
+@@ -1571,8 +1645,17 @@ fn render_workspace_list(
              Style::default().fg(if active { p.green } else { p.overlay0 }),
          );
          let idle_width = display_width(WORKLOG_IDLE_LABEL);
@@ -203,7 +203,7 @@ index 5d86a444..05d292e5 100644
          } else {
              width.saturating_sub(10 + idle_width + 1)
          };
-@@ -1544,6 +1627,14 @@ fn render_workspace_list(
+@@ -1591,6 +1674,14 @@ fn render_workspace_list(
                  ink,
              );
          }
@@ -218,7 +218,7 @@ index 5d86a444..05d292e5 100644
          if let Some((project, elapsed)) = &clock.active {
              y += 1;
              let lines = worklog_name_lines(project, elapsed, width);
-@@ -1904,11 +1995,12 @@ fn render_workspace_list(
+@@ -1951,11 +2042,12 @@ fn render_workspace_list(
              let buf = frame.buffer_mut();
              let index_ink = if is_active { p.green } else { p.text };
              buf.set_string(x + 1, row_y, index, Style::default().fg(index_ink));
@@ -234,7 +234,7 @@ index 5d86a444..05d292e5 100644
              for j in 0..height {
                  let limit = w
                      - indent
-@@ -3602,6 +3694,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3649,6 +3741,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
          }
          app.worklog = Some(crate::worklog::Clock {
              active: Some(("CCR".into(), "01:42".into())),
@@ -242,7 +242,7 @@ index 5d86a444..05d292e5 100644
          });
          app.workspaces[2].metadata_tokens.patch(
              std::collections::HashMap::from([
-@@ -3648,7 +3741,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3695,7 +3788,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
                  .iter()
                  .map(|c| c.symbol())
                  .collect();
@@ -251,7 +251,7 @@ index 5d86a444..05d292e5 100644
                  assert!(content.contains(text), "{content}");
              }
          }
-@@ -4226,6 +4319,228 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -4273,6 +4366,252 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
          assert_ne!(display_width("9 "), display_width("10 "));
      }
  
@@ -311,13 +311,37 @@ index 5d86a444..05d292e5 100644
 +        }
 +        let wide = "日本語名".to_owned();
 +        let lines = worklog_name_lines(&wide, elapsed, 16);
-+        assert_eq!(lines, vec!["日".to_owned(), "本語名".to_owned()]);
++        assert_eq!(lines, vec!["日本".to_owned(), "語名".to_owned()]);
 +        // 全角 7 文字(幅 14 = full)は 1 行目に最大限詰め、残りを 2 行目へ省略なしで置く。
 +        let lines = worklog_name_lines("日本語名の確認", elapsed, 16);
 +        assert_eq!(lines, vec!["日本語名".to_owned(), "の確認".to_owned()]);
 +        // 半角 14 文字でも 2 行目は last 幅(6)以内で、連結が原文に一致する。
 +        let lines = worklog_name_lines("abcdefghijklmn", elapsed, 16);
 +        assert_eq!(lines, vec!["abcdefgh".to_owned(), "ijklmn".to_owned()]);
++    }
++
++    #[test]
++    fn worklog_name_breaks_avoid_line_start_prohibited_characters() {
++        let elapsed = "00:00";
++        // 1 行目に収まる名前でも「ッ」「ー」で 2 行目を始めず、両行を均等に分ける。
++        let lines = worklog_name_lines("PHPアップデート対応", elapsed, 25);
++        assert_eq!(lines, vec!["PHPアップ".to_owned(), "デート対応".to_owned()]);
++        // 空白と英数字・日本語の境目を優先し、空白は行頭・行末へ残さない。
++        let lines = worklog_name_lines("Terraform 移行作業", elapsed, 25);
++        assert_eq!(lines, vec!["Terraform".to_owned(), "移行作業".to_owned()]);
++        let lines = worklog_name_lines("ReviewレビューAAAAA", elapsed, 25);
++        assert_eq!(lines, vec!["Review".to_owned(), "レビューAAAAA".to_owned()]);
++        // 2 行に収まらない名前も、2 行目を禁則文字で始めない。
++        let lines = worklog_name_lines(
++            "あいうえおかきくけこさしすせそたちつてとなにぬねの",
++            elapsed,
++            12,
++        );
++        for l in &lines {
++            assert!(!l.starts_with(|c| NO_LINE_START.contains(c)), "{l}");
++        }
++        let lines = worklog_name_lines("あいうえおかきくけこさしー", elapsed, 12);
++        assert!(!lines[1].starts_with('ー'), "{lines:?}");
 +    }
 +
 +    #[test]

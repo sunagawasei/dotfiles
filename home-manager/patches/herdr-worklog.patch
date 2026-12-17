@@ -103,10 +103,10 @@ index 546e46b6..d0fe92f4 100644
                          Some(msg) => LoopEvent::Api(Box::new(msg)),
                          None => LoopEvent::Timer,
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
-index 20938ed2..33262b02 100644
+index 20938ed2..8515f23c 100644
 --- a/src/ui/sidebar.rs
 +++ b/src/ui/sidebar.rs
-@@ -261,12 +261,72 @@ fn daily_root(app: &AppState) -> Option<usize> {
+@@ -261,12 +261,119 @@ fn daily_root(app: &AppState) -> Option<usize> {
      })
  }
  
@@ -120,6 +120,28 @@ index 20938ed2..33262b02 100644
 +    n + 2 * usize::from(width >= n + 11)
 +}
 +
++// Characters that must not begin or end a line (Japanese line-breaking rules).
++const NO_LINE_START: &str = "、。，．・：；？！ー々ゝゞヽヾぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ）」』】〕〉》,.:;?!)]}";
++const NO_LINE_END: &str = "（「『【〔〈《([{";
++
++fn breaks_kinsoku(text: &str, k: usize) -> bool {
++    let next = text[k..].chars().next();
++    let prev = text[..k].chars().next_back();
++    next.is_some_and(|c| NO_LINE_START.contains(c)) || prev.is_some_and(|c| NO_LINE_END.contains(c))
++}
++
++// A break between words: at a space, after a separator, or between ASCII and
++// non-ASCII text.
++fn natural_break(text: &str, k: usize) -> bool {
++    let (Some(prev), Some(next)) = (text[..k].chars().next_back(), text[k..].chars().next()) else {
++        return false;
++    };
++    prev.is_whitespace()
++        || next.is_whitespace()
++        || "-_/.".contains(prev)
++        || prev.is_ascii() != next.is_ascii()
++}
++
 +// Task name lines (at most two). The elapsed badge sits at the right end of
 +// the last line, so the last line has less room than the first.
 +fn worklog_name_lines(project: &str, elapsed: &str, width: usize) -> Vec<String> {
@@ -128,26 +150,51 @@ index 20938ed2..33262b02 100644
 +    if display_width(project) <= last {
 +        return vec![project.to_owned()];
 +    }
-+    // Break by display width. A name that fits on the first line still needs a
-+    // name line of its own for the badge: keep the longest tail that fits beside it.
-+    let first_end = project
++    let mut first_end = project
 +        .char_indices()
 +        .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > full)
 +        .map_or(project.len(), |(k, _)| k);
 +    if first_end < project.len() {
++        // The name overflows two lines: fill the first, and step back over
++        // characters that may not start the second line.
++        while first_end > 0 && breaks_kinsoku(project, first_end) {
++            first_end = project[..first_end]
++                .char_indices()
++                .next_back()
++                .map_or(0, |(k, _)| k);
++        }
++        if first_end == 0 {
++            first_end = project
++                .char_indices()
++                .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > full)
++                .map_or(project.len(), |(k, _)| k);
++        }
 +        return vec![
-+            project[..first_end].to_owned(),
-+            truncate_end(&project[first_end..], last),
++            project[..first_end].trim_end().to_owned(),
++            truncate_end(project[first_end..].trim_start(), last),
 +        ];
      }
-+    let tail_start = project
++    // The name fits the first line but its badge needs a line of its own.
++    // Pick the break that avoids kinsoku violations, prefers word boundaries,
++    // then balances the two lines.
++    let best = project
 +        .char_indices()
 +        .map(|(k, _)| k)
-+        .find(|&k| k > 0 && display_width(&project[k..]) <= last)
-+        .unwrap_or_else(|| project.char_indices().next_back().map_or(0, |(k, _)| k));
++        .filter(|&k| k > 0)
++        .filter(|&k| display_width(project[k..].trim_start()) <= last)
++        .min_by_key(|&k| {
++            let head = display_width(project[..k].trim_end());
++            let tail = display_width(project[k..].trim_start());
++            (
++                breaks_kinsoku(project, k),
++                !natural_break(project, k),
++                head.abs_diff(tail),
++            )
++        });
++    let k = best.unwrap_or_else(|| project.char_indices().next_back().map_or(0, |(k, _)| k));
 +    vec![
-+        project[..tail_start].to_owned(),
-+        project[tail_start..].to_owned(),
++        project[..k].trim_end().to_owned(),
++        project[k..].trim_start().to_owned(),
 +    ]
 +}
 +
@@ -184,7 +231,7 @@ index 20938ed2..33262b02 100644
  }
  
  fn daily_pinned(app: &AppState, body: Rect) -> bool {
-@@ -547,7 +607,7 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
+@@ -547,7 +654,7 @@ pub(crate) fn workspace_list_body_rect(app: &AppState, area: Rect, has_scrollbar
      let footer_y = area.y + area.height.saturating_sub(1);
      let body_height = footer_y
          .saturating_sub(body_y)
@@ -193,7 +240,7 @@ index 20938ed2..33262b02 100644
      let body_width = area.width.saturating_sub(u16::from(has_scrollbar));
      Rect::new(area.x, body_y, body_width, body_height)
  }
-@@ -975,13 +1035,7 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
+@@ -975,13 +1082,7 @@ pub(super) fn render_sidebar_collapsed(app: &AppState, frame: &mut Frame, area:
          }
          if area.height >= 7
              && top + (order.len() as u16) < area.bottom() - 2
@@ -208,7 +255,7 @@ index 20938ed2..33262b02 100644
          {
              buf.set_stringn(
                  area.x,
-@@ -1445,44 +1499,72 @@ fn render_workspace_list(
+@@ -1445,44 +1546,72 @@ fn render_workspace_list(
      };
  
      let root = daily_root(app);
@@ -310,7 +357,7 @@ index 20938ed2..33262b02 100644
      }
      if app.dot_spaces && area.width >= 24 && area.height >= 2 {
          let count = format!("{:02}", app.workspaces.len());
-@@ -1683,7 +1765,7 @@ fn render_workspace_list(
+@@ -1683,7 +1812,7 @@ fn render_workspace_list(
                  } else {
                      "DAILY"
                  };
@@ -319,7 +366,7 @@ index 20938ed2..33262b02 100644
                      "▶"
                  } else if previous {
                      "↩"
-@@ -3556,13 +3638,13 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3556,13 +3685,13 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
          for (i, ws) in app.workspaces.iter_mut().enumerate() {
              ws.id = format!("test{i}");
          }
@@ -336,7 +383,7 @@ index 20938ed2..33262b02 100644
              ]),
              None,
              std::time::Instant::now(),
-@@ -3604,7 +3686,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+@@ -3604,7 +3733,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
                  .iter()
                  .map(|c| c.symbol())
                  .collect();

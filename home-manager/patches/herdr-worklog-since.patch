@@ -1,0 +1,164 @@
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index c56a4762..79610c84 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -344,6 +344,16 @@ fn worklog_name_lines(project: &str, elapsed: &str, width: usize) -> Vec<String>
+     ]
+ }
+ 
++// Start time and elapsed minutes under the task name. The label is dropped
++// when the row is too narrow for it.
++fn worklog_since_line(start: &str, minutes: u64, width: usize) -> String {
++    let long = format!("{start}〜 経過 {minutes}分");
++    if display_width(&long) <= width {
++        return long;
++    }
++    truncate_end(&format!("{start}〜 {minutes}分"), width)
++}
++
+ const WORKLOG_IDLE_LABEL: &str = "未計測";
+ 
+ // Rows reserved below the workspace list: heading, task name lines, the
+@@ -360,7 +370,9 @@ fn worklog_footer(app: &AppState, area: Rect) -> u16 {
+         None if area.width >= 18 => 2,
+         Some((project, elapsed)) if area.width >= 16 => {
+             let lines = worklog_name_lines(project, elapsed, area.width as usize - 2).len();
+-            2 + lines as u16 + u16::from(daily_root(app).is_some())
++            2 + lines as u16
++                + u16::from(clock.since.is_some())
++                + u16::from(daily_root(app).is_some())
+         }
+         _ => 0,
+     }
+@@ -1711,6 +1723,16 @@ fn render_workspace_list(
+                     .bg(p.accent)
+                     .add_modifier(Modifier::BOLD),
+             );
++            if let Some((start, minutes)) = &clock.since {
++                buf.set_stringn(
++                    x + 2,
++                    y,
++                    worklog_since_line(start, *minutes, width - 2),
++                    width - 2,
++                    dim,
++                );
++                y += 1;
++            }
+             if root.is_some() {
+                 buf.set_stringn(x, y, "[prefix L] worklog", width, dim);
+             }
+@@ -3742,6 +3764,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         app.worklog = Some(crate::worklog::Clock {
+             active: Some(("CCR".into(), "01:42".into())),
+             tag: Some("others".into()),
++            since: Some(("14:05".into(), 102)),
+         });
+         app.workspaces[2].metadata_tokens.patch(
+             std::collections::HashMap::from([
+@@ -3788,7 +3811,16 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                 .iter()
+                 .map(|c| c.symbol())
+                 .collect();
+-            for text in ["DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "others"] {
++            for text in [
++                "DAILY",
++                "08 tasks",
++                "WORKLOG",
++                "CCR",
++                "1:42",
++                "others",
++                "14:05",
++                "102分",
++            ] {
+                 assert!(content.contains(text), "{content}");
+             }
+         }
+@@ -4431,6 +4463,13 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         assert_eq!(lines, vec!["abcdefgh".to_owned(), "ijklmn".to_owned()]);
+     }
+ 
++    #[test]
++    fn worklog_since_line_drops_its_label_on_narrow_rows() {
++        assert_eq!(worklog_since_line("14:05", 42, 20), "14:05〜 経過 42分");
++        assert_eq!(worklog_since_line("14:05", 102, 14), "14:05〜 102分");
++        assert_eq!(worklog_since_line("14:05", 102, 8), "14:05〜…");
++    }
++
+     #[test]
+     fn worklog_name_breaks_avoid_line_start_prohibited_characters() {
+         let elapsed = "00:00";
+diff --git a/src/worklog.rs b/src/worklog.rs
+index 4804c98e..94354485 100644
+--- a/src/worklog.rs
++++ b/src/worklog.rs
+@@ -5,6 +5,8 @@ use std::time::Duration;
+ pub struct Clock {
+     pub active: Option<(String, String)>,
+     pub tag: Option<String>,
++    /// Local start time ("HH:MM") and elapsed whole minutes of the running session.
++    pub since: Option<(String, u64)>,
+ }
+ 
+ #[derive(Deserialize)]
+@@ -13,6 +15,18 @@ struct Session {
+     current_session_seconds: f64,
+     #[serde(default)]
+     tag_name: Option<String>,
++    #[serde(default)]
++    start_time: Option<String>,
++}
++
++// "HH:MM" of an RFC3339 timestamp, as written by the CLI in local time.
++fn start_clock(timestamp: &str) -> Option<String> {
++    let b = timestamp.as_bytes();
++    let digits = [11, 12, 14, 15]
++        .iter()
++        .all(|&i| b.get(i).is_some_and(u8::is_ascii_digit));
++    (b.len() >= 16 && b[10] == b'T' && b[13] == b':' && digits)
++        .then(|| timestamp[11..16].to_owned())
+ }
+ 
+ fn duration(seconds: f64) -> Option<String> {
+@@ -29,6 +43,7 @@ fn duration(seconds: f64) -> Option<String> {
+ fn parse(data: &[u8]) -> Option<Clock> {
+     let root: serde_json::Value = serde_json::from_slice(data).ok()?;
+     let mut tag = None;
++    let mut since = None;
+     let active = match root.as_object()?.get("status")? {
+         serde_json::Value::Null => None,
+         status if status.is_object() => {
+@@ -46,11 +61,17 @@ fn parse(data: &[u8]) -> Option<Clock> {
+                 .tag_name
+                 .map(|t| t.chars().filter(|c| !c.is_control()).take(32).collect())
+                 .filter(|t: &String| !t.trim().is_empty());
+-            Some((project, duration(s.current_session_seconds)?))
++            let elapsed = duration(s.current_session_seconds)?;
++            since = s
++                .start_time
++                .as_deref()
++                .and_then(start_clock)
++                .map(|start| (start, s.current_session_seconds as u64 / 60));
++            Some((project, elapsed))
+         }
+         _ => return None,
+     };
+-    Some(Clock { active, tag })
++    Some(Clock { active, tag, since })
+ }
+ 
+ // Keep the same future across event-loop iterations, even during continuous PTY output.
+@@ -88,12 +109,13 @@ mod tests {
+ 
+     #[test]
+     fn running_session_is_active() {
+-        let json = br#"{"status":{"project":"CCR","tag_name":"others","current_session_seconds":6120.5},"summaries":[]}"#;
++        let json = br#"{"status":{"project":"CCR","tag_name":"others","start_time":"2026-12-17T14:05:09+09:00","current_session_seconds":6120.5},"summaries":[]}"#;
+         assert_eq!(
+             parse(json),
+             Some(Clock {
+                 active: Some(("CCR".into(), "01:42".into())),
+                 tag: Some("others".into()),
++                since: Some(("14:05".into(), 102)),
+             })
+         );
+     }
