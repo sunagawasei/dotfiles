@@ -24,6 +24,12 @@ dotfiles 自体は `AGENTS.md → CLAUDE.md` でプロジェクト規約を共�
 
 規約は各 CLI の入口から既存の正本を参照する。CLAUDE.md 内の Claude Code 専用の委譲や、Codex の AGENTS.md 内の固有設定まで他ツールに適用しない。リンクの存在、スキル候補への表示、実際の読み込みは別々に確認する。
 
+### Cursor Agent の Nix 版と自動更新
+
+この Mac では `~/.local/bin/agent` と `~/.local/bin/cursor-agent` のリンク先を `/etc/profiles/per-user/$(id -un)/bin/cursor-agent` に揃える。両コマンドの `realpath` が同じ Nix ストアの実行ファイルを指すことを確認する。リンクは Git 管理外。
+
+CLI の自動更新で公式版が再インストールされるのを防ぐため、`cursor-agent set-channel static` で更新を Nix に一本化する。設定は `CURSOR_CONFIG_DIR`、`$XDG_CONFIG_HOME/cursor`、`~/.cursor` の優先順で選ばれたディレクトリの `cli-config.json` に保存される。シェルと GUI で設定先が異なる場合は、それぞれで `channel` が `static` になっていることを確認する。
+
 ### Cursor Agent の agmsg
 
 共有の `~/.agents/skills/agmsg/SKILL.md` は Codex 用のため、Cursor 用の手順は agmsg のインストール時と更新時に次の Bash コマンドで生成する。
