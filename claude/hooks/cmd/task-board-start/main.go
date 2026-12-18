@@ -7,6 +7,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -19,6 +20,10 @@ var ranBoard = regexp.MustCompile(`task-board\s+(init|add|set|connect|attach)\b|
 
 const reminder = "作業の依頼なら、本作業に入る前に task-board スキルを呼び、タスク一覧を表示する(単発の作業でも省かない)。" +
 	"質問や雑談だけで作業の依頼でなければ省略してよい。一度呼んだ後は再実行しない。"
+
+// paneNote is added inside Herdr so the model connects the list to the pane
+// instead of settling for a list in the conversation.
+const paneNote = "Herdr 内の作業ペインは %q。会話内の一覧だけで済ませず、一覧を作ってこのペインへ接続し、表示を読み戻して確認する。"
 
 type hookInput struct {
 	Event          string `json:"hook_event_name"`
@@ -117,6 +122,9 @@ func run(in io.Reader, out io.Writer) {
 	var o output
 	o.HookSpecificOutput.HookEventName = "UserPromptSubmit"
 	o.HookSpecificOutput.AdditionalContext = reminder
+	if pane := os.Getenv("HERDR_PANE_ID"); pane != "" {
+		o.HookSpecificOutput.AdditionalContext += fmt.Sprintf(paneNote, pane)
+	}
 	_ = json.NewEncoder(out).Encode(o)
 }
 

@@ -38,6 +38,18 @@ const (
 )
 
 func TestReminder(t *testing.T) {
+	t.Run("Herdr 内では作業ペイン ID を添える", func(t *testing.T) {
+		t.Setenv("HERDR_PANE_ID", "w1:p9")
+		if got := call(t, "UserPromptSubmit", "直して", ""); !strings.Contains(got, `作業ペインは \"w1:p9\"`) {
+			t.Errorf("no pane note: %s", got)
+		}
+	})
+	t.Run("Herdr 外ではペインの案内を付けない", func(t *testing.T) {
+		t.Setenv("HERDR_PANE_ID", "")
+		if got := call(t, "UserPromptSubmit", "直して", ""); strings.Contains(got, "作業ペイン") {
+			t.Errorf("pane note outside Herdr: %s", got)
+		}
+	})
 	t.Run("transcript が無ければ注入する", func(t *testing.T) {
 		if got := call(t, "UserPromptSubmit", "直して", ""); !strings.Contains(got, "task-board スキルを呼び") {
 			t.Errorf("no reminder: %s", got)
