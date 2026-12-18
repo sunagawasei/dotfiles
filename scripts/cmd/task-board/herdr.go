@@ -317,7 +317,7 @@ func (h herdr) start(pane, mode, owner string) error {
 	}
 	log := filepath.Join(h.state, pane+".log")
 	cmd := "exec env " + shellQuote("HERDR_SOCKET_PATH="+h.socket) + " " + shellQuote("TASK_BOARD_STATE_DIR="+h.state) +
-		" " + shellQuote("HERDR_DOT_FONT="+os.Getenv("HERDR_DOT_FONT")) + " " + shellQuote(bin) + " " + mode + " --pane " + shellQuote(owner) + " 2>" + shellQuote(log)
+		" " + shellQuote(bin) + " " + mode + " --pane " + shellQuote(owner) + " 2>" + shellQuote(log)
 	_, err = h.command("pane", "run", pane, cmd)
 	return err
 }
@@ -366,15 +366,8 @@ func attach(path, owner string, wanted int) error {
 	if err != nil {
 		return err
 	}
-	// A still-running strip may use the previous header after a deployment.
-	if out, err := h.command("pane", "read", "--source", "visible", strip.ID); err == nil && hasSummary(string(out)) {
-		return nil
-	}
-	match := " tasks ("
-	if os.Getenv("HERDR_DOT_FONT") == "1" {
-		match = dotTasks
-	}
-	if _, err := h.command("pane", "wait-output", strip.ID, "--match", match, "--source", "visible", "--timeout", "3500"); err != nil {
+	// The target pane inherits its font setting from Herdr, independently of the caller.
+	if _, err := h.command("pane", "wait-output", strip.ID, "--regex", ` tasks [(]|`+dotTasks+` `, "--source", "visible", "--timeout", "3500"); err != nil {
 		if log, readErr := os.ReadFile(filepath.Join(h.state, strip.ID+".log")); readErr == nil && len(log) != 0 {
 			return fmt.Errorf("start task board: %s", bytes.TrimSpace(log))
 		}
