@@ -18,7 +18,7 @@ description: Show a task list by default from the start of work in every project
 
 ## 一覧を特定する
 
-業務管理の一日単位のセッションでは、`work-management/.claude/tasks/` にその日の一覧を用意し、管理元の作業ペインに接続する。既に接続した当日の一覧を優先し、handoff 先の別作業の一覧と混ぜない。概要ペインが DAILY の残件数を更新するため、作業中は開いたままにする。Herdr は概要ペインとは独立して `worklog status --json` から計測状況を表示する。計測の変更は管理元の worklog 手順に従う。
+業務管理の一日単位のセッションでは、`work-management/.claude/tasks/` にその日の一覧を用意し、管理元の作業ペインに接続する。既に接続した当日の一覧を優先し、handoff 先の別作業の一覧と混ぜない。概要ペインが日次 WS の残件数を更新するため、作業中は開いたままにする。Herdr は概要ペインとは独立して `worklog status --json` から計測状況を表示する。計測の変更は管理元の worklog 手順に従う。
 
 1. 依頼で指定された一覧を優先する。Herdr の作業ペインとサーバーを特定し、`herdr pane get "$owner"` とレイアウトで作業内容を照合する。環境に `HERDR_ACTIVE_PANE_ID` と `HERDR_PANE_ID` がなく `run this from a Herdr pane` が出た場合も、Herdr スキルで実際の作業ペインを特定する。フォーカスだけで推測しない。特定できなければ一覧の記録だけ進め、未接続と報告する。
 2. `task-board visible --pane "$owner"` で接続先を確認する。同じ作業なら引き継ぎ、別作業なら切り替えの明示依頼がない限り保持する。概要が閉じている場合も全件タブが残り得る。通信エラーを未接続と扱わない。
