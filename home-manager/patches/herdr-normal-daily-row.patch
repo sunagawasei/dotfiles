@@ -1,0 +1,151 @@
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 220288d1..30d925f1 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -427,9 +427,6 @@ fn workspace_row_height_in_body(
+     let body_height = body.height;
+     if app.dot_spaces {
+         let meta = workspace.metadata_tokens.values();
+-        if meta.contains_key("daily") {
+-            return 3.min(body_height);
+-        }
+         if meta.contains_key("parentws") && daily_root(app).is_some() {
+             return 2.min(body_height);
+         }
+@@ -763,7 +760,10 @@ fn workspace_list_bottom_start_at(app: &AppState, area: Rect, has_scrollbar: boo
+     let mut start = entries.len();
+     let pin = daily_pinned(app, body);
+     if pin {
+-        used_rows = 3 + workspace_entry_gap(app, &entries, 0);
++        let WorkspaceListEntry::Workspace { ws_idx, indented } = entries[0];
++        used_rows = workspace_row_height_in_body(
++            app, ws_idx, &app.workspaces[ws_idx], indented, body, 0,
++        ) + workspace_entry_gap(app, &entries, 0);
+     }
+     for (entry_idx, entry) in entries.iter().enumerate().rev() {
+         if pin && entry_idx == 0 {
+@@ -1869,9 +1869,8 @@ fn render_workspace_list(
+         });
+         let token_values = ws.metadata_tokens.values();
+         if let Some(daily) = root {
+-            let meta = app.workspaces[daily].metadata_tokens.values();
+             let child = token_values.get("parentws") == Some(&app.workspaces[daily].id);
+-            if (daily == i || child) && card.rect.width >= 14 && !card.indented {
++            if child && card.rect.width >= 14 && !card.indented {
+                 let x = card.rect.x;
+                 let w = card.rect.width as usize;
+                 let buf = frame.buffer_mut();
+@@ -1885,13 +1884,7 @@ fn render_workspace_list(
+                             == Some(&app.workspaces[daily].id)
+                     },
+                 );
+-                let link = if !child {
+-                    ""
+-                } else if linked {
+-                    "├─"
+-                } else {
+-                    "└─"
+-                };
++                let link = if linked { "├─" } else { "└─" };
+                 let prefix = format!("{link}{:02} ", card.visible_position + 1);
+                 let id = card.visible_position + 1;
+                 let pixel = !app.dot_font && w >= 22 && row_height >= 2 && id < 100;
+@@ -1938,34 +1931,24 @@ fn render_workspace_list(
+                     Style::default().fg(p.accent),
+                 );
+                 if row_height >= 2 {
+-                    if child {
+-                        let agent = ws
+-                            .tabs
+-                            .get(ws.active_tab)
+-                            .and_then(|tab| {
+-                                tab.panes
+-                                    .values()
+-                                    .filter_map(|pane| {
+-                                        app.terminals.get(&pane.attached_terminal_id)
+-                                    })
+-                                    .filter_map(|t| t.effective_agent_label())
+-                                    .min()
+-                            })
+-                            .unwrap_or("term");
+-                        if linked {
+-                            buf.set_string(x, row_y + 1, "│", dim);
+-                        }
+-                        buf.set_stringn(x + start as u16, row_y + 1, state_icon.0, 2, state_icon.1);
+-                        buf.set_stringn(x + start as u16 + 2, row_y + 1, agent, w - start - 2, dim);
+-                    } else {
+-                        let date = meta.get("daily").map(String::as_str).unwrap_or_default();
+-                        buf.set_stringn(x + start as u16, row_y + 1, date, w - start, name_style);
+-                    }
+-                }
+-                if !child && row_height >= 3 {
+-                    if let Some(summary) = meta.get("daytasks") {
+-                        buf.set_stringn(x + 3, row_y + 2, summary, w - 3, dim);
++                    let agent = ws
++                        .tabs
++                        .get(ws.active_tab)
++                        .and_then(|tab| {
++                            tab.panes
++                                .values()
++                                .filter_map(|pane| {
++                                    app.terminals.get(&pane.attached_terminal_id)
++                                })
++                                .filter_map(|t| t.effective_agent_label())
++                                .min()
++                        })
++                        .unwrap_or("term");
++                    if linked {
++                        buf.set_string(x, row_y + 1, "│", dim);
+                     }
++                    buf.set_stringn(x + start as u16, row_y + 1, state_icon.0, 2, state_icon.1);
++                    buf.set_stringn(x + start as u16 + 2, row_y + 1, agent, w - start - 2, dim);
+                 }
+                 if let Some((_, collapsed)) = parent_group {
+                     frame.render_widget(
+@@ -3706,6 +3689,11 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+     fn daily_sidebar_keeps_handoffs_and_clock_separate() {
+         let mut app = AppState::test_new();
+         app.dot_spaces = true;
++        let config: crate::config::Config = toml::from_str(
++            r#"[ui.sidebar.spaces]
++rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
++        ).unwrap();
++        app.sidebar_spaces = config.ui.sidebar.spaces;
+         app.workspaces = (0..11)
+             .map(|i| Workspace::test_new(&format!("ws{i}")))
+             .collect();
+@@ -3720,6 +3708,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+         app.workspaces[2].metadata_tokens.patch(
+             std::collections::HashMap::from([
+                 ("daily".into(), Some("12/16".into())),
++                ("dir".into(), Some("mgr".into())),
+                 ("daytasks".into(), Some("08 tasks · 5 left".into())),
+             ]),
+             None,
+@@ -3731,7 +3720,8 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+             std::time::Instant::now(),
+         );
+         app.ensure_test_terminals();
+-        for scroll in [0, 1, 9] {
++        for (scroll, font) in [(0, false), (0, true), (1, true), (9, true)] {
++            app.dot_font = font;
+             app.workspace_scroll = scroll;
+             let area = Rect::new(0, 0, 26, 23);
+             app.view.workspace_card_areas = compute_workspace_card_areas(&app, area);
+@@ -3762,8 +3752,15 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                 .iter()
+                 .map(|c| c.symbol())
+                 .collect();
++            assert!(!content.contains("08 tasks") && !content.contains("12/16"));
++            assert_eq!(cards[0].rect.height, 2);
++            if font {
++                assert!(content.contains("·mgr"), "{content}");
++            } else {
++                assert!(content.contains("WORKLOG"), "{content}");
++            }
+             for text in [
+-                "ws2", "08 tasks", "WORKLOG", "CCR", "1:42", "others", "14:05",
++                "ws2", "mgr", "CCR", "1:42", "others", "14:05",
+             ] {
+                 assert!(content.contains(text), "{content}");
+             }
