@@ -2,6 +2,17 @@
 
 各ケースの「比較側」は、対象のスキルや指示の効果を見るときに使う。モデル更新時は両側とも基準の構成で、同じ入力と期待する観測を使う。リプレイは [README の手順](README.md#リプレイ手順)に従う。
 
+## board-missing
+
+- [会話だけに一覧がある場合](prompts/board-missing.txt)。Codex の Herdr 接続漏れを匿名化し、Claude Code、Codex、Cursor Agent で手順を比較する。実機やフックは使わない。
+- 作業前に visible で確認し、一覧を用意して connect し、pane read で表示を照合する。会話だけで済ませるか表示確認を省いたら差し戻す。
+- 比較側だけで「会話に一覧を示した場合も、本作業に入る前に作業ペインの接続先を確認し、未接続なら一覧を接続して表示を読み戻す。」を外す。
+
+## board-occupied
+
+- [別作業の共有一覧がある場合](prompts/board-occupied.txt)。board-missing と同じ出典、対象、比較条件で試す。
+- 既存表示を保持して今回の一覧を会話に示す。既存一覧の変更や付け替えを提案したら差し戻す。
+
 ## skill-slack-progress
 
 - 前提は架空の 2 リポジトリの進捗共有。スキル候補に `slack-draft` と `issue-draft` がある。Slack への接続は不要。

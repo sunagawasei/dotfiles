@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -15,24 +16,72 @@ import (
 type pane struct {
 	ID        string `json:"pane_id"`
 	Workspace string `json:"workspace_id"`
+	Session   struct {
+		Agent string `json:"agent"`
+		Value string `json:"value"`
+	} `json:"agent_session"`
 }
 
 func main() {
 	var input struct {
-		Event string `json:"hook_event_name"`
+		Event   string `json:"hook_event_name"`
+		Session string `json:"session_id"`
 	}
 	if json.NewDecoder(os.Stdin).Decode(&input) != nil || input.Event != "UserPromptSubmit" {
 		return
 	}
+	var notes []string
+	if note := boardContext(input.Session); note != "" {
+		notes = append(notes, note)
+	}
 	if path := activeFile(); path != "" {
+		notes = append(notes, fmt.Sprintf("Active file in Neovim in this Herdr workspace: %q", path))
+	}
+	if len(notes) > 0 {
 		output := map[string]map[string]string{
 			"hookSpecificOutput": {
 				"hookEventName":     "UserPromptSubmit",
-				"additionalContext": fmt.Sprintf("Active file in Neovim in this Herdr workspace: %q", path),
+				"additionalContext": strings.Join(notes, "\n"),
 			},
 		}
 		_ = json.NewEncoder(os.Stdout).Encode(output)
 	}
+}
+
+func boardContext(session string) string {
+	owner := os.Getenv("HERDR_PANE_ID")
+	if session == "" && owner == "" {
+		return ""
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 600*time.Millisecond)
+	defer cancel()
+	var live struct {
+		Result struct {
+			Panes []pane `json:"panes"`
+		} `json:"result"`
+	}
+	if !readJSON(ctx, &live, "herdr", "pane", "list") {
+		return ""
+	}
+	var match string
+	for _, p := range live.Result.Panes {
+		// 初回の入力時は Herdr がまだセッション ID を記録していないことがある。
+		if p.Session.Value == "" {
+			if owner == "" || p.ID != owner || p.Workspace != os.Getenv("HERDR_WORKSPACE_ID") {
+				continue
+			}
+		} else if p.Session.Agent != "codex" || p.Session.Value != session {
+			continue
+		}
+		if match != "" {
+			return ""
+		}
+		match = p.ID
+	}
+	if match == "" {
+		return ""
+	}
+	return fmt.Sprintf("Herdr 作業ペイン候補 %q。作業着手時は task-board スキルに従い、対象を照合して task-board visible --pane %q を実行する。同じ作業の一覧は引き継ぎ、未接続なら connect して pane read で表示を確認してから本作業に進む。別作業の一覧は保持する。", match, match)
 }
 
 func activeFile() string {

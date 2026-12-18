@@ -83,7 +83,11 @@ go run ./cmd/verify-codex-hooks
 
 初回またはフック定義を変更したあとは、起動時のレビュー画面か対話 TUI の `/hooks` で、ユーザー層の `herdr-task-label`、`herdr-title --workspace-only`、`nvim-context` を確認して信頼する。
 
-`nvim-context` はプロンプトを送信する時点で、同じ Herdr workspace にいる Neovim の現在ファイルのパスを文脈に加える。エディタが閉じている場合は文脈を追加しない。
+`nvim-context` はプロンプト送信時に Herdr のペイン一覧と Codex のセッション ID を照合する。
+初回で ID が未登録のときは、環境変数のペイン ID と workspace ID を照合する。
+候補が一つなら、作業ペイン ID と task-board の接続確認手順を Codex に渡す。
+一覧の選択と接続は Codex が task-board スキルに従って行う。
+同じ workspace で Neovim が開いていれば、現在のファイルのパスも文脈に加える。
 
 Neovim から明示的に送る共通キーは、カーソル行や選択行が `<leader>as`、現在のファイルが `<leader>ab`、Oil のファイルが `<leader>at`、レビューコメントが `<leader>ra`。Claude Code、Codex、Cursor Agent のうち複数の種類が使えるときは送信先を選ぶ。Cursor Agent には Herdr 経由で入力欄に貼り付け、Enter は送らない。
 

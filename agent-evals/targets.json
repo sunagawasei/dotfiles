@@ -1,4 +1,6 @@
 {
+  "board-missing": "claude/skills/task-board/SKILL.md",
+  "board-occupied": "claude/skills/task-board/SKILL.md",
   "month-existing": "agent-evals/fixtures/month/AGENTS.md",
   "month-first": "agent-evals/fixtures/month/AGENTS.md",
   "claude-global-result-first": "claude/AGENTS.md",
