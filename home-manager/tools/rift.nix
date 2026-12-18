@@ -165,7 +165,8 @@ in
     "hyper + U" = { switch_to_workspace = 0 }
     "hyper + I" = { switch_to_workspace = 1 }
     "hyper + O" = { switch_to_workspace = 2 }
-    "hyper + P" = { switch_to_workspace = 3 }
+    # Passwords は Utilities に置く設定なので、切り替えてから起動する
+    "hyper + P" = { exec = ["/bin/sh", "-c", "${rift}/bin/rift-cli execute workspace switch 3; /usr/bin/open -a Passwords"] }
     "hyper + N" = "switch_to_last_workspace"
 
     "hyper_shift + U" = { move_window_to_workspace = 0 }
