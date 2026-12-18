@@ -11,8 +11,8 @@ let
   gitPkgs = import nixpkgs-git { system = "aarch64-darwin"; };
   # rift-wm だけ nixpkgs-unstable 追従。root の nixpkgs pin(3/28)には rift-wm が無い
   riftPkgs = import nixpkgs-rift { system = "aarch64-darwin"; };
-  # cdk・oxfmt は nixpkgs の stable 版(26.05)を使う。root の nixpkgs pin は動かさない
   stablePkgs = import nixpkgs-stable { system = "aarch64-darwin"; };
+  nodeClis = stablePkgs.callPackage ./node-clis.nix { };
   # CLI に設定が無いためバンドルを書き換える。
   # Esc/Ctrl+G では実行中ターンを止めない。Alt+J/K/U/D は Claude Code と同じスクロール。
   cursorCli = cursorPkgs.cursor-cli.overrideAttrs (old: {
@@ -35,8 +35,7 @@ in
     rift = riftPkgs.rift-wm;
     # Go 1.26 は GO111MODULE=auto で go.work だけがあるルートのツールチェーンを切り替えられない。
     goToolchain = stablePkgs.go_1_27;
-    aws-cdk-cli = stablePkgs.aws-cdk-cli;
-    oxfmt = stablePkgs.oxfmt;
+    inherit (nodeClis) aws-cdk-cli oxfmt;
     claude-recall = babarot.packages.aarch64-darwin.claude-recall;
   };
   home-manager.users."s23159" = {
