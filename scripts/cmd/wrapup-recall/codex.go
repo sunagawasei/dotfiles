@@ -29,9 +29,7 @@ import (
 
 var codexIDPattern = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z-]*$`)
 
-// Fallback for a user message without content_item_kinds. With the kinds
-// present only "user.text" counts, so these prefixes matter only for a schema
-// that lacks them.
+// Fallback for a user message without content_item_kinds.
 var codexSkipPrefixes = []string{
 	"# AGENTS.md instructions", "<environment_context", "<skill>", "<guardian_tool",
 	"<turn_aborted", "[agmsg:",
@@ -116,14 +114,23 @@ func findRollouts(home, id string) ([]string, error) {
 
 func isCodexUtterance(m userMessage, text string) bool {
 	if m.Meta != nil && len(m.Meta.Kinds) > 0 {
-		return !slices.ContainsFunc(m.Meta.Kinds, func(k string) bool { return k != "user.text" })
+		return slices.Contains(m.Meta.Kinds, "user.text") && !slices.ContainsFunc(m.Meta.Kinds, func(k string) bool {
+			return k != "user.text" && k != "user.image"
+		})
 	}
 	return !hasAnyPrefix(text, codexSkipPrefixes)
 }
 
 func messageText(parts []contentPart) string {
 	var texts []string
-	for _, p := range parts {
+	for i, p := range parts {
+		// Codex wraps pasted images in text tags containing local paths.
+		if strings.HasPrefix(p.Text, "<image name=") && i+1 < len(parts) && parts[i+1].Type == "input_image" {
+			continue
+		}
+		if p.Text == "</image>" && i > 0 && parts[i-1].Type == "input_image" {
+			continue
+		}
 		if p.Type == "input_text" && strings.TrimSpace(p.Text) != "" {
 			texts = append(texts, p.Text)
 		}
