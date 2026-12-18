@@ -30,6 +30,16 @@
             "timeout": 2
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "command": "~/.config/claude/hooks/task-board-start",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": ""
       }
     ],
     "Stop": [

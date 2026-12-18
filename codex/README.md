@@ -46,6 +46,14 @@ go -C ~/.config/scripts run ./cmd/share-project-skills --recursive --check /path
 `settings.json` の権限、hooks、MCP 接続設定、エージェント定義はツールごとに管理する。
 この共有は、Claude Code 専用の実行機能を Codex に追加するものではない。
 
+## task-board 開始時フック
+
+`UserPromptSubmit` の `task-board-start`（Claude Code と同一バイナリ）が、task-board スキルの実行が記録に現れるまで毎ターン「作業の依頼なら一覧を表示する」という指示を注入する。`hooks.public.json` の `UserPromptSubmit` の末尾（3 件目）に載せる。
+
+- 位置を変えない。Codex の信頼済みハッシュ（`config.toml` の `[hooks.state]`）は `user_prompt_submit:<位置>:0` で持つため、先頭へ挿入すると既存フックの信頼が外れる。
+- 追加直後の `codex exec` では注入されなかった（原因は未確認。信頼承認待ちの可能性が高い）。Codex の対話画面でフックを承認したあと、注入が出るかを確かめる。
+- `cd claude/hooks && go build -o . ./cmd/task-board-start` で配備する。
+
 ## Herdr spaces タイル（`$dir`）
 
 Claude Code と同じ `herdr-task-label` を、Codex の**ユーザー層**だけに載せる。プロジェクトの `.codex/hooks.json`（agmsg の `SessionStart` / `SessionEnd` など）は変更しない。

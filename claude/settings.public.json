@@ -174,6 +174,11 @@
       {
         "hooks": [
           {
+            "command": "~/.config/claude/hooks/task-board-start",
+            "timeout": 5,
+            "type": "command"
+          },
+          {
             "command": "~/.config/claude/hooks/herdr-task-label",
             "timeout": 5,
             "type": "command"
