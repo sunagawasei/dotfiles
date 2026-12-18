@@ -48,6 +48,10 @@ in
     focus_navigation_style = "anchored"
     alignment = "center"
 
+    [[virtual_workspaces.workspace_rules]]
+    workspace = "Development"
+    layout = "traditional"
+
     [modifier_combinations]
     hyper = "Ctrl + Alt"
     hyper_shift = "Ctrl + Alt + Shift"
