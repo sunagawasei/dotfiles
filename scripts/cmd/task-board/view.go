@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"regexp"
 	"strings"
 	"syscall"
 	"time"
@@ -21,7 +22,7 @@ const (
 	green        = "\x1b[32m"
 	bold         = "\x1b[1m"
 	strike       = "\x1b[9m"
-	minStripRows = 2
+	minStripRows = 3
 	maxStripRows = 8
 )
 
@@ -87,27 +88,33 @@ func countLine(done, active, open []task) string {
 
 const dotTasks = "\U0010F054\U0010F041\U0010F053\U0010F04B\U0010F053"
 
+var summaryPattern = regexp.MustCompile(`(?m)^ *([0-9]+ tasks\b|` + dotTasks + ` )`)
+
 func hasSummary(out string) bool {
-	return strings.Contains(out, " tasks (") || strings.Contains(out, dotTasks+" ")
+	return summaryPattern.MatchString(out)
 }
 
-func stripHeader(done, active, open, cols int) string {
+func stripHeader(done, active, open, cols int, hasHeader bool) string {
 	total := done + active + open
 	if os.Getenv("HERDR_DOT_FONT") != "1" {
 		return terminalText(fmt.Sprintf("  %d tasks (%d done, %d in progress, %d open)  Enter で全件タブ", total, done, active, open), cols)
 	}
-	// Keep the shortcut visible when the full breakdown does not fit.
-	for _, counts := range []string{
-		fmt.Sprintf("%d (%d done, %d in progress, %d open)", total, done, active, open),
-		fmt.Sprintf("%d (%d/%d/%d)", total, done, active, open),
-		fmt.Sprint(total),
+	prefix := fmt.Sprintf("%s %d", dotTasks, total)
+	if hasHeader {
+		prefix = fmt.Sprintf("%d tasks", total)
+	}
+	// Both prefixes occupy the same number of cells.
+	for _, detail := range []string{
+		fmt.Sprintf(" (%d done, %d in progress, %d open)", done, active, open),
+		fmt.Sprintf(" (%d/%d/%d)", done, active, open),
+		"",
 	} {
-		// TASKS, a space and the six cells of "↵ 全件" (including a trailing margin).
-		if gap := cols - 6 - len(counts) - 6; gap > 0 {
-			return dotTasks + " " + counts + strings.Repeat(" ", gap) + faint + "↵ 全件" + reset
+		if gap := cols - len([]rune(prefix)) - len(detail) - 6; gap > 0 {
+			return prefix + detail + strings.Repeat(" ", gap) + faint + "↵ 全件" + reset
 		}
 	}
-	return string([]rune(dotTasks)[:max(0, min(cols, 5))]) + terminalText(fmt.Sprintf(" %d", total), cols-5)
+	runes := []rune(prefix)
+	return string(runes[:max(0, min(cols, len(runes)))])
 }
 
 func stripRow(t task, cols int) string {
@@ -118,9 +125,9 @@ func stripRow(t task, cols int) string {
 	return row
 }
 
-func stripView(b board, rows, cols int) []string {
+func stripView(b board, rows, cols int, hasHeader bool) []string {
 	done, active, open := splitTasks(b.Tasks)
-	lines := []string{stripHeader(len(done), len(active), len(open), cols)}
+	lines := []string{stripHeader(len(done), len(active), len(open), cols, hasHeader)}
 	var recent task
 	for _, t := range done {
 		if t.CompletedAt.After(recent.CompletedAt) {
@@ -145,7 +152,7 @@ func stripView(b board, rows, cols int) []string {
 }
 
 func stripRows(b board) int {
-	return max(minStripRows, len(stripView(b, maxStripRows, 80)))
+	return max(minStripRows, len(stripView(b, maxStripRows, 80, false)))
 }
 
 func orderedTasks(b board) []task {
@@ -258,6 +265,7 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 	var previous map[string]task
 	type stripSize struct{ rows, cols, wanted int }
 	var sized stripSize
+	var hasHeader bool
 	var daily chan string
 	if !full && isDailyBoard(binding.Path) {
 		daily = make(chan string, 1)
@@ -313,16 +321,14 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 			}
 			lines = fullView(b, selected, rows, cols, notice)
 		} else if err == nil {
-			lines = stripView(b, rows, cols)
-			if notice != "" && len(lines) > 1 {
-				lines[len(lines)-1] = terminalText("  "+notice, cols)
-			}
-		}
-		if !full {
 			size := stripSize{rows, cols, stripRows(b)}
 			if size != sized {
 				sized = size
-				h.sizeStrip(binding, rows, size.wanted)
+				hasHeader = h.sizeStrip(binding, rows, size.wanted)
+			}
+			lines = stripView(b, rows, cols, hasHeader)
+			if notice != "" && len(lines) > 1 {
+				lines[len(lines)-1] = terminalText("  "+notice, cols)
 			}
 		}
 		next := strings.Join(lines, "\r\n")

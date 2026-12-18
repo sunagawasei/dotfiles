@@ -62,6 +62,7 @@ let
     ./patches/herdr-worklog-tabs.patch
     ./patches/herdr-sidebar-wrap-name.patch
     ./patches/herdr-worklog-since.patch
+    ./patches/herdr-workspace-task-headers.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

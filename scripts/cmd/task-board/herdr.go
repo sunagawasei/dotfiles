@@ -216,7 +216,7 @@ func stripRatio(total, stripHeight int) float64 {
 	return min(0.9, max(0.5, 1-float64(stripHeight)/float64(total)))
 }
 
-func (h herdr) sizeStrip(b binding, rows, wanted int) {
+func (h herdr) sizeStrip(b binding, rows, wanted int) (hasHeader bool) {
 	layout, err := h.layout(b.Strip.ID)
 	if err != nil || layout.Zoomed {
 		return
@@ -226,7 +226,9 @@ func (h herdr) sizeStrip(b binding, rows, wanted int) {
 		return
 	}
 	frame := strip.Height - rows
-	if frame < 0 || frame > 2 {
+	// Two borders plus the optional Herdr title bar.
+	hasHeader = frame == 3
+	if frame < 0 || frame > 3 {
 		// Without a Herdr client the PTY can still have the unsplit terminal height.
 		frame = 2
 	}
@@ -245,6 +247,7 @@ func (h herdr) sizeStrip(b binding, rows, wanted int) {
 	if path, ok := exported.Layout.Root.stripSplit(b.Owner.ID, b.Strip.ID, []bool{}); ok {
 		_ = h.socketRequest("layout.set_split_ratio", map[string]any{"pane_id": b.Strip.ID, "path": path, "ratio": ratio}, nil)
 	}
+	return hasHeader
 }
 
 func (h herdr) bindingPath(owner string) string {
@@ -344,7 +347,7 @@ func attach(path, owner string, wanted int) error {
 		if err != nil {
 			return err
 		}
-		ratio := stripRatio(layout.rect(owner).Height, wanted+2)
+		ratio := stripRatio(layout.rect(owner).Height, wanted+3)
 		var split struct{ Pane paneInfo }
 		if err := h.request(&split, "pane", "split", "--pane", owner, "--direction", "down",
 			"--ratio", strconv.FormatFloat(ratio, 'f', 3, 64), "--cwd", filepath.Dir(filepath.Dir(filepath.Dir(path))), "--no-focus"); err != nil {
@@ -367,7 +370,7 @@ func attach(path, owner string, wanted int) error {
 		return err
 	}
 	// The target pane inherits its font setting from Herdr, independently of the caller.
-	if _, err := h.command("pane", "wait-output", strip.ID, "--regex", ` tasks [(]|`+dotTasks+` `, "--source", "visible", "--timeout", "3500"); err != nil {
+	if _, err := h.command("pane", "wait-output", strip.ID, "--regex", summaryPattern.String(), "--source", "visible", "--timeout", "3500"); err != nil {
 		if log, readErr := os.ReadFile(filepath.Join(h.state, strip.ID+".log")); readErr == nil && len(log) != 0 {
 			return fmt.Errorf("start task board: %s", bytes.TrimSpace(log))
 		}

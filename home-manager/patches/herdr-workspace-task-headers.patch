@@ -1,0 +1,140 @@
+diff --git a/src/ui/panes.rs b/src/ui/panes.rs
+index 4832e51d..022b97b1 100644
+--- a/src/ui/panes.rs
++++ b/src/ui/panes.rs
+@@ -673,4 +673,7 @@ fn double_line(single: &'static str) -> &'static str {
+ fn dot_app(t: &crate::terminal::TerminalState) -> Option<&'static str> {
++    if t.manual_label.as_deref() == Some("TASKS") {
++        return Some("TASKS");
++    }
+     match t.effective_agent_label() {
+         Some("codex") => Some("CODEX"),
+         Some("claude" | "claude-code") => Some("CLAUDE"),
+@@ -697,11 +700,11 @@ fn dot_inner(
+         && app.dot_font
+         && borders.contains(Borders::TOP)
+         && inner.width >= 14
+-        && inner.height >= 5
++        && inner.height >= 3
+         && tid
+             .and_then(|id| app.terminals.get(id))
+             .and_then(dot_app)
+-            .is_some()
++            .is_some_and(|name| name == "TASKS" || inner.height >= 5)
+     {
+         inner.y += 1;
+         inner.height -= 1;
+@@ -785,9 +788,6 @@ fn render_pane_border_titles(
+                         .to_ascii_uppercase()
+                 })
+             });
+-            if app.dot_font && label == "TASKS" {
+-                continue;
+-            }
+             pane_border_title(&label, info.rect.width, info.is_focused)
+         } else {
+             terminal
+@@ -1205,10 +1205,14 @@ mod tests {
+             (Some(Agent::Cursor), "Cursor Agent - Ready", "CURSOR"),
+             (None, "NVIM · cmd › memcheck › main.go", "NVIM"),
+             (None, "NVIM", "NVIM"),
++            (None, "", "TASKS"),
+         ] {
+             let state = app.terminals.get_mut(&tid).unwrap();
+             state.set_detected_state(agent, AgentState::Idle);
+             state.set_terminal_title(Some(osc.into()));
++            if name == "TASKS" {
++                state.set_manual_label(name.into());
++            }
+             term.draw(|frame| render_view_pane_borders(&app, &ws, frame))
+                 .unwrap();
+             let line: String = (0..54)
+@@ -1216,9 +1220,10 @@ mod tests {
+                 .collect();
+             assert_eq!(line, format!("╔ {name} {}╗", "═".repeat(50 - name.len())));
+             app.dot_font = true;
+-            let rect = Rect::new(0, 0, 54, 10);
++            let height = if name == "TASKS" { 6 } else { 10 };
++            let rect = Rect::new(0, 0, 54, height);
+             let inner = dot_inner(&app, rect, Borders::ALL, Some(&tid));
+-            assert_eq!(inner, Rect::new(1, 2, 52, 7));
++            assert_eq!(inner, Rect::new(1, 2, 52, height - 3));
+             app.view.pane_infos[0].rect = rect;
+             app.view.pane_infos[0].inner_rect = inner;
+             let mut canvas =
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 0c5d5de6..220288d1 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -387,7 +387,7 @@ fn daily_pinned(app: &AppState, body: Rect) -> bool {
+ fn workspace_name_limit(app: &AppState, ws_idx: usize, width: u16, entry_idx: usize) -> usize {
+     let id = entry_idx + 1;
+     let prefix = if app.dot_font {
+-        display_width(&super::dot_text(app, &id.to_string())) + 2
++        display_width(&super::dot_text(app, &format!("{id:02}"))) + 1
+     } else if entry_idx < 9 {
+         8
+     } else {
+@@ -1900,11 +1900,7 @@ fn render_workspace_list(
+                 } else {
+                     display_width(&prefix)
+                 };
+-                let label = if child {
+-                    display_label.as_str()
+-                } else {
+-                    "DAILY"
+-                };
++                let label = display_label.as_str();
+                 let mark = if timed == Some(i) {
+                     "▶"
+                 } else if previous {
+@@ -1963,13 +1959,7 @@ fn render_workspace_list(
+                         buf.set_stringn(x + start as u16 + 2, row_y + 1, agent, w - start - 2, dim);
+                     } else {
+                         let date = meta.get("daily").map(String::as_str).unwrap_or_default();
+-                        buf.set_stringn(
+-                            x + start as u16,
+-                            row_y + 1,
+-                            format!("{date} 業務管理"),
+-                            w - start,
+-                            name_style,
+-                        );
++                        buf.set_stringn(x + start as u16, row_y + 1, date, w - start, name_style);
+                     }
+                 }
+                 if !child && row_height >= 3 {
+@@ -2020,11 +2010,11 @@ fn render_workspace_list(
+             let x = card.rect.x;
+             let w = card.rect.width as usize;
+             let id = card.visible_position + 1;
+-            let index = super::dot_text(app, &id.to_string());
+-            let indent = display_width(&index) + 2;
++            let index = super::dot_text(app, &format!("{id:02}"));
++            let indent = display_width(&index) + 1;
+             let buf = frame.buffer_mut();
+             let index_ink = if is_active { p.green } else { p.text };
+-            buf.set_string(x + 1, row_y, index, Style::default().fg(index_ink));
++            buf.set_string(x, row_y, index, Style::default().fg(index_ink));
+             let mut rest = display_label.as_str();
+             let height = if roomy { 2 } else { 1 };
+             if previous {
+@@ -3773,7 +3763,7 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                 .map(|c| c.symbol())
+                 .collect();
+             for text in [
+-                "DAILY", "08 tasks", "WORKLOG", "CCR", "1:42", "others", "14:05",
++                "ws2", "08 tasks", "WORKLOG", "CCR", "1:42", "others", "14:05",
+             ] {
+                 assert!(content.contains(text), "{content}");
+             }
+@@ -3826,6 +3816,10 @@ rows = [[{ token = "git_status", fg = "#123456" }]]
+                     .collect::<Vec<_>>();
+                 if h == 35 {
+                     if font {
++                        if count >= 2 {
++                            let second = crate::ui::dot_text(&app.state, "02 ");
++                            assert!(lines.iter().any(|line| line.contains(&second)), "{lines:?}");
++                        }
+                         assert!(lines[0].contains(&crate::ui::dot_text(&app.state, "# SPACES")));
+                         assert!(!lines
+                             .iter()
