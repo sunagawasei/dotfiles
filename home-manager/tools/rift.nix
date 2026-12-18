@@ -114,6 +114,10 @@ in
     workspace = "Utilities"
 
     [[virtual_workspaces.app_rules]]
+    app_id = "com.cloudflare.1dot1dot1dot1.macos"
+    workspace = "Utilities"
+
+    [[virtual_workspaces.app_rules]]
     app_id = "com.apple.AppStore"
     workspace = "Utilities"
 
@@ -161,7 +165,8 @@ in
     "hyper + U" = { switch_to_workspace = 0 }
     "hyper + I" = { switch_to_workspace = 1 }
     "hyper + O" = { switch_to_workspace = 2 }
-    "hyper + P" = { switch_to_workspace = 3 }
+    # WARP は Utilities に置く設定なので、切り替えてから前面化する
+    "hyper + P" = { exec = ["/bin/sh", "-c", "${rift}/bin/rift-cli execute workspace switch 3; /usr/bin/open -b com.cloudflare.1dot1dot1dot1.macos"] }
     "hyper + N" = "switch_to_last_workspace"
 
     "hyper_shift + U" = { move_window_to_workspace = 0 }
