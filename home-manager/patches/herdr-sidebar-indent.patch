@@ -1,0 +1,209 @@
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index 30d925f1..dda4d1cf 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -271,34 +271,47 @@ fn breaks_kinsoku(text: &str, k: usize) -> bool {
+     next.is_some_and(|c| NO_LINE_START.contains(c)) || prev.is_some_and(|c| NO_LINE_END.contains(c))
+ }
+
+-// Task name lines (at most two). A name that fits the row stays on one line;
+-// a longer one fills the first line and ends the second with an ellipsis.
++fn name_break(text: &str, width: usize) -> usize {
++    let limit = text
++        .char_indices()
++        .find(|(k, c)| display_width(&text[..k + c.len_utf8()]) > width)
++        .map_or(text.len(), |(k, _)| k);
++    let word = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
++    let bytes = text.as_bytes();
++    let mut end = limit;
++    while end > 0 && end < bytes.len() {
++        if !breaks_kinsoku(text, end) && !(word(bytes[end - 1]) && word(bytes[end])) {
++            if !text[..end].trim().is_empty() {
++                return end;
++            }
++            break;
++        }
++        end = text[..end].char_indices().next_back().unwrap().0;
++    }
++    // A single word wider than the row still needs to make progress.
++    limit
++}
++
++fn sidebar_name_lines(text: &str, first: usize, width: usize) -> Vec<String> {
++    const INDENT: &str = "  ";
++    if display_width(text) <= first {
++        return vec![text.to_owned()];
++    }
++    let end = name_break(text, first);
++    let rest = text[end..].trim_start();
++    let room = width.saturating_sub(INDENT.len());
++    let second = if display_width(rest) > room {
++        let cut = name_break(rest, room.saturating_sub(1));
++        format!("{INDENT}{}…", rest[..cut].trim_end())
++    } else {
++        format!("{INDENT}{rest}")
++    };
++    vec![text[..end].trim_end().to_owned(), second]
++}
++
+ fn worklog_name_lines(project: &str, width: usize) -> Vec<String> {
+     let full = width.saturating_sub(2);
+-    if display_width(project) <= full {
+-        return vec![project.to_owned()];
+-    }
+-    let fill = |limit: usize| {
+-        project
+-            .char_indices()
+-            .find(|(k, c)| display_width(&project[..k + c.len_utf8()]) > limit)
+-            .map_or(project.len(), |(k, _)| k)
+-    };
+-    // Step back over characters that may not start the second line.
+-    let mut end = fill(full);
+-    while end > 0 && breaks_kinsoku(project, end) {
+-        end = project[..end]
+-            .char_indices()
+-            .next_back()
+-            .map_or(0, |(k, _)| k);
+-    }
+-    if end == 0 {
+-        end = fill(full);
+-    }
+-    vec![
+-        project[..end].trim_end().to_owned(),
+-        truncate_end(project[end..].trim_start(), full),
+-    ]
++    sidebar_name_lines(project, full, full)
+ }
+
+ #[derive(Clone, Copy, PartialEq, Debug)]
+@@ -1998,31 +2011,19 @@ fn render_workspace_list(
+             let buf = frame.buffer_mut();
+             let index_ink = if is_active { p.green } else { p.text };
+             buf.set_string(x, row_y, index, Style::default().fg(index_ink));
+-            let mut rest = display_label.as_str();
+             let height = if roomy { 2 } else { 1 };
+             if previous {
+                 // Under the index on the detail row, not on a name continuation.
+                 buf.set_string(x + 1, row_y + height, "↩", number_style);
+             }
+-            for j in 0..height {
+-                let limit = w
+-                    - indent
+-                    - if j == 0 && parent_group.is_some() {
+-                        2
+-                    } else {
+-                        0
+-                    };
+-                let n = rest
+-                    .char_indices()
+-                    .find(|(k, c)| display_width(&rest[..k + c.len_utf8()]) > limit)
+-                    .map_or(rest.len(), |(k, _)| k);
+-                let part = if j + 1 == height {
+-                    truncate_end(rest, limit)
+-                } else {
+-                    rest[..n].to_owned()
+-                };
+-                buf.set_stringn(x + indent as u16, row_y + j, part, limit, name_style);
+-                rest = &rest[n..];
++            let width = w - indent;
++            let first = width - 2 * usize::from(parent_group.is_some());
++            if roomy {
++                for (j, part) in sidebar_name_lines(&display_label, first, width).iter().enumerate() {
++                    buf.set_stringn(x + indent as u16, row_y + j as u16, part, width, name_style);
++                }
++            } else {
++                buf.set_stringn(x + indent as u16, row_y, truncate_end(&display_label, first), first, name_style);
+             }
+             let y = row_y + height;
+             let mut line = vec![Span::styled(state_icon.0, state_icon.1)];
+@@ -2130,27 +2131,10 @@ fn render_workspace_list(
+                 1,
+                 state_icon.1,
+             );
+-            let mut remaining = display_label.as_str();
+-            for j in 0..2 {
+-                let limit = card.rect.width as usize
+-                    - prefix
+-                    - 2
+-                    - if j == 0 && parent_group.is_some() {
+-                        2
+-                    } else {
+-                        0
+-                    };
+-                let n = remaining
+-                    .char_indices()
+-                    .find(|(k, c)| display_width(&remaining[..k + c.len_utf8()]) > limit)
+-                    .map_or(remaining.len(), |(k, _)| k);
+-                let part = if j == 1 {
+-                    truncate_end(remaining, limit)
+-                } else {
+-                    remaining[..n].to_owned()
+-                };
+-                buf.set_stringn(x + prefix as u16 + 2, row_y + j, part, limit, name_style);
+-                remaining = &remaining[n..];
++            let width = card.rect.width as usize - prefix - 2;
++            let first = width - 2 * usize::from(parent_group.is_some());
++            for (j, part) in sidebar_name_lines(&display_label, first, width).iter().enumerate() {
++                buf.set_stringn(x + prefix as u16 + 2, row_y + j as u16, part, width, name_style);
+             }
+         }
+         for (row_index, resolved) in rows.iter().enumerate() {
+@@ -4385,7 +4369,17 @@ rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
+         let exact = "a".repeat(23);
+         assert_eq!(worklog_name_lines(&exact, 25), vec![exact.clone()]);
+         let lines = worklog_name_lines(&"a".repeat(24), 25);
+-        assert_eq!(lines, vec!["a".repeat(23), "a".to_owned()]);
++        assert_eq!(lines, vec!["a".repeat(23), "  a".to_owned()]);
++    }
++
++    #[test]
++    fn sidebar_names_keep_words_on_the_indented_line() {
++        assert_eq!(
++            worklog_name_lines("COS HAProxy #14 Datadog Agent Health 偽Down", 24),
++            ["COS HAProxy #14", "  Datadog Agent…"]
++        );
++        assert_eq!(sidebar_name_lines("調査 Agent対応", 8, 10), ["調査", "  Agent対…"]);
++        assert_eq!(sidebar_name_lines("abc def", 4, 5), ["abc", "  def"]);
+     }
+
+     #[test]
+@@ -4396,10 +4390,10 @@ rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
+         assert!(lines[1].ends_with('…') && display_width(&lines[1]) <= 23);
+         // 「ッ」「ー」などで 2 行目を始めない。
+         let lines = worklog_name_lines("あいうえおかきくけこさしー対応作業", 25);
+-        assert!(!lines[1].starts_with('ー'), "{lines:?}");
++        assert!(!lines[1].trim_start().starts_with('ー'), "{lines:?}");
+         let lines = worklog_name_lines("あいうえおかきくけこさしすせそたちつてとなにぬねの", 12);
+         for l in &lines {
+-            assert!(!l.starts_with(|c| NO_LINE_START.contains(c)), "{l}");
++            assert!(!l.trim_start().starts_with(|c| NO_LINE_START.contains(c)), "{l}");
+         }
+     }
+
+@@ -4507,6 +4501,8 @@ rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
+             .unwrap();
+         let buffer = terminal.backend().buffer();
+         let at = |dy: u16| buffer[(card.rect.x + 1, card.rect.y + dy)].symbol().to_owned();
++        assert_eq!(buffer[(card.rect.x + 5, card.rect.y + 1)].symbol(), "b");
++        assert_ne!(buffer[(card.rect.x + 4, card.rect.y + 1)].symbol(), "b");
+         assert_ne!(at(1), "↩", "継続行に戻りマークを置かない");
+         assert_eq!(at(2), "↩", "補足行のインデックス下に置く");
+     }
+@@ -4550,7 +4546,7 @@ rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
+     }
+
+     #[test]
+-    fn wrapped_name_continues_under_the_first_line_and_ends_with_ellipsis() {
++    fn wrapped_name_indents_the_second_line_and_ends_with_ellipsis() {
+         let name = "b".repeat(60);
+         let mut app = wrap_app(&["x", &name, "y"]);
+         let area = Rect::new(0, 0, 27, 40);
+@@ -4577,7 +4573,7 @@ rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
+         assert!(second.trim_end().ends_with('…'), "{second}");
+         let first_col = first.chars().position(|c| c == 'b').expect("first line name");
+         let second_col = second.chars().position(|c| c == 'b').expect("second line name");
+-        assert_eq!(first_col, second_col, "2 行目は 1 行目の名前の先頭に揃う");
++        assert_eq!(first_col + 2, second_col);
+     }
+
+     #[test]

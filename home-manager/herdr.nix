@@ -64,6 +64,7 @@ let
     ./patches/herdr-worklog-since.patch
     ./patches/herdr-workspace-task-headers.patch
     ./patches/herdr-normal-daily-row.patch
+    ./patches/herdr-sidebar-indent.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in
