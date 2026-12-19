@@ -11,6 +11,20 @@ let
   gitPkgs = import nixpkgs-git { system = "aarch64-darwin"; };
   # rift-wm だけ nixpkgs-unstable 追従。root の nixpkgs pin(3/28)には rift-wm が無い
   riftPkgs = import nixpkgs-rift { system = "aarch64-darwin"; };
+  # nixpkgs master は 0.8.5 止まりなので上流タグの 0.9.2 を入れる(nixpkgs が追いついたら外す)
+  riftWm = riftPkgs.rift-wm.overrideAttrs (finalAttrs: _: {
+    version = "0.9.2";
+    src = riftPkgs.fetchFromGitHub {
+      owner = "acsandmann";
+      repo = "rift";
+      tag = "v${finalAttrs.version}";
+      hash = "sha256-NGCGupBQh4ZfasYmDuvt4CW7KjLGNiPuFWtuSYYJexE=";
+    };
+    cargoDeps = riftPkgs.rustPlatform.fetchCargoVendor {
+      inherit (finalAttrs) src;
+      hash = "sha256-PutKVbxr6P6esyRmfkbfZ9u9nwUQ229ziowTDe+6XXE=";
+    };
+  });
   stablePkgs = import nixpkgs-stable { system = "aarch64-darwin"; };
   nodeClis = stablePkgs.callPackage ./node-clis.nix { };
   # CLI に設定が無いためバンドルを書き換える。
@@ -32,7 +46,7 @@ in
     cursor-cli = cursorCli;
     gh-cli = ghPkgs.gh;
     git-base = gitPkgs.git;
-    rift = riftPkgs.rift-wm;
+    rift = riftWm;
     # Go 1.26 は GO111MODULE=auto で go.work だけがあるルートのツールチェーンを切り替えられない。
     goToolchain = stablePkgs.go_1_27;
     inherit (nodeClis) aws-cdk-cli oxfmt;
