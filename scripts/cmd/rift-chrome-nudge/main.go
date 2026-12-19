@@ -1,7 +1,6 @@
-// Command rift-chrome-nudge brings a freshly launched Chrome to the front so
-// Rift starts managing its window. Rift 0.6.7 gets no launch notification for
-// Chrome and only learns the window when it is first focused, so a relaunched
-// Chrome stays unmanaged until the first click.
+// Command rift-chrome-nudge makes Rift manage the window of a freshly launched
+// Chrome. Rift only discovers the window when focus changes to it, but a new
+// Chrome is already frontmost, so the nudge first refocuses another app.
 package main
 
 import (
@@ -27,6 +26,9 @@ const (
 	// A window needs about a second after launch before activation raises it.
 	nudgeInterval = time.Second
 	nudgeTimeout  = 15 * time.Second
+
+	// fallbackBundleID takes focus when no other frontmost app was seen.
+	fallbackBundleID = "com.apple.finder"
 )
 
 // newPids returns the pids in current that are not in seen.
@@ -64,6 +66,32 @@ func managed(workspacesJSON []byte, pid int) (bool, error) {
 	return false, nil
 }
 
+// frontmost returns the bundle ID of the frontmost app in the `rift-cli query
+// applications` output, or "" when there is none.
+func frontmost(applicationsJSON []byte) (string, error) {
+	var apps []struct {
+		BundleID    string `json:"bundle_id"`
+		IsFrontmost bool   `json:"is_frontmost"`
+	}
+	if err := json.Unmarshal(applicationsJSON, &apps); err != nil {
+		return "", err
+	}
+	for _, a := range apps {
+		if a.IsFrontmost {
+			return a.BundleID, nil
+		}
+	}
+	return "", nil
+}
+
+func queryFrontmost(riftCLI string) (string, error) {
+	out, err := exec.Command(riftCLI, "query", "applications").Output()
+	if err != nil {
+		return "", err
+	}
+	return frontmost(out)
+}
+
 func chromePids() ([]int, error) {
 	out, err := exec.Command("pgrep", "-f", chromePattern).Output()
 	if err != nil {
@@ -85,8 +113,10 @@ func chromePids() ([]int, error) {
 	return pids, nil
 }
 
-// nudge activates Chrome until Rift lists a window for pid or the timeout passes.
-func nudge(riftCLI string, pid int) {
+// nudge changes focus until Rift lists a window for pid or the timeout passes.
+// While Chrome is frontmost it activates other instead, so the next activation
+// of Chrome is a real focus change.
+func nudge(riftCLI string, pid int, other string) {
 	deadline := time.Now().Add(nudgeTimeout)
 	for time.Now().Before(deadline) {
 		out, err := exec.Command(riftCLI, "query", "workspaces").Output()
@@ -103,8 +133,17 @@ func nudge(riftCLI string, pid int) {
 			log.Printf("chrome pid %d is managed", pid)
 			return
 		}
-		if err := exec.Command("open", "-b", chromeBundleID).Run(); err != nil {
-			log.Printf("open -b %s: %v", chromeBundleID, err)
+		front, err := queryFrontmost(riftCLI)
+		if err != nil {
+			log.Printf("rift-cli query applications: %v", err)
+			return
+		}
+		target := chromeBundleID
+		if front == chromeBundleID {
+			target = other
+		}
+		if err := exec.Command("open", "-b", target).Run(); err != nil {
+			log.Printf("open -b %s: %v", target, err)
 			return
 		}
 		time.Sleep(nudgeInterval)
@@ -124,7 +163,12 @@ func main() {
 		}
 	}
 
+	// The app that was frontmost before Chrome took focus.
+	other := fallbackBundleID
 	for range time.Tick(pollInterval) {
+		if front, err := queryFrontmost(*riftCLI); err == nil && front != "" && front != chromeBundleID {
+			other = front
+		}
 		pids, err := chromePids()
 		if err != nil {
 			log.Printf("pgrep: %v", err)
@@ -133,7 +177,7 @@ func main() {
 		for _, pid := range newPids(seen, pids) {
 			seen[pid] = true
 			log.Printf("chrome launched: pid %d", pid)
-			nudge(*riftCLI, pid)
+			nudge(*riftCLI, pid, other)
 		}
 	}
 }
