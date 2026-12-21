@@ -12,6 +12,18 @@ local colors = {
   GitDelete = p.git_deleted, -- git.deleted
 }
 
+-- 除外 buffer(Oil 等)経由で戻ると、Neovim が保存済みの予約付き numberwidth を復元し、
+-- nvim-scrollbar がそれを元の値として記録して往復ごとに左余白が増える。復元直後に既定値へ戻す。
+vim.api.nvim_create_autocmd("BufWinEnter", {
+  group = vim.api.nvim_create_augroup("scrollbar_numberwidth_reset", { clear = true }),
+  callback = function()
+    local wrapper = 'require("scrollbar.renderer")._statuscolumn'
+    if vim.wo.statuscolumn:find(wrapper, 1, true) and vim.wo.numberwidth ~= vim.go.numberwidth then
+      vim.wo.numberwidth = vim.go.numberwidth
+    end
+  end,
+})
+
 require("scrollbar").setup({
   exclude = {
     buftypes = { "terminal", "nofile", "quickfix", "prompt" },

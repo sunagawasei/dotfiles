@@ -32,6 +32,7 @@ Claude Code、Codex、Cursor Agent への送信には共通キーを使う。Her
 - **`render-markdown.nvim` の見出し背景**: 既定の背景ハイライトを空にすると起動時に既定リンクが張られる。背景を外すには `heading.backgrounds` に専用の空ハイライトを指定し、新規起動で確かめる。
 - **折り返し行末の全角文字が欠ける**: `nvim-scrollbar` の右側フロートが全角文字の2列目を覆うと、端末でその文字全体が消える。隔離 TUI で `:ScrollbarHide` と `:ScrollbarShow` を切り替え、実際の端末画面で切り分ける。Neovim 0.12.2 には `'wrapcolumn'` がなく、`overlap.reserve = true` だけでは右端を予約できない。配置を変えたら、行末の文字、行番号、折り返し記号、診断と Git 差分のマークを確認する。
 - **カーソル移動で別ペインがチラつく**: `nvim-scrollbar` が左側に余白を取る設定で、短いペインのバー全体を隠すと、更新のたびに `statuscolumn` の予約と解除が起きる。短い折り返しペインも余白を維持し、つまみだけを隠す。隔離 TUI で長い文書と全行が収まる文書を並べ、長い側を同じ回数だけカーソル移動してプラグインの `nvim__redraw()` 呼び出しを比較する。
+- **buffer 切替でコード開始位置が右へずれ続ける**: Oil など `nvim-scrollbar` の除外 buffer を経由して戻ると、Neovim が保存済みの予約付き `numberwidth` を復元し、`nvim-scrollbar` がそれを元の値として記録して往復ごとに 1 ずつ増える（上限 20）。`lua/plugins/scrollbar.lua` の `BufWinEnter` で既定値へ戻して回避している。検証は実 TUI で `:Oil` と `:b#` を繰り返し、`numberwidth` と `getwininfo().textoff` を記録する。
 
 ## トラブルシューティング
 
