@@ -11,7 +11,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.gutterForeground",
@@ -20,7 +20,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.gutterForeground.lineHighlight",
@@ -29,7 +29,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.comment",
@@ -38,7 +38,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.constant.character.escape",
@@ -47,7 +47,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.constant.language",
@@ -56,7 +56,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.constant.language.boolean.yaml",
@@ -65,7 +65,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.constant.language.null.yaml",
@@ -74,7 +74,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.constant.numeric",
@@ -83,7 +83,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.entity.name.class",
@@ -92,7 +92,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.entity.name.function",
@@ -101,7 +101,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.entity.name.tag",
@@ -110,7 +110,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.entity.name.tag.yaml",
@@ -119,7 +119,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.entity.name.type",
@@ -128,7 +128,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.entity.other.attribute-name",
@@ -137,7 +137,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.invalid.illegal",
@@ -146,7 +146,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.keyword",
@@ -155,7 +155,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.keyword.control.import",
@@ -164,7 +164,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.keyword.operator",
@@ -173,7 +173,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.bold",
@@ -182,7 +182,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.heading",
@@ -191,7 +191,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.italic",
@@ -200,7 +200,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.list",
@@ -209,7 +209,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.quote",
@@ -218,7 +218,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.raw",
@@ -227,7 +227,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.markup.underline.link",
@@ -236,7 +236,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.punctuation.accessor",
@@ -245,7 +245,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.punctuation.definition",
@@ -254,7 +254,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.punctuation.definition.block.sequence.item.yaml",
@@ -263,7 +263,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.punctuation.section",
@@ -272,7 +272,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.punctuation.separator",
@@ -281,7 +281,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.punctuation.terminator",
@@ -290,7 +290,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.source.yaml_constant.numeric",
@@ -299,7 +299,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.storage.modifier",
@@ -308,7 +308,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.storage.type",
@@ -317,7 +317,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.string",
@@ -326,7 +326,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.support.function",
@@ -335,7 +335,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.support.type",
@@ -344,7 +344,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.variable.function",
@@ -353,7 +353,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.variable.language",
@@ -362,7 +362,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "bat.theme.scope.variable.parameter",
@@ -371,7 +371,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1673",
+		Source:     "scripts/cmd/generate-colors/main.go:1690",
 	},
 	{
 		ConsumerID: "claude.theme.autoAccept",
@@ -1652,7 +1652,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1639",
+		Source:     "scripts/cmd/generate-colors/main.go:1656",
 	},
 	{
 		ConsumerID: "gh-board.theme.blue",
@@ -1661,7 +1661,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1642",
+		Source:     "scripts/cmd/generate-colors/main.go:1659",
 	},
 	{
 		ConsumerID: "gh-board.theme.border_focused",
@@ -1670,7 +1670,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
-		Source:     "scripts/cmd/generate-colors/main.go:1637",
+		Source:     "scripts/cmd/generate-colors/main.go:1654",
 	},
 	{
 		ConsumerID: "gh-board.theme.border_unfocused",
@@ -1679,7 +1679,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
-		Source:     "scripts/cmd/generate-colors/main.go:1638",
+		Source:     "scripts/cmd/generate-colors/main.go:1655",
 	},
 	{
 		ConsumerID: "gh-board.theme.gray",
@@ -1688,7 +1688,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1643",
+		Source:     "scripts/cmd/generate-colors/main.go:1660",
 	},
 	{
 		ConsumerID: "gh-board.theme.green",
@@ -1697,7 +1697,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1644",
+		Source:     "scripts/cmd/generate-colors/main.go:1661",
 	},
 	{
 		ConsumerID: "gh-board.theme.orange",
@@ -1706,7 +1706,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1645",
+		Source:     "scripts/cmd/generate-colors/main.go:1662",
 	},
 	{
 		ConsumerID: "gh-board.theme.pink",
@@ -1715,7 +1715,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1646",
+		Source:     "scripts/cmd/generate-colors/main.go:1663",
 	},
 	{
 		ConsumerID: "gh-board.theme.purple",
@@ -1724,7 +1724,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1647",
+		Source:     "scripts/cmd/generate-colors/main.go:1664",
 	},
 	{
 		ConsumerID: "gh-board.theme.red",
@@ -1733,7 +1733,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1648",
+		Source:     "scripts/cmd/generate-colors/main.go:1665",
 	},
 	{
 		ConsumerID: "gh-board.theme.shadow_bg",
@@ -1742,7 +1742,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:1641",
+		Source:     "scripts/cmd/generate-colors/main.go:1658",
 	},
 	{
 		ConsumerID: "gh-board.theme.shadow_fg",
@@ -1751,7 +1751,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:1640",
+		Source:     "scripts/cmd/generate-colors/main.go:1657",
 	},
 	{
 		ConsumerID: "gh-board.theme.text",
@@ -1760,7 +1760,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1633",
+		Source:     "scripts/cmd/generate-colors/main.go:1650",
 	},
 	{
 		ConsumerID: "gh-board.theme.text_dim",
@@ -1769,7 +1769,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1634",
+		Source:     "scripts/cmd/generate-colors/main.go:1651",
 	},
 	{
 		ConsumerID: "gh-board.theme.text_inverted",
@@ -1778,7 +1778,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:1636",
+		Source:     "scripts/cmd/generate-colors/main.go:1653",
 	},
 	{
 		ConsumerID: "gh-board.theme.text_muted",
@@ -1787,7 +1787,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1635",
+		Source:     "scripts/cmd/generate-colors/main.go:1652",
 	},
 	{
 		ConsumerID: "gh-board.theme.yellow",
@@ -1796,7 +1796,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1649",
+		Source:     "scripts/cmd/generate-colors/main.go:1666",
 	},
 	{
 		ConsumerID: "gh-dash.terminalDefault.taskStart",
@@ -2147,7 +2147,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2280",
+		Source:     "scripts/cmd/generate-colors/main.go:2297",
 	},
 	{
 		ConsumerID: "ghostty.foreground",
@@ -2157,7 +2157,7 @@ var generatedPairs = []PairSpec{
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
 		Reason:     "透過背景の合成色は背後のウィンドウによって変わる",
-		Source:     "scripts/cmd/generate-colors/main.go:2277",
+		Source:     "scripts/cmd/generate-colors/main.go:2294",
 	},
 	{
 		ConsumerID: "ghostty.search",
@@ -2166,7 +2166,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2283",
+		Source:     "scripts/cmd/generate-colors/main.go:2300",
 	},
 	{
 		ConsumerID: "ghostty.search_selected",
@@ -2175,7 +2175,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2285",
+		Source:     "scripts/cmd/generate-colors/main.go:2302",
 	},
 	{
 		ConsumerID: "ghostty.selection",
@@ -2184,7 +2184,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2281",
+		Source:     "scripts/cmd/generate-colors/main.go:2298",
 	},
 	{
 		ConsumerID: "herdr.theme.accent",
@@ -2193,7 +2193,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "border",
-		Source:     "scripts/cmd/generate-colors/main.go:1654",
+		Source:     "scripts/cmd/generate-colors/main.go:1671",
 	},
 	{
 		ConsumerID: "herdr.theme.blue",
@@ -2202,7 +2202,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
-		Source:     "scripts/cmd/generate-colors/main.go:1667",
+		Source:     "scripts/cmd/generate-colors/main.go:1684",
 	},
 	{
 		ConsumerID: "herdr.theme.green",
@@ -2211,7 +2211,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
-		Source:     "scripts/cmd/generate-colors/main.go:1664",
+		Source:     "scripts/cmd/generate-colors/main.go:1681",
 	},
 	{
 		ConsumerID: "herdr.theme.mauve",
@@ -2220,7 +2220,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1663",
+		Source:     "scripts/cmd/generate-colors/main.go:1680",
 	},
 	{
 		ConsumerID: "herdr.theme.overlay0",
@@ -2229,7 +2229,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1659",
+		Source:     "scripts/cmd/generate-colors/main.go:1676",
 	},
 	{
 		ConsumerID: "herdr.theme.overlay1",
@@ -2238,7 +2238,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1660",
+		Source:     "scripts/cmd/generate-colors/main.go:1677",
 	},
 	{
 		ConsumerID: "herdr.theme.red",
@@ -2247,7 +2247,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
-		Source:     "scripts/cmd/generate-colors/main.go:1666",
+		Source:     "scripts/cmd/generate-colors/main.go:1683",
 	},
 	{
 		ConsumerID: "herdr.theme.subtext0",
@@ -2256,7 +2256,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1662",
+		Source:     "scripts/cmd/generate-colors/main.go:1679",
 	},
 	{
 		ConsumerID: "herdr.theme.surface1",
@@ -2265,7 +2265,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:1657",
+		Source:     "scripts/cmd/generate-colors/main.go:1674",
 	},
 	{
 		ConsumerID: "herdr.theme.surface_dim",
@@ -2274,7 +2274,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:1658",
+		Source:     "scripts/cmd/generate-colors/main.go:1675",
 	},
 	{
 		ConsumerID: "herdr.theme.teal",
@@ -2283,7 +2283,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
-		Source:     "scripts/cmd/generate-colors/main.go:1668",
+		Source:     "scripts/cmd/generate-colors/main.go:1685",
 	},
 	{
 		ConsumerID: "herdr.theme.text",
@@ -2292,7 +2292,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1661",
+		Source:     "scripts/cmd/generate-colors/main.go:1678",
 	},
 	{
 		ConsumerID: "herdr.theme.yellow",
@@ -2301,7 +2301,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "indicator",
-		Source:     "scripts/cmd/generate-colors/main.go:1665",
+		Source:     "scripts/cmd/generate-colors/main.go:1682",
 	},
 	{
 		ConsumerID: "hunk.theme.accent",
@@ -2708,7 +2708,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1602",
+		Source:     "scripts/cmd/generate-colors/main.go:1619",
 	},
 	{
 		ConsumerID: "nvim.bufferline.background",
@@ -5934,7 +5934,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-addition.inherited",
@@ -5943,7 +5943,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-attribute",
@@ -5952,7 +5952,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-built_in",
@@ -5961,7 +5961,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-builtin-name",
@@ -5970,7 +5970,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-bullet",
@@ -5979,7 +5979,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-class_hljs-title",
@@ -5988,7 +5988,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-comment",
@@ -5997,7 +5997,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-deletion.inherited",
@@ -6006,7 +6006,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-doctag",
@@ -6015,7 +6015,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-keyword",
@@ -6024,7 +6024,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-link",
@@ -6033,7 +6033,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-literal",
@@ -6042,7 +6042,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-meta",
@@ -6051,7 +6051,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-name",
@@ -6060,7 +6060,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-number",
@@ -6069,7 +6069,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-quote",
@@ -6078,7 +6078,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-regexp",
@@ -6087,7 +6087,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-section",
@@ -6096,7 +6096,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-selector-id",
@@ -6105,7 +6105,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-selector-tag",
@@ -6114,7 +6114,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-string",
@@ -6123,7 +6123,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-subst",
@@ -6132,7 +6132,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-symbol",
@@ -6141,7 +6141,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-tag",
@@ -6150,7 +6150,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-tag_hljs-attr",
@@ -6159,7 +6159,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-template-variable",
@@ -6168,7 +6168,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-title",
@@ -6177,7 +6177,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-type",
@@ -6186,7 +6186,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.highlight.hljs-variable",
@@ -6195,7 +6195,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:1495",
+		Source:     "scripts/cmd/generate-colors/main.go:1512",
 	},
 	{
 		ConsumerID: "nvim.markdown-preview.markdown.blockquote",
@@ -6555,7 +6555,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2242",
+		Source:     "scripts/cmd/generate-colors/main.go:2259",
 	},
 	{
 		ConsumerID: "statusline.context.critical",
@@ -6564,7 +6564,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2245",
+		Source:     "scripts/cmd/generate-colors/main.go:2262",
 	},
 	{
 		ConsumerID: "statusline.context.safe",
@@ -6573,7 +6573,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2245",
+		Source:     "scripts/cmd/generate-colors/main.go:2262",
 	},
 	{
 		ConsumerID: "statusline.context.warning",
@@ -6582,7 +6582,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2245",
+		Source:     "scripts/cmd/generate-colors/main.go:2262",
 	},
 	{
 		ConsumerID: "statusline.model",
@@ -6591,7 +6591,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2244",
+		Source:     "scripts/cmd/generate-colors/main.go:2261",
 	},
 	{
 		ConsumerID: "statusline.muted",
@@ -6600,7 +6600,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2245",
+		Source:     "scripts/cmd/generate-colors/main.go:2262",
 	},
 	{
 		ConsumerID: "statusline.spend.critical",
@@ -6609,7 +6609,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2252",
+		Source:     "scripts/cmd/generate-colors/main.go:2269",
 	},
 	{
 		ConsumerID: "statusline.spend.safe",
@@ -6618,7 +6618,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2252",
+		Source:     "scripts/cmd/generate-colors/main.go:2269",
 	},
 	{
 		ConsumerID: "statusline.spend.warning",
@@ -6627,7 +6627,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2252",
+		Source:     "scripts/cmd/generate-colors/main.go:2269",
 	},
 	{
 		ConsumerID: "vim.highlight.Boolean",
@@ -6636,7 +6636,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2148",
+		Source:     "scripts/cmd/generate-colors/main.go:2165",
 	},
 	{
 		ConsumerID: "vim.highlight.Character",
@@ -6645,7 +6645,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2143",
+		Source:     "scripts/cmd/generate-colors/main.go:2160",
 	},
 	{
 		ConsumerID: "vim.highlight.ColorColumn.surface",
@@ -6654,7 +6654,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2134",
+		Source:     "scripts/cmd/generate-colors/main.go:2151",
 	},
 	{
 		ConsumerID: "vim.highlight.Comment",
@@ -6663,7 +6663,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2137",
+		Source:     "scripts/cmd/generate-colors/main.go:2154",
 	},
 	{
 		ConsumerID: "vim.highlight.Conceal",
@@ -6672,7 +6672,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2163",
+		Source:     "scripts/cmd/generate-colors/main.go:2180",
 	},
 	{
 		ConsumerID: "vim.highlight.Conditional",
@@ -6681,7 +6681,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2140",
+		Source:     "scripts/cmd/generate-colors/main.go:2157",
 	},
 	{
 		ConsumerID: "vim.highlight.Constant",
@@ -6690,7 +6690,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2150",
+		Source:     "scripts/cmd/generate-colors/main.go:2167",
 	},
 	{
 		ConsumerID: "vim.highlight.CursorColumn.surface",
@@ -6699,7 +6699,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2133",
+		Source:     "scripts/cmd/generate-colors/main.go:2150",
 	},
 	{
 		ConsumerID: "vim.highlight.CursorLine.surface",
@@ -6708,7 +6708,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2132",
+		Source:     "scripts/cmd/generate-colors/main.go:2149",
 	},
 	{
 		ConsumerID: "vim.highlight.CursorLineNr",
@@ -6717,7 +6717,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2129",
+		Source:     "scripts/cmd/generate-colors/main.go:2146",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffAdd",
@@ -6726,7 +6726,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2194",
+		Source:     "scripts/cmd/generate-colors/main.go:2211",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffAdd.surface",
@@ -6735,7 +6735,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2194",
+		Source:     "scripts/cmd/generate-colors/main.go:2211",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffChange",
@@ -6744,7 +6744,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2195",
+		Source:     "scripts/cmd/generate-colors/main.go:2212",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffChange.surface",
@@ -6753,7 +6753,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2195",
+		Source:     "scripts/cmd/generate-colors/main.go:2212",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffDelete",
@@ -6762,7 +6762,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2196",
+		Source:     "scripts/cmd/generate-colors/main.go:2213",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffDelete.surface",
@@ -6771,7 +6771,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2196",
+		Source:     "scripts/cmd/generate-colors/main.go:2213",
 	},
 	{
 		ConsumerID: "vim.highlight.DiffText",
@@ -6780,7 +6780,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2197",
+		Source:     "scripts/cmd/generate-colors/main.go:2214",
 	},
 	{
 		ConsumerID: "vim.highlight.Directory",
@@ -6789,7 +6789,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2182",
+		Source:     "scripts/cmd/generate-colors/main.go:2199",
 	},
 	{
 		ConsumerID: "vim.highlight.ErrorMsg",
@@ -6798,7 +6798,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2190",
+		Source:     "scripts/cmd/generate-colors/main.go:2207",
 	},
 	{
 		ConsumerID: "vim.highlight.Float",
@@ -6807,7 +6807,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2147",
+		Source:     "scripts/cmd/generate-colors/main.go:2164",
 	},
 	{
 		ConsumerID: "vim.highlight.FoldColumn",
@@ -6816,7 +6816,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2167",
+		Source:     "scripts/cmd/generate-colors/main.go:2184",
 	},
 	{
 		ConsumerID: "vim.highlight.Folded",
@@ -6825,7 +6825,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2184",
+		Source:     "scripts/cmd/generate-colors/main.go:2201",
 	},
 	{
 		ConsumerID: "vim.highlight.Folded.surface",
@@ -6834,7 +6834,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2184",
+		Source:     "scripts/cmd/generate-colors/main.go:2201",
 	},
 	{
 		ConsumerID: "vim.highlight.Function",
@@ -6843,7 +6843,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2144",
+		Source:     "scripts/cmd/generate-colors/main.go:2161",
 	},
 	{
 		ConsumerID: "vim.highlight.Identifier",
@@ -6852,7 +6852,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2145",
+		Source:     "scripts/cmd/generate-colors/main.go:2162",
 	},
 	{
 		ConsumerID: "vim.highlight.IncSearch",
@@ -6861,7 +6861,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2178",
+		Source:     "scripts/cmd/generate-colors/main.go:2195",
 	},
 	{
 		ConsumerID: "vim.highlight.IncSearch.surface",
@@ -6870,7 +6870,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2178",
+		Source:     "scripts/cmd/generate-colors/main.go:2195",
 	},
 	{
 		ConsumerID: "vim.highlight.Keyword",
@@ -6879,7 +6879,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2138",
+		Source:     "scripts/cmd/generate-colors/main.go:2155",
 	},
 	{
 		ConsumerID: "vim.highlight.LineNr",
@@ -6888,7 +6888,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2128",
+		Source:     "scripts/cmd/generate-colors/main.go:2145",
 	},
 	{
 		ConsumerID: "vim.highlight.MatchParen",
@@ -6897,7 +6897,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2179",
+		Source:     "scripts/cmd/generate-colors/main.go:2196",
 	},
 	{
 		ConsumerID: "vim.highlight.MatchParen.surface",
@@ -6906,7 +6906,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2179",
+		Source:     "scripts/cmd/generate-colors/main.go:2196",
 	},
 	{
 		ConsumerID: "vim.highlight.ModeMsg",
@@ -6915,7 +6915,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2188",
+		Source:     "scripts/cmd/generate-colors/main.go:2205",
 	},
 	{
 		ConsumerID: "vim.highlight.MoreMsg",
@@ -6924,7 +6924,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2187",
+		Source:     "scripts/cmd/generate-colors/main.go:2204",
 	},
 	{
 		ConsumerID: "vim.highlight.NonText",
@@ -6933,7 +6933,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2124",
+		Source:     "scripts/cmd/generate-colors/main.go:2141",
 	},
 	{
 		ConsumerID: "vim.highlight.Normal",
@@ -6942,7 +6942,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2122",
+		Source:     "scripts/cmd/generate-colors/main.go:2139",
 	},
 	{
 		ConsumerID: "vim.highlight.NormalNC",
@@ -6951,7 +6951,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2123",
+		Source:     "scripts/cmd/generate-colors/main.go:2140",
 	},
 	{
 		ConsumerID: "vim.highlight.Number",
@@ -6960,7 +6960,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2146",
+		Source:     "scripts/cmd/generate-colors/main.go:2163",
 	},
 	{
 		ConsumerID: "vim.highlight.Operator",
@@ -6969,7 +6969,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2151",
+		Source:     "scripts/cmd/generate-colors/main.go:2168",
 	},
 	{
 		ConsumerID: "vim.highlight.Pmenu",
@@ -6978,7 +6978,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2175",
+		Source:     "scripts/cmd/generate-colors/main.go:2192",
 	},
 	{
 		ConsumerID: "vim.highlight.Pmenu.surface",
@@ -6987,7 +6987,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2175",
+		Source:     "scripts/cmd/generate-colors/main.go:2192",
 	},
 	{
 		ConsumerID: "vim.highlight.PmenuSel",
@@ -6996,7 +6996,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2176",
+		Source:     "scripts/cmd/generate-colors/main.go:2193",
 	},
 	{
 		ConsumerID: "vim.highlight.PmenuSel.surface",
@@ -7005,7 +7005,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2176",
+		Source:     "scripts/cmd/generate-colors/main.go:2193",
 	},
 	{
 		ConsumerID: "vim.highlight.PreProc",
@@ -7014,7 +7014,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2152",
+		Source:     "scripts/cmd/generate-colors/main.go:2169",
 	},
 	{
 		ConsumerID: "vim.highlight.Question",
@@ -7023,7 +7023,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2186",
+		Source:     "scripts/cmd/generate-colors/main.go:2203",
 	},
 	{
 		ConsumerID: "vim.highlight.QuickFixLine.surface",
@@ -7032,7 +7032,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2189",
+		Source:     "scripts/cmd/generate-colors/main.go:2206",
 	},
 	{
 		ConsumerID: "vim.highlight.Repeat",
@@ -7041,7 +7041,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2141",
+		Source:     "scripts/cmd/generate-colors/main.go:2158",
 	},
 	{
 		ConsumerID: "vim.highlight.Search",
@@ -7050,7 +7050,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2177",
+		Source:     "scripts/cmd/generate-colors/main.go:2194",
 	},
 	{
 		ConsumerID: "vim.highlight.Search.surface",
@@ -7059,7 +7059,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2177",
+		Source:     "scripts/cmd/generate-colors/main.go:2194",
 	},
 	{
 		ConsumerID: "vim.highlight.Special",
@@ -7068,7 +7068,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2153",
+		Source:     "scripts/cmd/generate-colors/main.go:2170",
 	},
 	{
 		ConsumerID: "vim.highlight.SpellBad",
@@ -7077,7 +7077,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2200",
+		Source:     "scripts/cmd/generate-colors/main.go:2217",
 	},
 	{
 		ConsumerID: "vim.highlight.SpellCap",
@@ -7086,7 +7086,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2201",
+		Source:     "scripts/cmd/generate-colors/main.go:2218",
 	},
 	{
 		ConsumerID: "vim.highlight.Statement",
@@ -7095,7 +7095,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2139",
+		Source:     "scripts/cmd/generate-colors/main.go:2156",
 	},
 	{
 		ConsumerID: "vim.highlight.StatusLine",
@@ -7104,7 +7104,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2169",
+		Source:     "scripts/cmd/generate-colors/main.go:2186",
 	},
 	{
 		ConsumerID: "vim.highlight.StatusLineNC",
@@ -7113,7 +7113,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2170",
+		Source:     "scripts/cmd/generate-colors/main.go:2187",
 	},
 	{
 		ConsumerID: "vim.highlight.String",
@@ -7122,7 +7122,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2142",
+		Source:     "scripts/cmd/generate-colors/main.go:2159",
 	},
 	{
 		ConsumerID: "vim.highlight.TabLine",
@@ -7131,7 +7131,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2171",
+		Source:     "scripts/cmd/generate-colors/main.go:2188",
 	},
 	{
 		ConsumerID: "vim.highlight.TabLineSel",
@@ -7140,7 +7140,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2172",
+		Source:     "scripts/cmd/generate-colors/main.go:2189",
 	},
 	{
 		ConsumerID: "vim.highlight.Title",
@@ -7149,7 +7149,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2183",
+		Source:     "scripts/cmd/generate-colors/main.go:2200",
 	},
 	{
 		ConsumerID: "vim.highlight.Todo",
@@ -7158,7 +7158,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2154",
+		Source:     "scripts/cmd/generate-colors/main.go:2171",
 	},
 	{
 		ConsumerID: "vim.highlight.Type",
@@ -7167,7 +7167,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2149",
+		Source:     "scripts/cmd/generate-colors/main.go:2166",
 	},
 	{
 		ConsumerID: "vim.highlight.Underlined",
@@ -7176,7 +7176,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2162",
+		Source:     "scripts/cmd/generate-colors/main.go:2179",
 	},
 	{
 		ConsumerID: "vim.highlight.VertSplit",
@@ -7185,7 +7185,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2168",
+		Source:     "scripts/cmd/generate-colors/main.go:2185",
 	},
 	{
 		ConsumerID: "vim.highlight.Visual",
@@ -7194,7 +7194,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2174",
+		Source:     "scripts/cmd/generate-colors/main.go:2191",
 	},
 	{
 		ConsumerID: "vim.highlight.Visual.surface",
@@ -7203,7 +7203,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2174",
+		Source:     "scripts/cmd/generate-colors/main.go:2191",
 	},
 	{
 		ConsumerID: "vim.highlight.WarningMsg",
@@ -7212,7 +7212,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2191",
+		Source:     "scripts/cmd/generate-colors/main.go:2208",
 	},
 	{
 		ConsumerID: "vim.highlight.WildMenu",
@@ -7221,7 +7221,7 @@ var generatedPairs = []PairSpec{
 		Class:      "enforced",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-bg"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2185",
+		Source:     "scripts/cmd/generate-colors/main.go:2202",
 	},
 	{
 		ConsumerID: "vim.highlight.WildMenu.surface",
@@ -7230,7 +7230,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
 		Role:       "surface",
-		Source:     "scripts/cmd/generate-colors/main.go:2185",
+		Source:     "scripts/cmd/generate-colors/main.go:2202",
 	},
 	{
 		ConsumerID: "vim.highlight.markdownCodeDelimiter",
@@ -7239,7 +7239,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2159",
+		Source:     "scripts/cmd/generate-colors/main.go:2176",
 	},
 	{
 		ConsumerID: "vim.highlight.markdownHeadingDelimiter",
@@ -7248,7 +7248,7 @@ var generatedPairs = []PairSpec{
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor", "cterm-fg-only"},
 		Role:       "text",
-		Source:     "scripts/cmd/generate-colors/main.go:2161",
+		Source:     "scripts/cmd/generate-colors/main.go:2178",
 	},
 	{
 		ConsumerID: "zsh.completion.class.bd",
@@ -7610,9 +7610,9 @@ var generatedCoverageNotes = []CoverageNote{
 	{ID: "gh-dash.theme.text.actor.unused", Reason: "ActorText has zero production renderer references in gh-dash v4.23.2: it's defined on Theme and assigned in ParseTheme, but no component reads theme.ActorText to render anything; re-check at the next gh-dash bump, and when upstream starts rendering it, re-check whether foregrounds.heading collides with any other gh-dash slot (an unused slot's color is the hardest collision to notice, because nothing renders it until upstream wires it up). Precedent: herdr.theme.peach.unused (herdr.go:119-123)", Source: "internal/tui/theme/theme.go:22 (field) + internal/tui/theme/theme.go:49 (default) + internal/tui/theme/theme.go:123-126 (ParseTheme shim); gh-dash v4.23.2 rev 78b9ca5e21dcee4740502018d46dc5e4b613db86"},
 	{ID: "gh-dash.theme.text.inverted.labels", Reason: "label pill backgrounds are GitHub label colors fetched at runtime, not palette tokens, so contrast can't be statically guaranteed", Source: "internal/tui/context/styles.go:120-122 (PillStyle Foreground(InvertedText)) + internal/tui/components/prview/prview.go:301-315 (renderLabels) + internal/tui/common/labels.go:9-22 (label background wiring); config→Theme wiring internal/tui/theme/theme.go:107-110 (InvertedText shim); gh-dash v4.23.2 rev 78b9ca5e21dcee4740502018d46dc5e4b613db86"},
 	{ID: "gh-dash.theme.text.inverted.statusPill", Reason: "the non-draft status pill (PR: OPEN non-draft/CLOSED/MERGED; issue: OPEN/CLOSED) renders InvertedText on a hardcoded background, not a palette token, so it can't be a static pair. gh-dash v4.23.2 hardcodes 4 such colors: OpenPR/OpenIssue #42A0FA, ClosedPR #656C76, MergedPR #A371F7, ClosedIssue #C38080; re-check at the next gh-dash bump in case any of them moves to a token", Source: "internal/tui/context/styles.go:96-116 (Colors.OpenPR/ClosedPR/MergedPR/OpenIssue/ClosedIssue literals) + internal/tui/context/styles.go:120-122 (PillStyle Foreground(InvertedText)) + internal/tui/components/prview/prview.go:280-298 (PR status pill) + internal/tui/components/issueview/issueview.go:311-326 (issue status pill); config→Theme wiring internal/tui/theme/theme.go:107-110 (InvertedText shim); gh-dash v4.23.2 rev 78b9ca5e21dcee4740502018d46dc5e4b613db86"},
-	{ID: "herdr.theme.panel_bg.reset", Reason: "panel_bg is strictly checked as the fixed string \"reset\"; it restores the terminal default background after Clear, so the effective color depends on the terminal background opacity composited with the wallpaper and cannot be represented as a static color pair", Source: "scripts/cmd/generate-colors/main.go:1655"},
-	{ID: "herdr.theme.peach.unused", Reason: "herdr 0.8.0 has no consumer for peach because AgentState has no Interrupted variant and no rendering branch uses it; the key is still generated to keep all 16 custom theme keys managed, but it has no visible color pair", Source: "scripts/cmd/generate-colors/main.go:1669"},
-	{ID: "herdr.theme.surface0.reset", Reason: "surface0 is strictly checked as the fixed string \"reset\"; it restores the terminal default background after Clear, so the effective color depends on the terminal background opacity composited with the wallpaper and cannot be represented as a static color pair", Source: "scripts/cmd/generate-colors/main.go:1656"},
+	{ID: "herdr.theme.panel_bg.reset", Reason: "panel_bg is strictly checked as the fixed string \"reset\"; it restores the terminal default background after Clear, so the effective color depends on the terminal background opacity composited with the wallpaper and cannot be represented as a static color pair", Source: "scripts/cmd/generate-colors/main.go:1672"},
+	{ID: "herdr.theme.peach.unused", Reason: "herdr 0.8.0 has no consumer for peach because AgentState has no Interrupted variant and no rendering branch uses it; the key is still generated to keep all 16 custom theme keys managed, but it has no visible color pair", Source: "scripts/cmd/generate-colors/main.go:1686"},
+	{ID: "herdr.theme.surface0.reset", Reason: "surface0 is strictly checked as the fixed string \"reset\"; it restores the terminal default background after Clear, so the effective color depends on the terminal background opacity composited with the wallpaper and cannot be represented as a static color pair", Source: "scripts/cmd/generate-colors/main.go:1673"},
 	{ID: "nvim.bufferline.runtime-default-groups", Reason: "BufferLine groups not present in opts.highlights are discovered at runtime; their background is ambient, but plugin-default foregrounds are not statically attributable to palette tokens", Source: "nvim/lua/plugins/bufferline.lua"},
 	{ID: "zsh.completion.file-type-subset", Reason: "zsh list-colors statically covers only the generated extension set; other extensions, exact filenames such as README and Makefile, temporary-name suffixes, and source-adjacent compiled inference fall back to fi while eza keeps its internal file_type classification. LS_COLORS is unset by interactive zsh only, so future non-interactive scripts invoking eza must unset it themselves; no repository scripts currently invoke eza", Source: "scripts/cmd/generate-colors/main.go:1081"},
 }

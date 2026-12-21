@@ -76,6 +76,7 @@ in
       "font-geist"
       "font-geist-mono"
       "font-geist-mono-nerd-font"
+      "font-geist-pixel"
       "font-hackgen-nerd"
       "font-ibm-plex"
       "font-plemol-jp-nf"

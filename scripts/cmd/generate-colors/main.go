@@ -1231,6 +1231,23 @@ const markdownPreviewMarkdownTemplate = `/*
   -webkit-border-radius: 0 0 3px 3px;
   border-radius: 0 0 3px 3px;
 }
+@font-face {
+  font-family: "Geist Pixel Square Local";
+  src: local("GeistPixel-Square"), local("Geist Pixel Square");
+}
+.markdown-body::before {
+  content: "◊ ◊ ◊";
+  display: block;
+  margin-bottom: 16px;
+  font-family: "Geist Pixel Square Local", sans-serif;
+  font-size: 24px;
+  color: var(--color-text-tertiary);
+}
+@media print {
+  .markdown-body::before {
+    display: none;
+  }
+}
 .markdown-body > *:first-child {
   margin-top: 0 !important;
 }
