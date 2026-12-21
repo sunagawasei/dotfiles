@@ -22,6 +22,10 @@ go run ./cmd/verify-cvd-pairs
 go run ./cmd/verify-colors
 ```
 
+### テンプレートへ色を足すとき
+
+- `generate-colors` のテンプレート(例: `markdownPreviewMarkdownTemplate`)へ `{{token}}` を足すと、`scripts/internal/verifycolors/sourceinventory/markdown_preview.go:120` が数える固定の個数と食い違い、`generate-color-inventory` が `placeholder count = N, want M` で止まる(2026-12-21)。装飾の色だけを足すなら新しい `{{token}}` を作らず、同じテンプレートの `:root` にある `var(--color-text-*)` を使う。新しい色が要るときは期待値とインベントリを更新する。
+
 ### 生成対象ファイル
 
 - 丸ごと生成: `nvim/lua/config/palette.lua`、`ghostty/themes/ghost-visor`、`home-manager/colors.nix`
