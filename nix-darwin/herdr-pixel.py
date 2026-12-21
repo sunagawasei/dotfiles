@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 
 ADVANCE = 600
 # 私用領域の文字 → 取り出す Geist Pixel の文字。
-sources = {0x10F023: 0x25CA, 0x10F02F: 0x2F}
+sources = {0x10F02F: 0x2F}
 
 source = TTFont(sys.argv[1])
 assert source["head"].unitsPerEm == 1000

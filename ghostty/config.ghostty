@@ -4,9 +4,9 @@ font-family = GeistMono Nerd Font
 font-family = Osaka
 font-family = Hiragino Kaku Gothic ProN
 # Herdr の見出し・番号・網点のみ。
-font-codepoint-map = U+10F02B,U+10F030-U+10F039,U+10F041-U+10F05A,U+10F070-U+10F073,U+10F080-U+10F10F=Herdr Dot
-# Herdr のマークと斜線だけ Geist Pixel の字形。
-font-codepoint-map = U+10F023,U+10F02F=Herdr Pixel
+font-codepoint-map = U+10F023,U+10F02B,U+10F030-U+10F039,U+10F041-U+10F05A,U+10F070-U+10F073,U+10F080-U+10F10F=Herdr Dot
+# Herdr の斜線だけ Geist Pixel の字形。
+font-codepoint-map = U+10F02F=Herdr Pixel
 env = HERDR_DOT_FONT=1
 font-size = 16
 adjust-cell-height = 10%
