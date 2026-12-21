@@ -87,7 +87,7 @@ func run(args []string) (err error) {
 	if command == "rex" || (block != "" && (command == "visible" || command == "detach")) {
 		return runRex(command, block, "", flags.Args())
 	}
-	if command == "toggle" || command == "detach" || command == "visible" || command == "strip" || command == "full" {
+	if command == "toggle" || command == "detach" || command == "visible" || command == "normalize" || command == "strip" || command == "full" {
 		if block != "" {
 			return errors.New("一覧は Rex で ⌘J を押して開いてください")
 		}

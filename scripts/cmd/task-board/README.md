@@ -29,6 +29,7 @@ task-board attach --list .claude/tasks/feature.json
 - 概要にフォーカスして `Enter` を押すと全件タブへ移る。作業ペインからは `⌘J` で全件へ移り、全件からは `⌘J` または `Esc` で作業ペインに戻る。
 - 全件タブでは `j` / `k` で選択し、`1` / `2` / `3` で未着手、進行中、完了に更新する。未着手のタスクは `u` / `d` で順序を変更できる。
 - `task-board detach` は、作業ペインに紐づいた概要と全件タブを閉じる。
+- `task-board normalize` は、概要を作業ペインの真下だけに置き直す。nvim などを後から右に分割しても概要が横断配置にならないよう、`herdr/open-in-nvim.sh` が nvim 起動後に呼ぶ。
 
 概要は `attach` したペインに表示され、その後は一覧の変更を自動で読み直す。既に紐づいている一覧は `task-board visible` で確認できる。
 
