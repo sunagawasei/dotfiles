@@ -1,0 +1,320 @@
+diff --git a/docs/next/api/herdr-api.schema.json b/docs/next/api/herdr-api.schema.json
+index a335e2bf..18564f6c 100644
+--- a/docs/next/api/herdr-api.schema.json
++++ b/docs/next/api/herdr-api.schema.json
+@@ -1076,6 +1076,16 @@
+             "agent_status": {
+               "$ref": "#/schemas/event/$defs/AgentStatus"
+             },
++            "display_number": {
++              "default": null,
++              "description": "Number shown in the sidebar and used by the digit shortcuts, or null when\nthe workspace is hidden (for example inside a collapsed worktree group).\nComputed from the server's current view layout when the info is built, so it\nis a snapshot: it can be stale in events and after workspaces change.\nIt matches a client only when that client uses the same visible order\n(desktop layout with `dot_spaces` enabled).",
++              "format": "uint",
++              "minimum": 0,
++              "type": [
++                "integer",
++                "null"
++              ]
++            },
+             "focused": {
+               "type": "boolean"
+             },
+@@ -1087,6 +1097,7 @@
+               "type": "string"
+             },
+             "number": {
++              "description": "1-based position in the current stored order: creation order until a\nworkspace is moved. It can differ from the number shown in the sidebar;\nuse `display_number` for that.",
+               "format": "uint",
+               "minimum": 0,
+               "type": "integer"
+@@ -10001,6 +10012,16 @@
+             "agent_status": {
+               "$ref": "#/schemas/success_response/$defs/AgentStatus"
+             },
++            "display_number": {
++              "default": null,
++              "description": "Number shown in the sidebar and used by the digit shortcuts, or null when\nthe workspace is hidden (for example inside a collapsed worktree group).\nComputed from the server's current view layout when the info is built, so it\nis a snapshot: it can be stale in events and after workspaces change.\nIt matches a client only when that client uses the same visible order\n(desktop layout with `dot_spaces` enabled).",
++              "format": "uint",
++              "minimum": 0,
++              "type": [
++                "integer",
++                "null"
++              ]
++            },
+             "focused": {
+               "type": "boolean"
+             },
+@@ -10012,6 +10033,7 @@
+               "type": "string"
+             },
+             "number": {
++              "description": "1-based position in the current stored order: creation order until a\nworkspace is moved. It can differ from the number shown in the sidebar;\nuse `display_number` for that.",
+               "format": "uint",
+               "minimum": 0,
+               "type": "integer"
+diff --git a/src/api/schema/tests.rs b/src/api/schema/tests.rs
+index ecfb3b36..21a88c50 100644
+--- a/src/api/schema/tests.rs
++++ b/src/api/schema/tests.rs
+@@ -705,6 +705,7 @@ fn worktree_request_and_response_round_trip() {
+             workspace: WorkspaceInfo {
+                 workspace_id: "w_1".into(),
+                 number: 2,
++                display_number: Some(2),
+                 label: "herdr".into(),
+                 has_custom_name: false,
+                 focused: true,
+@@ -792,6 +793,7 @@ fn worktree_lifecycle_events_round_trip() {
+     let workspace = WorkspaceInfo {
+         workspace_id: "w_2".into(),
+         number: 2,
++        display_number: Some(2),
+         label: "herdr".into(),
+         has_custom_name: false,
+         focused: true,
+diff --git a/src/api/schema/workspaces.rs b/src/api/schema/workspaces.rs
+index 33b0e85f..98fa3e7e 100644
+--- a/src/api/schema/workspaces.rs
++++ b/src/api/schema/workspaces.rs
+@@ -51,7 +51,18 @@ pub struct WorkspaceReportMetadataParams {
+ #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+ pub struct WorkspaceInfo {
+     pub workspace_id: String,
++    /// 1-based position in the current stored order: creation order until a
++    /// workspace is moved. It can differ from the number shown in the sidebar;
++    /// use `display_number` for that.
+     pub number: usize,
++    /// Number shown in the sidebar and used by the digit shortcuts, or null when
++    /// the workspace is hidden (for example inside a collapsed worktree group).
++    /// Computed from the server's current view layout when the info is built, so it
++    /// is a snapshot: it can be stale in events and after workspaces change.
++    /// It matches a client only when that client uses the same visible order
++    /// (desktop layout with `dot_spaces` enabled).
++    #[serde(default)]
++    pub display_number: Option<usize>,
+     pub label: String,
+     #[serde(default)]
+     pub has_custom_name: bool,
+diff --git a/src/app/actions.rs b/src/app/actions.rs
+index 713e92b7..122252cf 100644
+--- a/src/app/actions.rs
++++ b/src/app/actions.rs
+@@ -1360,6 +1360,14 @@ impl AppState {
+         self.visible_workspace_order().get(position).copied()
+     }
+ 
++    /// Sidebar number (1-based) of a workspace, or `None` when it is hidden.
++    pub(crate) fn workspace_display_number(&self, ws_idx: usize) -> Option<usize> {
++        self.visible_workspace_order()
++            .iter()
++            .position(|idx| *idx == ws_idx)
++            .map(|position| position + 1)
++    }
++
+     pub(crate) fn move_selected_workspace_by_visible_delta(&mut self, delta: isize) {
+         if self.workspaces.is_empty() {
+             return;
+diff --git a/src/app/creation.rs b/src/app/creation.rs
+index 5597e058..786af241 100644
+--- a/src/app/creation.rs
++++ b/src/app/creation.rs
+@@ -489,12 +489,13 @@ impl App {
+             .runtime_for_pane_in_workspace(&self.terminal_runtimes, ws_idx, pane_id)
+     }
+ 
+-    pub(super) fn workspace_info(&self, index: usize) -> crate::api::schema::WorkspaceInfo {
++    pub(crate) fn workspace_info(&self, index: usize) -> crate::api::schema::WorkspaceInfo {
+         let ws = &self.state.workspaces[index];
+         let (agg_state, seen) = ws.aggregate_state(&self.state.terminals);
+         crate::api::schema::WorkspaceInfo {
+             workspace_id: self.public_workspace_id(index),
+             number: index + 1,
++            display_number: self.state.workspace_display_number(index),
+             label: ws.display_name_from(&self.state.terminals, &self.terminal_runtimes),
+             has_custom_name: ws.custom_name.is_some(),
+             focused: self.state.active == Some(index),
+diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
+index dda4d1cf..4467a08e 100644
+--- a/src/ui/sidebar.rs
++++ b/src/ui/sidebar.rs
+@@ -3908,6 +3908,180 @@ rows = [["state_icon","workspace"],["$dir","branch","git_status"]]"#,
+         }
+     }
+ 
++    /// Reads the number printed at the start of a workspace card, including the
++    /// dot-font glyphs used by the dot_spaces layout.
++    fn rendered_workspace_number(
++        app: &AppState,
++        buffer: &ratatui::buffer::Buffer,
++        card: &crate::app::state::WorkspaceCardArea,
++    ) -> usize {
++        let row: String = (card.rect.x..card.rect.x + card.rect.width)
++            .map(|x| buffer[(x, card.rect.y)].symbol())
++            .collect();
++        let digit_of = |c: char| {
++            (0..10u32).find(|d| {
++                let plain = char::from_digit(*d, 10).unwrap();
++                c == plain
++                    || crate::ui::dot_text(app, &plain.to_string())
++                        .chars()
++                        .next()
++                        .is_some_and(|glyph| glyph == c)
++            })
++        };
++        let digits: Vec<u32> = row
++            .chars()
++            .skip_while(|c| digit_of(*c).is_none())
++            .map_while(digit_of)
++            .collect();
++        assert!(!digits.is_empty(), "no workspace number in row {row:?}");
++        digits.iter().fold(0usize, |n, d| n * 10 + *d as usize)
++    }
++
++    fn test_app_for_workspace_numbers() -> crate::app::App {
++        let config: crate::config::Config = toml::from_str("").unwrap();
++        crate::app::App::new(
++            &config,
++            true,
++            None,
++            tokio::sync::mpsc::unbounded_channel().1,
++            crate::api::EventHub::default(),
++        )
++    }
++
++    #[test]
++    fn workspace_info_display_number_matches_rendered_numbers_for_worktree_groups() {
++        let mut app = test_app_for_workspace_numbers();
++        app.state.workspaces = vec![
++            workspace_with_worktree_space("main", Some("repo-key"), "/repo/herdr"),
++            Workspace::test_new("notes"),
++            workspace_with_worktree_space("issue", Some("repo-key"), "/repo/herdr-issue"),
++            Workspace::test_new("scratch"),
++            workspace_with_worktree_space("review", Some("repo-key"), "/repo/herdr-review"),
++        ];
++        app.state.ensure_test_terminals();
++
++        // (collapsed, active, selected): selected differs from active on purpose.
++        for (collapsed, active, selected) in [
++            (false, 0, 0),
++            (true, 0, 3),
++            (true, 4, 1),
++            (true, 0, 4),
++            (false, 3, 2),
++        ] {
++            if collapsed {
++                app.state.collapsed_space_keys.insert("repo-key".into());
++            } else {
++                app.state.collapsed_space_keys.remove("repo-key");
++            }
++            app.state.mode = Mode::Navigate;
++            app.state.active = Some(active);
++            app.state.selected = selected;
++            app.state.workspace_scroll = 0;
++
++            let area = Rect::new(0, 0, 30, 30);
++            let cards = compute_workspace_card_areas(&app.state, area);
++            app.state.view.workspace_card_areas = cards.clone();
++            let list_area = workspace_list_rect(area, app.state.sidebar_section_split);
++            let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
++            terminal
++                .draw(|frame| {
++                    render_workspace_list(&app.state, &app.terminal_runtimes, frame, list_area, true)
++                })
++                .unwrap();
++
++            for idx in 0..app.state.workspaces.len() {
++                let info = app.workspace_info(idx);
++                assert_eq!(info.number, idx + 1);
++                let json = serde_json::to_value(&info).unwrap();
++                match cards.iter().find(|card| card.ws_idx == idx) {
++                    Some(card) => {
++                        let shown = rendered_workspace_number(&app.state, terminal.backend().buffer(), card);
++                        assert_eq!(info.display_number, Some(shown), "ws {idx}, collapsed {collapsed}");
++                        assert_eq!(
++                            app.state.workspace_at_visible_position(shown - 1),
++                            Some(idx)
++                        );
++                    }
++                    None => {
++                        assert_eq!(info.display_number, None, "hidden ws {idx}");
++                        assert!(json.get("display_number").is_some_and(|v| v.is_null()));
++                    }
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn workspace_info_display_number_follows_daily_handoff_order() {
++        let mut app = test_app_for_workspace_numbers();
++        app.state.dot_spaces = true;
++        let config: crate::config::Config = toml::from_str(
++            r#"[ui.sidebar.spaces]
++rows = [["state_icon","workspace"]]"#,
++        )
++        .unwrap();
++        app.state.sidebar_spaces = config.ui.sidebar.spaces;
++        // Storage order: daily root, unrelated, handoff child of the daily root.
++        app.state.workspaces = ["daily", "unrelated", "handoff"]
++            .iter()
++            .enumerate()
++            .map(|(i, name)| {
++                let mut ws = Workspace::test_new(name);
++                ws.id = format!("test{i}");
++                ws
++            })
++            .collect();
++        for (idx, key, value) in [
++            (0, "daily", "12/21"),
++            (2, "parentws", "test0"),
++        ] {
++            app.state.workspaces[idx].metadata_tokens.patch(
++                std::collections::HashMap::from([(key.into(), Some(value.into()))]),
++                None,
++                std::time::Instant::now(),
++            );
++        }
++        app.state.ensure_test_terminals();
++
++        let area = Rect::new(0, 0, 26, 23);
++        let cards = compute_workspace_card_areas(&app.state, area);
++        assert_eq!(
++            cards.iter().map(|card| card.ws_idx).collect::<Vec<_>>(),
++            [0, 2, 1]
++        );
++        app.state.view.workspace_card_areas = cards.clone();
++        let mut terminal = Terminal::new(TestBackend::new(area.width, area.height)).unwrap();
++        terminal
++            .draw(|frame| {
++                render_workspace_list(
++                    &app.state,
++                    &app.terminal_runtimes,
++                    frame,
++                    workspace_list_rect(area, 1.0),
++                    false,
++                )
++            })
++            .unwrap();
++
++        let infos: Vec<_> = (0..3).map(|idx| app.workspace_info(idx)).collect();
++        assert_eq!(
++            infos.iter().map(|info| info.number).collect::<Vec<_>>(),
++            [1, 2, 3]
++        );
++        assert_eq!(
++            infos.iter().map(|info| info.display_number).collect::<Vec<_>>(),
++            [Some(1), Some(3), Some(2)]
++        );
++        for card in &cards {
++            let shown = rendered_workspace_number(&app.state, terminal.backend().buffer(), card);
++            assert_eq!(infos[card.ws_idx].display_number, Some(shown));
++            assert_eq!(
++                app.state.workspace_at_visible_position(shown - 1),
++                Some(card.ws_idx)
++            );
++        }
++    }
++
+     fn workspace_with_git_space(name: &str, key: &str) -> crate::workspace::Workspace {
+         let mut ws = crate::workspace::Workspace::test_new(name);
+         ws.cached_git_space = Some(crate::workspace::GitSpaceMetadata {

@@ -68,4 +68,4 @@
 
 - `herdr agent read` 末尾の `❯ …` 行は入力候補（サジェスト）の表示であり、ユーザー確認なしに未送信指示と判断しない。
 - 別 workspace の pane へ文面を送る前に `herdr` スキルの手順（vim が INSERT か確認 → Enter なしで `send-text` → 読み戻して全文確認 → Enter）を読む。
-- `ws2` などの番号指定は聞き返す前に `herdr workspace list` の `number` から `workspace_id` を引いて `pane read` で確認する（`wR4` のような ID を番号と誤認しない）。pane 作成前に対象 workspace のレイアウトを確認し、現在の workspace と異なれば明示 ID を使う。
+- `ws2` などの番号指定は聞き返す前に `herdr workspace list` の `display_number`（画面のサイドバー番号）から `workspace_id` を引いて `pane read` で確認する（`wR4` のような ID を番号と誤認しない）。`number` は保存順（移動するまでは作成順）で、daily 直下へ寄る子 WS があると画面と一致しないため使わない。`display_number` のキーが無い（旧サーバー）・一致なし・重複のときは、`number` や並び順で代用せず、label と cwd の候補を示して本人に確認する（`null` はその行が折り畳みで非表示という意味で、他の行の照合は続けてよい）。番号しか根拠がなく、表示順の異なるクライアントが接続している可能性があるときは、`pane read` や pane 作成の前に本人へ確認する。pane 作成前に対象 workspace のレイアウトを確認し、現在の workspace と異なれば明示 ID を使う。

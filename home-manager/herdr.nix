@@ -34,6 +34,8 @@ let
   # そのviewportを動かす(1行と1ページ)。Codexのwheel/Pageと、それ以外へのAlt透過は維持。
   # sidebar-wrap-nameは長いWS名を最大2行に折り返す(スクロールバー列も加味して行数を決める)。
   # worklog-sinceはWORKLOGフッターで名前を幅いっぱいまで1行に使い、タグ・開始時刻・経過時間を名前の下の1行へ並べる。
+  # workspace listのJSONへdisplay_number(サイドバー表示・数字キーと同じ番号。折り畳みで隠れた行はnull)を
+  # 追加する。numberは保存順のまま変えない。画面の「ws2」をCLIの番号で引き違えないために使う。
   # combined-frame-digestは個別機能ではなく、上記UIパッチ全部の合成描画を固定する
   # integration fixture。必ず最後に適用し、UIパッチを変えたらdigestを再生成する。
   # 並び順は開発branch v082-upgrade(専用worktreeで保持)のcommit順と一致させる。
@@ -65,6 +67,7 @@ let
     ./patches/herdr-workspace-task-headers.patch
     ./patches/herdr-normal-daily-row.patch
     ./patches/herdr-sidebar-indent.patch
+    ./patches/herdr-workspace-display-number.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

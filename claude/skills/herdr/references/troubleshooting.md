@@ -13,7 +13,7 @@ Herdr 0.8.2 では、`herdr integration status` が `current` でも、ペイン
 
 ## ワークスペースの自動命名が止まったとき
 
-1. `herdr workspace list` の表示番号から ID を引き、`herdr workspace get <id>` で `has_custom_name` と `tab_count` を確認する。未命名かつ1タブなら、プロンプト送信時に命名が走る。1タブにペインが複数あっても対象になる。
+1. `herdr workspace list` の `display_number`（画面の番号。`number` は保存順で一致しない）から ID を引き、`herdr workspace get <id>` で `has_custom_name` と `tab_count` を確認する。未命名かつ1タブなら、プロンプト送信時に命名が走る。1タブにペインが複数あっても対象になる。
 2. `~/.cache/herdr-title/daemon.log` の `codex retries exhausted` を探し、`actor=` の値を Base64url で復号して `WorkspaceID` を照合する。`exit_status=unavailable` には表示幅を超えた候補も含まれる。該当時刻の Codex の rollout から `cwd` が `~/.cache/herdr-title/work` の実行を探し、生成結果だけを取り出して、[実装の表示幅上限](../../../hooks/cmd/herdr-title/main.go) と照らし合わせる。
 3. フックの再ビルド後は、次のフックイベントで命名デーモンがビルドの変更を検知して切り替わる。macOS では `lsof -a -p <daemon-pid> -d txt` で実行中の `herdr-title` の inode を調べ、`stat -f '%i' ~/.config/claude/hooks/herdr-title` と照合すると、配備したバイナリが動いていることを確認できる。
 

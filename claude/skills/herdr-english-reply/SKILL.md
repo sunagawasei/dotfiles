@@ -26,7 +26,7 @@ description: >-
 
 既定は**focused追従**: ARGUMENTSが空なら、番号を聞かずに「focused追従で動く。返信案を送って」とだけ返す。以後、添削のたびに `herdr workspace list` で `focused: true` のworkspace（＝ユーザーがいまherdrで開いているspace）を対象にする。ユーザーがherdr側でspaceを切り替えれば、次の添削から自動的にそのspaceの会話を踏まえる。
 
-`/herdr-english-reply <番号>`（例: `/herdr-english-reply 3`）のように番号（`herdr workspace list` の `number`）が渡された場合だけ、そのworkspaceに**固定**する。会話の途中で番号だけを送られた場合も固定へ切り替える（`0` または `auto` でfocused追従へ戻す）。
+`/herdr-english-reply <番号>`（例: `/herdr-english-reply 3`）のように番号（画面の番号。`herdr workspace list` の `display_number`。`number` は保存順で画面と一致しない）が渡された場合だけ、そのworkspaceに**固定**する。会話の途中で番号だけを送られた場合も固定へ切り替える（`0` または `auto` でfocused追従へ戻す）。
 
 ### 2. 対象paneを解決する
 
@@ -37,8 +37,8 @@ herdr workspace list
 herdr pane list --workspace <workspace_id>
 ```
 
-- focused追従: `focused: true` のエントリから `workspace_id` を取る。**前回と対象workspaceが変わっていたら、出力の冒頭に「(workspace <number>: <label>)」と1行添える**（読んでいる相手が切り替わったことの明示。毎回は出さない）
-- 番号固定: `number` 一致のエントリから取る。初回に控えた `workspace_id` と食い違ったら黙って進めず、`label` を添えて対象が変わっていないか確認する
+- focused追従: `focused: true` のエントリから `workspace_id` を取る。**前回と対象workspaceが変わっていたら、出力の冒頭に「(workspace <display_number>: <label>)」と1行添える。`display_number` が無い・`null` のときは番号を省いて label だけ示す**（読んでいる相手が切り替わったことの明示。毎回は出さない）
+- 番号固定: `display_number` 一致のエントリから取る。キーが無い・一致なし・重複のときは `number` で代用せず、`label` と cwd の候補を示して確認する。初回に控えた `workspace_id` と食い違ったら黙って進めず、`label` を添えて対象が変わっていないか確認する
 - pane一覧のうち `agent` フィールドを持つpaneが対象（nvim等のpaneにはこのフィールドがない）。複数あれば pane_id / agent / `terminal_title_stripped` を並べて選ばせる。0件ならその旨を伝えて聞き直す
 
 ### 3. 相手の最新返信を読む
