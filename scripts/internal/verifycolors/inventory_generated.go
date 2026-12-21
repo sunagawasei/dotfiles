@@ -619,7 +619,7 @@ var generatedPairs = []PairSpec{
 	},
 	{
 		ConsumerID: "claude.theme.permission",
-		Foreground: "teals.border",
+		Foreground: "teals.bright",
 		Background: AmbientBackground(),
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
@@ -628,7 +628,7 @@ var generatedPairs = []PairSpec{
 	},
 	{
 		ConsumerID: "claude.theme.permissionShimmer",
-		Foreground: "teals.bright",
+		Foreground: "foregrounds.bright",
 		Background: AmbientBackground(),
 		Class:      "report-only",
 		Profiles:   []RenderProfile{"truecolor"},
