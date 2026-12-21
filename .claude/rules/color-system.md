@@ -18,6 +18,12 @@ paths:
 - **背景階層**: `#0C1226`（外枠・タブバー）→ `#1A2340`（作業領域）→ `#1F2745`（ポップアップ・非アクティブ）→ `#332E56`（サイドバー・フロート）→ `#9385C8`（選択強調）
 - **文字優先度**: `#F8FCFD`（強調）→ `#96D7F5`（数値・アクティブ）→ `#CDE9F5`（標準本文）→ `#ABA4C4`（補助情報）
 
+## Claude Code テーマ（`claude/themes/ghost-visor.json`）
+
+- WezTerm は透過 0.70 とぼかしのため、実効背景は設計背景 `#1A2340` より明るい `#55596B`（スクショの画素値で実測、背面で変動する）。コントラストは設計背景だけでなく `go run ./cmd/verify-colors --environment-profile='wezterm=#55596B'` でも確認する。
+- インラインコード（`path` 等）は `permission` 色で描かれる（実機確認済み）。`permission` と `permissionShimmer` は `claude`・`planMode`・`ide` と同じシアンになるため、権限ダイアログの枠は通常表示と色で区別しにくい（未確認）。
+- テーマ JSON の変更は Claude Code を再起動せず反映される。`verify-cvd-pairs` は Claude テーマの割り当てを検査しないので、Claude 用キーの色を変えたら CVD 差を別途計算する。
+
 ## 変更後の必須検証
 
 色定義を変えなくても、色を参照するファイル（`home-manager/tools/hunk.nix`・`wezterm/keybinds.lua` 等）の行数が変わると `Source: <file>:<line>` がずれて drift する（移動・改名時は `scripts/internal/verifycolors/sourceinventory/` の参照パスも更新する）。編集後は必ず次をすべて通す。
