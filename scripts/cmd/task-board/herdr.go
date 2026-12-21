@@ -252,33 +252,33 @@ func (h herdr) sizeStrip(b binding, rows, wanted int) (hasHeader bool) {
 
 // normalize places the strip directly under its owner pane, whichever order the panes were opened in.
 // Moving within one tab is a no-op in Herdr, so the strip goes through a temporary tab and back.
-func (h herdr) normalize(b binding) error {
+func (h herdr) normalize(b binding) (moved bool, err error) {
 	if !h.exists(b.Owner) || !h.exists(b.Strip) {
-		return nil
+		return false, nil
 	}
 	layout, err := h.layout(b.Strip.ID)
 	if err != nil || layout.Zoomed {
-		return err
+		return false, err
 	}
 	var exported struct {
 		Layout struct{ Root *layoutNode }
 	}
 	if err := h.socketRequest("layout.export", map[string]string{"pane_id": b.Strip.ID}, &exported); err != nil {
-		return err
+		return false, err
 	}
 	if _, ok := exported.Layout.Root.stripSplit(b.Owner.ID, b.Strip.ID, []bool{}); ok {
-		return nil
+		return false, nil
 	}
 	owner, strip := layout.rect(b.Owner.ID), layout.rect(b.Strip.ID)
 	ratio := stripRatio(owner.Height+strip.Height, strip.Height)
 	if _, err := h.command("pane", "move", b.Strip.ID, "--new-tab", "--workspace", b.Strip.Workspace, "--no-focus"); err != nil {
-		return err
+		return false, err
 	}
 	if _, err := h.command("pane", "move", b.Strip.ID, "--tab", b.Owner.Tab, "--split", "down", "--target-pane", b.Owner.ID,
 		"--ratio", strconv.FormatFloat(ratio, 'f', 3, 64), "--no-focus"); err != nil {
-		return fmt.Errorf("the task board strip is left in its own tab: %w", err)
+		return true, fmt.Errorf("the task board strip is left in its own tab: %w", err)
 	}
-	return nil
+	return true, nil
 }
 
 func (h herdr) bindingPath(owner string) string {
@@ -486,7 +486,8 @@ func runHerdr(command, pane string) error {
 		}
 		return h.open(b.Owner.ID)
 	case "normalize":
-		return h.normalize(b)
+		_, err := h.normalize(b)
+		return err
 	case "visible":
 		if !h.exists(b.Strip) {
 			return errors.New("the task board strip is closed")

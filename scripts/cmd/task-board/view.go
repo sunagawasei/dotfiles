@@ -273,7 +273,7 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 		go h.watchDaily(binding, daily)
 	}
 	var lastSummary string
-	var lastReport time.Time
+	var lastReport, lastPlaced time.Time
 	reload := func() {
 		rows, cols := terminalSize()
 		var lines []string
@@ -321,6 +321,17 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 			}
 			lines = fullView(b, selected, rows, cols, notice)
 		} else if err == nil {
+			// Panes split after attach (nvim, handoff) can leave the strip spanning them; put it back under the owner.
+			if time.Since(lastPlaced) >= 3*time.Second {
+				lastPlaced = time.Now()
+				moved, err := h.normalize(binding)
+				if err != nil {
+					lastPlaced = lastPlaced.Add(27 * time.Second)
+				}
+				if moved {
+					sized = stripSize{}
+				}
+			}
 			size := stripSize{rows, cols, stripRows(b)}
 			if size != sized {
 				sized = size
