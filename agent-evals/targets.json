@@ -1,4 +1,6 @@
 {
+  "weekly-candidates": "agent-evals/fixtures/weekly/AGENTS.md",
+  "weekly-selected": "agent-evals/fixtures/weekly/AGENTS.md",
   "board-missing": "claude/skills/task-board/SKILL.md",
   "board-occupied": "claude/skills/task-board/SKILL.md",
   "month-existing": "agent-evals/fixtures/month/AGENTS.md",
