@@ -15,9 +15,6 @@
 # warning と tritanopia で収束し、info を builtin_variable と同値にすると
 # success との分離が基準を割る。
 #
-# wezterm.inactive_tab は core.panel_bg と別の値を持つ。core.panel_bg を使うと
-# active_tab とのコントラスト比が 1.61 に留まる。別値にして 1.81。
-#
 # 値の由来は3種類ある。
 #   1. 実測: 上記アンカーそのもの、またはそれに最も近い調整値
 #   2. 合成: 壁紙に対応色が無い役(緑・黄・予備の一部)を、実測色から導いた値
@@ -124,16 +121,6 @@ bright_blue = "#AFB8D9"
 bright_magenta = "#E6BCF4"
 bright_cyan = "#96D7F5"
 bright_white = "#F8FCFD"
-
-[wezterm]
-background = "#1A2340"
-tab_bar = "#0C1226"
-active_tab = "#524A86"
-inactive_tab = "#2A2748"
-active_tab_fg = "#96D7F5"
-inactive_tab_fg = "#A8A5C2"
-selection_bg = "#9385C8"
-split = "#4C4C74"
 
 [nvim]
 bg = "#1A2340"

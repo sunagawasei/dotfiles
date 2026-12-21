@@ -34,7 +34,6 @@ type colorPalette struct {
 	Git         map[string]string `toml:"git"`
 	UI          map[string]string `toml:"ui"`
 	ANSI        map[string]string `toml:"ansi"`
-	WezTerm     map[string]string `toml:"wezterm"`
 	Nvim        map[string]string `toml:"nvim"`
 	Zsh         map[string]string `toml:"zsh"`
 }
@@ -164,8 +163,6 @@ func (p *colorPalette) section(name string) (map[string]string, error) {
 		return p.UI, nil
 	case "ansi":
 		return p.ANSI, nil
-	case "wezterm":
-		return p.WezTerm, nil
 	case "nvim":
 		return p.Nvim, nil
 	case "zsh":
@@ -541,7 +538,6 @@ func generateOutputs(root, sourceName string, palette *colorPalette) ([]outputFi
 		template string
 	}{
 		{filepath.Join(root, "nvim/lua/config/palette.lua"), paletteLuaTemplate},
-		{filepath.Join(root, "wezterm/colors.lua"), weztermLuaTemplate},
 		{filepath.Join(root, "ghostty/themes/ghost-visor"), ghosttyThemeTemplate},
 		{filepath.Join(root, "home-manager/colors.nix"), nixColorsTemplate},
 		{filepath.Join(root, "claude/themes/ghost-visor.json"), claudeThemeTemplate},
@@ -946,108 +942,6 @@ M.colors = {
 }
 
 return M
-`
-
-const weztermLuaTemplate = `-- ` + generatedNotice + `
--- TOML source: colors/{{source}}
-
-return {
-  metadata = { name = "{{metadata.name}}" },
-  core = {
-    background = "{{core.background}}",
-    darkest_bg = "{{core.darkest_bg}}",
-    sunken_bg = "{{core.sunken_bg}}",
-    panel_bg = "{{core.panel_bg}}",
-    ui_shadow = "{{core.ui_shadow}}",
-    active_line = "{{core.active_line}}",
-    selection_bg = "{{core.selection_bg}}",
-    selection_fg = "{{core.selection_fg}}",
-  },
-  foregrounds = {
-    main = "{{foregrounds.main}}",
-    bright = "{{foregrounds.bright}}",
-    dim = "{{foregrounds.dim}}",
-    subdued = "{{foregrounds.subdued}}",
-    heading = "{{foregrounds.heading}}",
-  },
-  teals = {
-    bright = "{{teals.bright}}",
-    mid_bright = "{{teals.mid_bright}}",
-    standard = "{{teals.standard}}",
-    muted = "{{teals.muted}}",
-    deep = "{{teals.deep}}",
-    border = "{{teals.border}}",
-    dark_accent = "{{teals.dark_accent}}",
-    sea_green = "{{teals.sea_green}}",
-  },
-  blues_slates = {
-    slate_mid = "{{blues_slates.slate_mid}}",
-    punctuation_gray = "{{blues_slates.punctuation_gray}}",
-    comment_gray = "{{blues_slates.comment_gray}}",
-    git_blame_gray = "{{blues_slates.git_blame_gray}}",
-    slate_dark = "{{blues_slates.slate_dark}}",
-    ocean_blue = "{{blues_slates.ocean_blue}}",
-    sky_slate = "{{blues_slates.sky_slate}}",
-    cloud_slate = "{{blues_slates.cloud_slate}}",
-    deep_ocean = "{{blues_slates.deep_ocean}}",
-  },
-  purples = {
-    lavender = "{{purples.lavender}}",
-    muted_purple = "{{purples.muted_purple}}",
-    bright_purple = "{{purples.bright_purple}}",
-    dark_purple = "{{purples.dark_purple}}",
-    deep_glitch = "{{purples.deep_glitch}}",
-    soft_magenta = "{{purples.soft_magenta}}",
-    dark_rose = "{{purples.dark_rose}}",
-  },
-  semantic = {
-    success = "{{semantic.success}}",
-    warning = "{{semantic.warning}}",
-    error = "{{semantic.error}}",
-    info = "{{semantic.info}}",
-    hint = "{{semantic.hint}}",
-    comment = "{{semantic.comment}}",
-    git_blame = "{{semantic.git_blame}}",
-    string = "{{semantic.string}}",
-    keyword = "{{semantic.keyword}}",
-    punctuation = "{{semantic.punctuation}}",
-    function_color = "{{semantic.function}}",
-    type_color = "{{semantic.type}}",
-    variable = "{{semantic.variable}}",
-    builtin_variable = "{{semantic.builtin_variable}}",
-    number = "{{semantic.number}}",
-    operator = "{{semantic.operator}}",
-    constant = "{{semantic.constant}}",
-  },
-  ansi = {
-    black = "{{ansi.black}}",
-    red = "{{ansi.red}}",
-    green = "{{ansi.green}}",
-    yellow = "{{ansi.yellow}}",
-    blue = "{{ansi.blue}}",
-    magenta = "{{ansi.magenta}}",
-    cyan = "{{ansi.cyan}}",
-    white = "{{ansi.white}}",
-    bright_black = "{{ansi.bright_black}}",
-    bright_red = "{{ansi.bright_red}}",
-    bright_green = "{{ansi.bright_green}}",
-    bright_yellow = "{{ansi.bright_yellow}}",
-    bright_blue = "{{ansi.bright_blue}}",
-    bright_magenta = "{{ansi.bright_magenta}}",
-    bright_cyan = "{{ansi.bright_cyan}}",
-    bright_white = "{{ansi.bright_white}}",
-  },
-  wezterm = {
-    background = "{{wezterm.background}}",
-    tab_bar = "{{wezterm.tab_bar}}",
-    active_tab = "{{wezterm.active_tab}}",
-    inactive_tab = "{{wezterm.inactive_tab}}",
-    active_tab_fg = "{{wezterm.active_tab_fg}}",
-    inactive_tab_fg = "{{wezterm.inactive_tab_fg}}",
-    selection_bg = "{{wezterm.selection_bg}}",
-    split = "{{wezterm.split}}",
-  },
-}
 `
 
 const nixColorsTemplate = `# ` + generatedNotice + `

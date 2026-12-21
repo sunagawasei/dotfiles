@@ -8,7 +8,7 @@ macOS上の開発ツール設定を管理する個人用dotfiles。stow等の自
 
 ## 標準と違う慣習
 
-- 配色は `colors/ghost-visor.toml` が唯一のソース。wezterm・nvim・home-manager・lazygit・gh-dash・vim・statusline・`COLOR-SYSTEM.md` は `cd scripts && go run ./cmd/generate-colors` で生成する。派生側を直接編集しない
+- 配色は `colors/ghost-visor.toml` が唯一のソース。nvim・home-manager・lazygit・gh-dash・vim・statusline・`COLOR-SYSTEM.md` は `cd scripts && go run ./cmd/generate-colors` で生成する。派生側を直接編集しない
 - Nix / home-manager の反映は `darwin-apply`（`sudo darwin-rebuild switch --flake ~/.config` のラッパー）
 - 新規ファイルは `git add` してから rebuild する。flakeはgit追跡ファイルしか見ないため、未追跡だとNix評価が失敗する
 

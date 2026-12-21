@@ -72,7 +72,6 @@ in
       "raycast"
       # ターミナル
       "ghostty"
-      "wezterm@nightly"
       # フォント
       "font-geist"
       "font-geist-mono"

@@ -93,11 +93,6 @@ func main() {
 		}
 	}
 	files[target] = read(source)
-	if *id == "rule-wezterm-conflict" {
-		for _, p := range []string{"wezterm/keybinds.lua", "herdr/config.toml"} {
-			files[p] = read("agent-evals/fixtures/wezterm-conflict/" + p)
-		}
-	}
 	if *omit != "" {
 		if strings.Count(files[target], *omit) != 1 {
 			log.Fatal("expected exactly one match in ", target)

@@ -98,5 +98,5 @@ opt.laststatus = 3
 vim.o.winborder = "rounded"
 
 -- East Asian Ambiguous Width文字の扱い
--- WezTermの設定（treat_east_asian_ambiguous_width_as_wide = false）と一致させる
+-- ターミナル側で曖昧幅を狭い扱いにする設定と一致させる
 opt.ambiwidth = "single"

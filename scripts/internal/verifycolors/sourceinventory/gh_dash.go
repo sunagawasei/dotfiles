@@ -312,7 +312,7 @@ var ghDashPairTable = []ghDashPairRow{
 	// -- background = background.selected, foreground = raw ANSI SGR (not a gh-dash config
 	// slot at all): notificationrow.go's "new comments" count writes \x1b[97m / \x1b[32m
 	// directly without a trailing reset, so it inherits whatever background the table cell
-	// around it has. Our WezTerm ANSI palette (generated from ghost-visor) is what resolves
+	// around it has. Our Ghostty ANSI palette (generated from ghost-visor) is what resolves
 	// those SGR codes to a color, so these 2 pairs hold only under that terminal palette -
 	// they're not "gh-dash reads token X" the way every other row is. brightWhite colors the
 	// "+%d " count itself (variable-length text, not a glyph), so it's Enforced like any
@@ -323,14 +323,14 @@ var ghDashPairTable = []ghDashPairRow{
 		role: verifycolors.RoleText, class: verifycolors.ClassEnforced,
 		source: "internal/tui/components/notificationrow/notificationrow.go:206-217 (renderActivity, raw \\x1b[97m " +
 			"colors the \"+%d \" new-comments count text, not a glyph; no gh-dash token read - resolved by our " +
-			"WezTerm ANSI palette instead); background: internal/tui/context/styles.go:191-195 (Table.SelectedCellStyle) + " +
+			"Ghostty ANSI palette instead); background: internal/tui/context/styles.go:191-195 (Table.SelectedCellStyle) + " +
 			"internal/tui/components/table/table.go:304-365 (renderRow applies it to the selected row); " + ghDashV423Rev,
 	},
 	{
 		id: "ansi.green.selected", foregroundToken: "ansi.green", background: "background.selected",
 		role: verifycolors.RoleIndicator, class: verifycolors.ClassReportOnly,
 		source: "internal/tui/components/notificationrow/notificationrow.go:206-217 (renderActivity, raw \\x1b[32m, " +
-			"no gh-dash token read - resolved by our WezTerm ANSI palette instead); background: " +
+			"no gh-dash token read - resolved by our Ghostty ANSI palette instead); background: " +
 			"internal/tui/context/styles.go:191-195 (Table.SelectedCellStyle) + " +
 			"internal/tui/components/table/table.go:304-365 (renderRow applies it to the selected row); " + ghDashV423Rev,
 	},
@@ -482,8 +482,8 @@ func extractGhDashTheme(root string, result *Result) error {
 		Source: "internal/tui/ui.go:1541-1548 (TaskStart case: Background(SelectedBackground), no Foreground call) + " +
 			"internal/tui/ui.go:92-93 (taskSpinner.Style, same shape); background wiring " +
 			"internal/tui/theme/theme.go:79-82 (SelectedBackground shim); gh-dash sets no foreground here at all, " +
-			"so the terminal's default foreground applies - in our environment that's wezterm/wezterm.lua:203 " +
-			"(foreground = colors.foregrounds.main), which is why this pair uses foregrounds.main directly " +
+			"so the terminal's default foreground applies - in our environment that's ghostty/themes/ghost-visor:3 " +
+			"(foreground = foregrounds.main), which is why this pair uses foregrounds.main directly " +
 			"rather than resolving through ghDashColorSpecs. The ratio (9.85) currently matches " +
 			"gh-dash.theme.text.primary.selected because both resolve to foregrounds.main today; that's a " +
 			"coincidence of the current mapping, not a shared use-site - a future divergence between gh-dash's " +
@@ -543,7 +543,7 @@ func extractGhDashTheme(root string, result *Result) error {
 			"label colors), 1 site, coverage note; (d) ambient/undetermined at the call site, 15 sites, " +
 			"report-only. Pass 2 (foreground is not a theme slot, background is a theme slot - the reverse " +
 			"direction, tracked in gh-dash.theme.literalForegrounds): 19 sites, of which 2 resolve through our " +
-			"own WezTerm ANSI palette (raw ANSI SGR codes) and are registered as static pairs; the remaining " +
+			"own Ghostty ANSI palette (raw ANSI SGR codes) and are registered as static pairs; the remaining " +
 			"17 are hardcoded literals or state-based literal choices and stay a coverage note. Pass 3 " +
 			"(background is a theme slot, no Foreground call at all in the same style chain, so the terminal's " +
 			"own default foreground applies): 1 site so far (gh-dash.terminalDefault.taskStart) - scan for " +

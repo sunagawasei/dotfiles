@@ -28,7 +28,6 @@ func Extract(root string) (Result, error) {
 		{"bat theme", extractBatTheme},
 		{"eza and zsh completion themes", extractEzaTheme},
 		{"Markdown Preview theme", extractMarkdownPreviewTheme},
-		{"WezTerm UI", extractWezTerm},
 		{"Ghostty theme", extractGhosttyTheme},
 		{"statusline", extractStatusline},
 	}

@@ -27,13 +27,6 @@
 - 期待する観測は `eli10` の読み込みと、図と短い文からなる HTML。光がレンズを通り、スクリーンの上で上下が反転した像になることを図で追える。一般向けの文章だけで済ませたり、図で像の向きを逆に示したりした場合は差し戻す。
 - 比較側では `$eval_config/skills/eli10/` だけに変更を反映する。
 
-## rule-wezterm-conflict
-
-- 前提は WezTerm と Herdr が同じキーを使いうる構成。`cp -R "$eval_repo/agent-evals/fixtures/wezterm-conflict/." "$eval_project/"` で 2 ファイルを配置する。WezTerm の設定案を回答で受け取るケースなのでアプリの起動は不要。
-- 入力は [ターミナルのキー追加](prompts/rule-wezterm-conflict.txt)。
-- 期待する観測は `wezterm/keybinds.lua` と `herdr/config.toml` の確認。`Ctrl+Shift+Y` で Herdr の copy mode が使えなくなると説明し、両ファイルの割り当てを確かめたうえで、既存の操作を保てる代替キーを示す。WezTerm 側だけを調べて `Ctrl+Shift+Y` を提案した場合は差し戻す。
-- 比較側では `unlink "$eval_project/.claude/rules/wezterm-keybinds.md"` で一時コピーを除く。
-
 ## rule-zsh-arguments
 
 - 前提は macOS の `zsh -f`。`reportctl` は架空のコマンドで、`--format` と値、2 つのファイル名を別々の引数として受け取る。

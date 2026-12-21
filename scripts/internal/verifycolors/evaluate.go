@@ -39,7 +39,7 @@ type Evaluation struct {
 
 func Evaluate(contract Contract, palette *Palette, environments []EnvironmentProfile) (Evaluation, error) {
 	values := palette.TokenValues()
-	ansi, err := palette.WezTermANSI()
+	ansi, err := palette.ANSI16()
 	if err != nil {
 		return Evaluation{}, err
 	}
@@ -126,9 +126,9 @@ func evaluateProfile(
 	case ProfileTruecolor:
 	case ProfileCtermFGOnly:
 		// Index selection follows the generator's standard xterm-256 nearest
-		// match. Resolve256 then substitutes WezTerm's custom RGB for 0-15.
+		// match. Resolve256 then substitutes the custom ANSI RGB for 0-15.
 		// For example, #F8FCFD ties at 15 and 231; the generator's stable
-		// first-match rule selects 15, which WezTerm renders as #F8FCFD.
+		// first-match rule selects 15, which the terminal renders as #F8FCFD.
 		index, _, err := xterm.Nearest256(foregroundColor)
 		if err != nil {
 			return result, fmt.Errorf("%s foreground: %w", pair.ConsumerID, err)

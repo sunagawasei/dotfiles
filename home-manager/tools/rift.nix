@@ -8,7 +8,7 @@ in
 {
   home.packages = [ rift ];
 
-  # 全操作を Ctrl+Option+キーにする(roBa は左下段の LCTRL と LALT で押せる)。wezterm/herdr/nvim/Claude Code はどれも使わない組み合わせ。
+  # 全操作を Ctrl+Option+キーにする(roBa は左下段の LCTRL と LALT で押せる)。herdr/nvim/Claude Code はどれも使わない組み合わせ。
   # 名前が hyper なのは [modifier_combinations] の定義名で、Cmd は含まない。
   # roBa は数字キーが NUM レイヤーにあるので、ワークスペースは右手の文字キー(U/I/O/P)に割り当てる。
   # [keys] は標準のキー割り当てを丸ごと置き換える。0.5.5 は [settings] が無いと起動時に panic する
@@ -146,7 +146,7 @@ in
     app_id = "com.sunagawasei.prompt-line"
     manage = false
 
-    # 未登録のアプリは WezTerm や Slack のワークスペースに混ざらないよう Main に送る
+    # 未登録のアプリは Ghostty や Slack のワークスペースに混ざらないよう Main に送る
     [[virtual_workspaces.app_rules]]
     title_regex = ".*"
     workspace = "Main"

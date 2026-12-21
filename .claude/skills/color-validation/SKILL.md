@@ -24,7 +24,7 @@ go run ./cmd/verify-colors
 
 ### 生成対象ファイル
 
-- 丸ごと生成: `nvim/lua/config/palette.lua`、`wezterm/colors.lua`、`home-manager/colors.nix`
+- 丸ごと生成: `nvim/lua/config/palette.lua`、`ghostty/themes/ghost-visor`、`home-manager/colors.nix`
 - マーカーブロック置換: `lazygit/config.yml`、`gh-dash/config.yml`、`vim/vimrc`（cterm256 近似）、`claude/statusline.sh`（10 進 RGB）、`COLOR-SYSTEM.md`
 - 別経路（Nix symlink）: `zsh/.zshrc` は `darwin-apply`（`darwin-rebuild switch --flake ~/.config`）で反映する。switch 前は `verify-colors` の `UNKNOWN HEX LITERALS` が `zsh/.zshrc` に対して失敗する場合があるが、switch 未実施による既知の現象なので不整合と誤認しない。
 

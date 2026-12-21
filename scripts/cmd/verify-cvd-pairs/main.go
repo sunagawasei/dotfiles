@@ -483,9 +483,6 @@ var namedChecks = func() []check {
 		{First: "semantic.builtin_variable", Second: "semantic.keyword", Vision: "protanopia", BaselineDE: 19.9496},
 		{First: "semantic.builtin_variable", Second: "semantic.keyword", Vision: "deuteranopia", BaselineDE: 14.0765},
 		{First: "semantic.builtin_variable", Second: "semantic.keyword", Vision: "tritanopia", BaselineDE: 32.5324},
-		{First: "wezterm.active_tab", Second: "wezterm.inactive_tab", Vision: "protanopia", BaselineDE: 20.4237},
-		{First: "wezterm.active_tab", Second: "wezterm.inactive_tab", Vision: "deuteranopia", BaselineDE: 21.0455},
-		{First: "wezterm.active_tab", Second: "wezterm.inactive_tab", Vision: "tritanopia", BaselineDE: 12.8677},
 		{First: "semantic.variable", Second: "semantic.string", Vision: "protanopia", BaselineDE: 16.1447},
 		{First: "semantic.variable", Second: "semantic.string", Vision: "deuteranopia", BaselineDE: 16.9574},
 		{First: "semantic.variable", Second: "semantic.string", Vision: "tritanopia", BaselineDE: 16.4429},
@@ -505,7 +502,7 @@ var namedChecks = func() []check {
 		{First: "semantic.info", Second: "semantic.builtin_variable", Vision: "deuteranopia", BaselineDE: 3.0, Kind: KindMinimumSeparation},
 		{First: "semantic.info", Second: "semantic.builtin_variable", Vision: "tritanopia", BaselineDE: 3.0, Kind: KindMinimumSeparation},
 	}
-	for index := range checks[:87] {
+	for index := range checks[:84] {
 		checks[index].Kind = KindHistoricalFloor
 	}
 	return checks
@@ -544,7 +541,6 @@ var namedPairOrder = [][2]string{
 	{"semantic.constant", "semantic.type"},
 	{"semantic.variable", "semantic.constant"},
 	{"semantic.builtin_variable", "semantic.keyword"},
-	{"wezterm.active_tab", "wezterm.inactive_tab"},
 	{"semantic.variable", "semantic.string"},
 	{"semantic.variable", "semantic.type"},
 }
@@ -625,8 +621,8 @@ func validateTablesWithFixture(values map[verifycolors.TokenRef]string, fixture 
 	if len(ansiChecks) != 360 {
 		return fmt.Errorf("ansiChecks count = %d, want 360", len(ansiChecks))
 	}
-	if len(namedChecks) != 99 {
-		return fmt.Errorf("namedChecks count = %d, want 99", len(namedChecks))
+	if len(namedChecks) != 96 {
+		return fmt.Errorf("namedChecks count = %d, want 96", len(namedChecks))
 	}
 	if len(waivers) != 3 {
 		return fmt.Errorf("waivers count = %d, want 3", len(waivers))
@@ -726,8 +722,8 @@ func validateTablesWithFixture(values map[verifycolors.TokenRef]string, fixture 
 			}
 		}
 	}
-	if len(seenNamed) != 99 {
-		return fmt.Errorf("namedChecks has %d triples, want 99", len(seenNamed))
+	if len(seenNamed) != 96 {
+		return fmt.Errorf("namedChecks has %d triples, want 96", len(seenNamed))
 	}
 	for kind, allowlist := range namedPairAllowlists {
 		for _, pair := range allowlist {
@@ -741,7 +737,7 @@ func validateTablesWithFixture(values map[verifycolors.TokenRef]string, fixture 
 			return fmt.Errorf("namedChecks kind %q has %d pairs, want %d", kind, len(seenNamedPairs[kind]), len(allowlist))
 		}
 	}
-	wantRows := map[checkKind]int{KindHistoricalFloor: 87, KindAchievedFreeze: 3, KindMinimumSeparation: 9}
+	wantRows := map[checkKind]int{KindHistoricalFloor: 84, KindAchievedFreeze: 3, KindMinimumSeparation: 9}
 	for kind, want := range wantRows {
 		if kindRows[kind] != want {
 			return fmt.Errorf("namedChecks kind %q has %d rows, want %d", kind, kindRows[kind], want)

@@ -169,7 +169,7 @@ func addHerdrResetCoverageNote(result *Result, key, source string) {
 	result.addCoverageNote(verifycolors.CoverageNote{
 		ID: "herdr.theme." + key + ".reset",
 		Reason: fmt.Sprintf(
-			"%s is strictly checked as the fixed string \"reset\"; it restores the terminal default background after Clear, so the effective color depends on WezTerm core.background at 0.90 opacity composited with the wallpaper and cannot be represented as a static color pair",
+			"%s is strictly checked as the fixed string \"reset\"; it restores the terminal default background after Clear, so the effective color depends on the terminal background opacity composited with the wallpaper and cannot be represented as a static color pair",
 			key,
 		),
 		Source: source,

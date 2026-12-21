@@ -20,7 +20,6 @@ type Palette struct {
 	Git         map[string]string `toml:"git"`
 	UI          map[string]string `toml:"ui"`
 	ANSI        map[string]string `toml:"ansi"`
-	WezTerm     map[string]string `toml:"wezterm"`
 	Nvim        map[string]string `toml:"nvim"`
 	Zsh         map[string]string `toml:"zsh"`
 }
@@ -65,7 +64,7 @@ func (p *Palette) ValidateColors() error {
 	return nil
 }
 
-func (p *Palette) WezTermANSI() ([16]xterm.RGB, error) {
+func (p *Palette) ANSI16() ([16]xterm.RGB, error) {
 	names := []string{
 		"black", "red", "green", "yellow", "blue", "magenta", "cyan", "white",
 		"bright_black", "bright_red", "bright_green", "bright_yellow",
@@ -97,7 +96,6 @@ func (p *Palette) sections() map[string]map[string]string {
 		"git":          p.Git,
 		"ui":           p.UI,
 		"ansi":         p.ANSI,
-		"wezterm":      p.WezTerm,
 		"nvim":         p.Nvim,
 		"zsh":          p.Zsh,
 	}

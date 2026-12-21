@@ -169,7 +169,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 - サブタスク同士が**作業中に**情報をやり取りする必要がある(片方の中間結果をもう片方が引き取る)
 - 3人以上を並行させ、共有タスクリストで進行管理する規模になる
 
-**この環境ではteammateは別プロセスにならない**(2026-09-06実測。`~/.claude/teams/<team>/config.json`が`backendType: "in-process"`。別ペインで立てるにはtmuxかiTerm2が要り、WezTermは対象外)。「独立した文脈で並行に考えさせる」も「あとから呼び戻して継続させる」もsubagentで取れるので、上の2つに当たらないならsubagentを選ぶ。
+**この環境ではteammateは別プロセスにならない**(2026-09-06実測。`~/.claude/teams/<team>/config.json`が`backendType: "in-process"`。別ペインで立てるにはtmuxかiTerm2が要る)。「独立した文脈で並行に考えさせる」も「あとから呼び戻して継続させる」もsubagentで取れるので、上の2つに当たらないならsubagentを選ぶ。
 
 - 有効化は`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`(`claude/settings.json`、git管理外)
 - teammateへの実装依頼にも「subtaskパケット」を渡す

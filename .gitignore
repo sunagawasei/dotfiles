@@ -111,7 +111,6 @@ yarn-error.log*
 .claude/rules/*
 !.claude/rules/color-system.md
 !.claude/rules/neovim.md
-!.claude/rules/wezterm-keybinds.md
 
 # MCP Serena設定・キャッシュ（ローカル環境固有）
 .serena/
@@ -234,7 +233,6 @@ claude/skills/*
 !claude/skills/cognitive-rhythm-writing/
 !claude/skills/herdr/
 !claude/skills/task-board/
-!claude/skills/herdr-english-reply/
 !claude/skills/split-commits/
 !claude/skills/handoff/
 !claude/skills/herdr-deploy/

@@ -10,7 +10,7 @@ macOS上の開発ツール設定を管理する個人用dotfiles。stow等の自
 
 `colors/ghost-visor.toml` が全ツールのカラー定義の唯一のソース。**個々の色値をこのファイルへ転記しない**（転記は必ず陳腐化する）。実値は常に TOML と `COLOR-SYSTEM.md` を読む。
 
-派生ファイル（wezterm・nvim・home-manager・lazygit・gh-dash・vim・`claude/statusline.sh`・`COLOR-SYSTEM.md`）は生成物なので直接編集しない。TOMLを編集してから生成と検証を流す:
+派生ファイル（nvim・home-manager・lazygit・gh-dash・vim・`claude/statusline.sh`・`COLOR-SYSTEM.md`）は生成物なので直接編集しない。TOMLを編集してから生成と検証を流す:
 
 ```bash
 cd scripts
@@ -29,7 +29,7 @@ go run ./cmd/verify-colors
 
 ## コミットメッセージ規約
 
-Conventional Commits（`<type>(<scope>): <description>`）。type は `feat` / `fix` / `perf` / `refactor` / `docs` / `chore`、scope は `nvim` / `wezterm` / `theme` / `zsh` / `git` / `scripts` / `docs` / `claude` など。本文の言語と粒度は `git log` の既存スタイルに合わせる。
+Conventional Commits（`<type>(<scope>): <description>`）。type は `feat` / `fix` / `perf` / `refactor` / `docs` / `chore`、scope は `nvim` / `theme` / `zsh` / `git` / `scripts` / `docs` / `claude` など。本文の言語と粒度は `git log` の既存スタイルに合わせる。
 
 ## 関連ドキュメント
 

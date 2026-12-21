@@ -83,7 +83,7 @@ var ghDashExpectedPairs = map[string]ghDashExpectedPair{
 	"text.inverted.draftPill": {foreground: "core.darkest_bg", background: "foregrounds.subdued", class: verifycolors.ClassEnforced, role: verifycolors.RoleText},
 
 	// background = background.selected, foreground = raw ANSI SGR (resolved through our own
-	// WezTerm ANSI palette, not a gh-dash config token)
+	// Ghostty ANSI palette, not a gh-dash config token)
 	"ansi.brightWhite.selected": {foreground: "ansi.bright_white", background: "core.active_line", class: verifycolors.ClassEnforced, role: verifycolors.RoleText},
 	"ansi.green.selected":       {foreground: "ansi.green", background: "core.active_line", class: verifycolors.ClassReportOnly, role: verifycolors.RoleIndicator},
 
@@ -170,7 +170,7 @@ func TestGhDashPairTableMatchesExpectedTable(t *testing.T) {
 
 // TestGhDashTerminalDefaultTaskStartPair checks gh-dash.terminalDefault.taskStart: the
 // running-task status line sets a background but never calls Foreground, so it renders in
-// the terminal's own default foreground (wezterm/wezterm.lua:203 = foregrounds.main here),
+// the terminal's own default foreground (ghostty/themes/ghost-visor:3 = foregrounds.main here),
 // not any gh-dash config token.
 func TestGhDashTerminalDefaultTaskStartPair(t *testing.T) {
 	root, err := palette.FindRepositoryRoot()

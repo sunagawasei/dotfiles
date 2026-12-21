@@ -64,7 +64,7 @@ func Palette256() []RGB {
 	return palette
 }
 
-// Resolve256 resolves an xterm index as rendered by WezTerm. Indices 0-15 use
+// Resolve256 resolves an xterm index as rendered with the custom ANSI palette. Indices 0-15 use
 // the configured ANSI palette; indices 16-255 use the standard cube/grayscale
 // values.
 func Resolve256(index int, ansi [16]RGB) (RGB, error) {

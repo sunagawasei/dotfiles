@@ -10,11 +10,8 @@ This repository contains my personal dotfiles for macOS development tools. The c
 
 ### Terminal Emulator
 
-#### WezTerm
-- **Config**: `wezterm/wezterm.lua`
-- **Keybindings**: `wezterm/keybinds.lua`
-- **Features**: GPU accelerated, multiplexing, custom dark theme
-- **Leader key**: `Ctrl+q`
+#### Ghostty
+- **Config**: `ghostty/config.ghostty`
 
 ### Text Editors
 
@@ -68,7 +65,7 @@ The entire configuration uses a consistent custom color scheme. See `COLOR-SYSTE
 ## Documentation
 
 - **CLAUDE.md**: Instructions for Claude Code AI assistant
-- **SHORTCUTS.md**: Comprehensive keymaps for Neovim, WezTerm, Zsh, and LazyGit
+- **SHORTCUTS.md**: Comprehensive keymaps for Neovim, Zsh, and LazyGit
 
 ## Setup
 
@@ -81,7 +78,6 @@ As this is a manually managed dotfiles repository:
 ### Common Configuration Locations
 
 - Neovim: `~/.config/nvim/`
-- WezTerm: `~/.config/wezterm/`
 - Zsh: `~/.zshrc` (symlink from `zsh/.zshrc`)
 - Git: `~/.gitconfig` (symlink from `git/gitconfig`)
 - LazyGit: `~/.config/lazygit/`
@@ -101,7 +97,6 @@ As this is a manually managed dotfiles repository:
 ```
 dotfiles/
 ├── nvim/               # Neovim configuration
-├── wezterm/            # WezTerm terminal configuration
 ├── vim/                # Vim configuration (legacy)
 ├── zsh/                # Zsh shell configuration
 ├── git/                # Git configuration

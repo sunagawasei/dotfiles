@@ -37,13 +37,13 @@ func TestSemanticInfoHasNoProjectionDisposition(t *testing.T) {
 	}
 }
 
-func TestWezTermCustomANSIResolution(t *testing.T) {
+func TestCustomANSIResolution(t *testing.T) {
 	palettePath := filepath.Join("..", "..", "..", "colors", "ghost-visor.toml")
 	colorPalette, err := LoadPalette(palettePath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	ansi, err := colorPalette.WezTermANSI()
+	ansi, err := colorPalette.ANSI16()
 	if err != nil {
 		t.Fatal(err)
 	}

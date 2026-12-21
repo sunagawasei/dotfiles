@@ -42,7 +42,7 @@ func WriteReport(output io.Writer, verification Verification) error {
 		reportBelow,
 	)
 	writer.Println("IMPORTANT: exit 0 means the enforced subset has no AA failures; it does NOT mean every on-screen color is AA.")
-	writer.Println("cterm note: index selection uses xterm-256; indices 0-15 resolve through the WezTerm custom ANSI palette, so other terminals are not guaranteed.")
+	writer.Println("cterm note: index selection uses xterm-256; indices 0-15 resolve through the custom ANSI palette, so other terminals are not guaranteed.")
 	writer.Println("surface note: each ratio is a guarantee only for the named environment profile; static values do not observe wallpaper, window position, or blur.")
 	writer.Println()
 

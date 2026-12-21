@@ -17,7 +17,7 @@ let
 
   # mdrollのラスタライズ見出し(herdrペインで使う経路)はfc-matchでしかCJKフォントを
   # 引かないため、fc-matchが無いと日本語が豆腐になる。macOSのフォント置き場を教える。
-  # familyはweztermのfont_with_fallbackに揃える。AssetsV2はOsakaの実体(on-demand asset)。
+  # familyはghosttyのfont-familyに揃える。AssetsV2はOsakaの実体(on-demand asset)。
   # 日本語ruleを先に置くのは、後続ruleの置換先family名に依存させないため。
   mdrollFontsConf = pkgs.writeText "mdroll-fonts.conf" ''
     <?xml version="1.0"?>

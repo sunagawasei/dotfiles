@@ -66,8 +66,6 @@ mkdir -p "$eval_project/.claude/rules" \
   "$eval_config/rules" "$eval_config/skills" &&
 git -C "$eval_repo" show "${eval_ref}:CLAUDE.md" > "$eval_project/CLAUDE.md" &&
 git -C "$eval_repo" show "${eval_ref}:claude/AGENTS.md" > "$eval_config/CLAUDE.md" &&
-git -C "$eval_repo" show "${eval_ref}:.claude/rules/wezterm-keybinds.md" \
-  > "$eval_project/.claude/rules/wezterm-keybinds.md" &&
 git -C "$eval_repo" show "${eval_ref}:claude/rules/zsh-shell.md" \
   > "$eval_config/rules/zsh-shell.md" &&
 (

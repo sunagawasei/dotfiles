@@ -13,8 +13,6 @@ var (
 	hexPattern = regexp.MustCompile(`#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?`)
 
 	defaultScanFiles = []string{
-		"wezterm/wezterm.lua",
-		"wezterm/keybinds.lua",
 		"ghostty/config.ghostty",
 		"ghostty/themes/ghost-visor",
 		"nvim/lua/plugins/colorscheme.lua",

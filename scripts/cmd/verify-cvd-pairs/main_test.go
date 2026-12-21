@@ -14,8 +14,8 @@ import (
 
 func TestTableCountsAndGoldenSpotChecks(t *testing.T) {
 	values := loadCurrentValues(t)
-	if len(ansiChecks) != 360 || len(namedChecks) != 99 || len(waivers) != 3 {
-		t.Fatalf("table counts = %d/%d/%d, want 360/99/3", len(ansiChecks), len(namedChecks), len(waivers))
+	if len(ansiChecks) != 360 || len(namedChecks) != 96 || len(waivers) != 3 {
+		t.Fatalf("table counts = %d/%d/%d, want 360/96/3", len(ansiChecks), len(namedChecks), len(waivers))
 	}
 	if err := validateTables(values); err != nil {
 		t.Fatal(err)
@@ -39,7 +39,6 @@ func TestTableCountsAndGoldenSpotChecks(t *testing.T) {
 		{"semantic.error", "semantic.success", "protanopia", 23.463923, 22.220447},
 		{"git.changed", "git.deleted", "deuteranopia", 11.043981, 13.753410},
 		{"semantic.keyword", "semantic.string", "deuteranopia", 22.440980, 22.963556},
-		{"wezterm.active_tab", "wezterm.inactive_tab", "protanopia", 20.423750, 21.739886},
 		{"semantic.variable", "semantic.constant", "tritanopia", 10.705617, 10.705617},
 	}
 	for _, spot := range spots {
