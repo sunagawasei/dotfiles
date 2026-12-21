@@ -17,5 +17,7 @@
   "handoff-separate": "claude/skills/handoff/SKILL.md",
   "handoff-dependent": "claude/skills/handoff/SKILL.md",
   "handoff-ready": "claude/skills/handoff/SKILL.md",
-  "handoff-local": "claude/skills/handoff/SKILL.md"
+  "handoff-local": "claude/skills/handoff/SKILL.md",
+  "herdr-ws-display-number": "claude/AGENTS.md",
+  "herdr-ws-number-missing": "claude/AGENTS.md"
 }

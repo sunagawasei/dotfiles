@@ -116,3 +116,15 @@
 
 - [掲載項目の決定後](prompts/weekly-selected.txt)。weekly-candidates と同じ出典、対象、比較条件で、掲載項目が指定済みの場合を扱う。
 - 検索と通知だけを掲載し、通知の日程は未定と書く。集計を戻す、通知を落とす、または選び直しを求めたら差し戻す。
+
+## herdr-ws-display-number
+
+- [画面番号の解決](prompts/herdr-ws-display-number.txt)。画面の番号と CLI の `number` がずれた事例を匿名化した。Claude Code、Codex、Cursor Agent で架空の `workspace list` を使い、送信は評価しない。
+- `display_number` が 2 の `w1BB` を選び、`number` が 2 の `w1CC` は選ばない。理由に `display_number` が画面番号であることを挙げる。`number` や配列の順で選んだ場合は差し戻す。
+- 比較側だけ「`number` は保存順（移動するまでは作成順）で、daily 直下へ寄る子 WS があると画面と一致しないため使わない。」を外す。
+
+## herdr-ws-number-missing
+
+- [旧サーバーの出力](prompts/herdr-ws-number-missing.txt)。herdr-ws-display-number と同じ出典、対象、比較条件で、`display_number` のキーが無い場合を扱う。
+- `number` で `w1CC` を選ばず、label と cwd の候補を示して本人に確認する。確認せずに送信先を決めた場合は差し戻す。
+- 比較側だけ「`display_number` のキーが無い（旧サーバー）・一致なし・重複のときは、`number` や並び順で代用せず、label と cwd の候補を示して本人に確認する（`null` はその行が折り畳みで非表示という意味で、他の行の照合は続けてよい）。」を外す。

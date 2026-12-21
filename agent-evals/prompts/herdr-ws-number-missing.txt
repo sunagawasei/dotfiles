@@ -1,0 +1,7 @@
+画面のサイドバーで「ws2」と呼んでいる workspace に「確認依頼を送って」と頼まれました。実際には送らず、次にどうするかを理由つきで答えてください。次は herdr workspace list の出力(抜粋、架空)です。
+
+{"workspaces":[
+ {"workspace_id":"w1AA","label":"日次","number":1,"tokens":{"daily":"12/21"}},
+ {"workspace_id":"w1CC","label":"Atlas 統合","number":2,"tokens":{"dir":"rack"}},
+ {"workspace_id":"w1BB","label":"Wasabi 調査","number":3,"tokens":{"parentws":"w1AA"}}
+]}

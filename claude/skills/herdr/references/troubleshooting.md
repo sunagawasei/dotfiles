@@ -135,3 +135,12 @@ herdr pane run "$PANE" 'テスト指示（1行）' && sleep 2 && herdr pane send
 - 自分のペインを閉じると返信と事後確認が途中で止まる。報告と作業の保存を済ませ、対象外のセッションから照合済みの `workspace_id` を指定して閉じる。
 - 返信後に閉じる場合は、対象ペインから独立した一回限りの処理に、閉鎖と `herdr workspace list`、`herdr agent list` での確認を任せる。結果は閉鎖対象の外に残し、予約時点の報告には予約済みと記す。
 - macOS で `launchctl submit` を使うと、処理の終了後にジョブが再起動することがある。固有のラベルを付け、成功・失敗のどちらでも終了時に `launchctl remove <label>` で解除する。事後に `launchctl list <label>` で登録が消えたことを確認する。
+
+## 隔離したサーバーで API の出力を検証する
+
+稼働中のサーバーを変えずに、新しいバイナリの `workspace list` などを確かめる手順。
+
+1. 別ソケット・別設定にする: `HERDR_SOCKET_PATH`、`HERDR_CONFIG_PATH`、`XDG_CONFIG_HOME` を一時ディレクトリへ向け、`HERDR_ENV`、`HERDR_PANE_ID`、`HERDR_TAB_ID`、`HERDR_WORKSPACE_ID`、`HERDR_BIN_PATH` を unset する。
+2. 設定ファイルに `[ui]` の `dot_spaces = true` を書く。daily の並べ替えは `dot_spaces` が有効なときだけ働く。
+3. 新バイナリの `herdr server` を起動し、`herdr workspace create --cwd <dir> --label <名> --no-focus` で作る。メタデータは `herdr workspace report-metadata <workspace_id> --source <名> --token daily=12/21` のように、workspace_id を先に書く（後ろに置くと `unknown option` になる）。
+4. 検証後は同じ環境変数のまま `herdr server stop` で止める。稼働中のサーバーの確認は、環境変数を設定していない別のシェルで行う（同じシェルだと隔離側のソケットを見て「not running」と出る）。
