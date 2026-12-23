@@ -43,6 +43,16 @@ octo.load_buffer = function(lopts)
   end)
 end
 
+-- API の mergedBy が null (vim.NIL) のマージ済み PR で writers.lua が落ちるため、代わりの値を渡す。
+local writers = require("octo.ui.writers")
+local write_details = writers.write_details
+writers.write_details = function(bufnr, obj, ...)
+  if obj.mergedBy == vim.NIL then
+    obj = vim.tbl_extend("force", obj, { mergedBy = { login = "unknown" } })
+  end
+  return write_details(bufnr, obj, ...)
+end
+
 local picker = require("octo.picker")
 picker.users = require("utils.octo_users")
 
