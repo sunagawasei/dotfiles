@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/json"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
@@ -19,7 +21,7 @@ case "$1 $2" in
 "pane get") cat "$d/get-$3" 2>/dev/null || exit 1 ;;
 "pane process-info") cat "$d/info" ;;
 "tab get") echo '{"result":{"tab":{"pane_count":1}}}' ;;
-"pane close") echo "$*" >>"$d/log"; printf '%s' '{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work"}]}}' >"$d/list"; rm "$d/get-$3" ;;
+"pane close") echo "$*" >>"$d/log"; printf '%s' '{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work"}]}}' >"$d/list"; /bin/rm "$d/get-$3" ;;
 *) echo "$*" >>"$d/log" ;;
 esac
 `
@@ -99,6 +101,78 @@ func TestWrapupFollowsTerminals(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := h.wrapup("w2:p1", "a"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A view opened after the work pane moved is started with the new ID.
+func TestOpenAfterMoveThenWrapup(t *testing.T) {
+	h, calls := fakeHerdr(t, map[string]string{
+		"list":      `{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}]}}`,
+		"get-w2:p1": `{"result":{"pane":{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}}}`,
+	})
+	file := save(t, h, "own", binding{Path: "a", Owner: paneInfo{ID: "w1:p1", Terminal: "work"}})
+	dir := filepath.Dir(h.bin)
+	// The fake only logs "tab create", so hand it the pane it would have made.
+	script, err := os.ReadFile(h.bin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	create := `"tab create") echo '{"result":{"root_pane":{"pane_id":"w2:p9","terminal_id":"full","tab_id":"w2:t2"}}}' ;;
+"pane list")`
+	if err := os.WriteFile(h.bin, []byte(strings.Replace(string(script), `"pane list")`, create, 1)), 0700); err != nil {
+		t.Fatal(err)
+	}
+	// Focusing goes through the socket; answering it lets open() persist the binding.
+	sockets, err := os.MkdirTemp("", "tb")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sockets) })
+	h.socket = filepath.Join(sockets, "s")
+	listener, err := net.Listen("unix", h.socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	go func() {
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer func() { _ = conn.Close() }()
+		var req map[string]any
+		_ = json.NewDecoder(conn).Decode(&req)
+		_, _ = conn.Write([]byte(`{"result":{}}` + "\n"))
+	}()
+	if err := os.WriteFile(filepath.Join(dir, "get-w2:p9"), []byte(`{"result":{"pane":{"pane_id":"w2:p9","terminal_id":"full","tab_id":"w2:t2"}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// Until the tab is created the view pane is not listed, so open() makes a new one.
+	if err := h.open("w2:p1"); err != nil {
+		t.Fatal(err)
+	}
+	if got := calls(); !strings.Contains(got, "full --pane 'w2:p1'") {
+		t.Fatalf("calls: %q", got)
+	}
+	_ = os.WriteFile(filepath.Join(dir, "list"), []byte(`{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"},{"pane_id":"w2:p9","terminal_id":"full","tab_id":"w2:t2"}]}}`), 0600)
+	_ = os.WriteFile(filepath.Join(dir, "info"), []byte(`{"result":{"process_info":{"pane_id":"w2:p9","foreground_processes":[{"argv":["/x/task-board","full","--pane","w2:p1"]}]}}}`), 0600)
+	if b, _ := readBinding(file); b.Owner.ID != "w2:p1" || b.Full.Terminal != "full" {
+		t.Fatalf("binding: %+v", b)
+	}
+	if err := h.wrapup("w2:p1", "a"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestWrapupRefusesMovedSharedOwner(t *testing.T) {
+	h, _ := fakeHerdr(t, map[string]string{
+		"list":      `{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"},{"pane_id":"w3:p1","terminal_id":"peer","tab_id":"w3:t1"}]}}`,
+		"get-w2:p1": `{"result":{"pane":{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}}}`,
+	})
+	save(t, h, "own", binding{Path: "a", Owner: paneInfo{ID: "w2:p1", Terminal: "work"}})
+	save(t, h, "peer", binding{Path: "a", Owner: paneInfo{ID: "w1:p5", Terminal: "peer"}})
+	if err := h.wrapup("w2:p1", "a"); err == nil || err.Error() != "task board is shared" {
 		t.Fatal(err)
 	}
 }
