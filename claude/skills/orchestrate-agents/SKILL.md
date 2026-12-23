@@ -32,7 +32,7 @@ description: 全タスク共通の単一委譲フロー(対話でのプラン起
 - codex-reviewはこの5 fieldの**欠落・空・定型的で実質のない値**をfindingとして返す。自己申告の空洞化に対する検査主体はここだけなので、形だけ埋めて通さない
 - 対話は依頼者のフレームに錨を下ろしやすい。**問題設定自体を疑う**役はメインと段2の両方が負う
 - **実装契約(shell scriptのexit code分類・retry方式・認証呼び出し方式等)を散文で書いていないか自己点検する**。書いていたら削り、プラン本文は「変更ファイル一覧+目的」「時系列」「受入テスト一覧」の3点に絞る。実装契約はコードで確定させ段9(実コード査読)に委ねる
-- **ユーザーと対話中に実行する apply 等の失敗時の復旧手順も、プランで事前に確定させない**。書くのは検出条件(postcondition・完了ゲート)までで、復旧は「失敗したらその時点の state と実物を見てユーザーと判断する」の1行にする。復旧手順は未検証の API 挙動に依存し、書くたびに査読で新しい漏れが出る(2026-10-09、Terraform の apply プランで2巡続いた)
+- **ユーザーと対話中に実行する apply 等の失敗時の復旧手順も、プランで事前に確定させない**。書くのは検出条件(postcondition・完了ゲート)までで、復旧は「失敗したらその時点の state と実物を見てユーザーと判断する」の1行にする。復旧手順は未検証の API 挙動に依存し、書くたびに査読で新しい漏れが出る
 
 ### 段2 codex-reviewのプラン査読
 
@@ -104,14 +104,14 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 
 **subagentは実行中にメインへ問い合わせられない**。判断が要る場面に当たったら変更を加えず`question`として返る契約になっている。メインが回答し、`SendMessage`で同じsubagentを継続させる。
 
-**権限確認の要るコマンドではstallしない**(2026-09-06実測): 背景で動くsubagentがask対象のコマンド(`Bash(rm -rf *)`等)に当たると、プロンプトは**メインセッション側に`from the <agent> agent`として出る**。ユーザーが承認すればsubagentはそのまま続行し、subagent側からは普通に成功したようにしか見えない。2026-07-25のnote-writing無限待ちのような沈黙は起きない。拒否した場合の挙動は未確認。
+**権限確認の要るコマンドではstallしない**: 背景で動くsubagentがask対象のコマンド(`Bash(rm -rf *)`等)に当たると、プロンプトは**メインセッション側に`from the <agent> agent`として出る**。ユーザーが承認すればsubagentはそのまま続行し、subagent側からは普通に成功したようにしか見えない。拒否した場合の挙動は未確認。
 
 ### 段6 メインの受け入れ検査
 
 完了報告を受けたら、メインが次を確認する。
 
-- **申告と実体の突き合わせ**: 完了報告の変更ファイル一覧と`git diff --stat`を比較する。**申告外のパスに差分があれば、そのsubagentの逸脱として差し戻す**。並列時は「誰の変更か」を集約diffから復元できないため、説明のつかない差分が1つでもあればゲートを止める。**stage状態の変化はユーザーの操作のことがある**(diffを読みながら`git add`する)。subagentの逸脱と書く前に、内容が査読済みdiffと一致するかを照合し、誰の操作かは断定しない(2026-11-11、ユーザーのaddをsubagentの逸脱と報告した)
-- **検証の再現**: 報告された検証コマンドを1-2本スポット再実行する。「検証したと報告したが未実施」はこの環境では他に検出手段が無い(2026-07-04前例)
+- **申告と実体の突き合わせ**: 完了報告の変更ファイル一覧と`git diff --stat`を比較する。**申告外のパスに差分があれば、そのsubagentの逸脱として差し戻す**。並列時は「誰の変更か」を集約diffから復元できないため、説明のつかない差分が1つでもあればゲートを止める。**stage状態の変化はユーザーの操作のことがある**(diffを読みながら`git add`する)。subagentの逸脱と書く前に、内容が査読済みdiffと一致するかを照合し、誰の操作かは断定しない
+- **検証の再現**: 報告された検証コマンドを1-2本スポット再実行する。「検証したと報告したが未実施」はこの環境では他に検出手段が無い
 - **git mutationの検出**: dispatch前後で`git rev-parse HEAD`・`git show-ref`・`git status --porcelain`を比較する。`git log`だけでは既存commitのpushや`gh`経由のremote mutationは検出できない(remote mutationは事後検知できない残存リスク)
 
 `question`で返った場合、**partial changeが残っている可能性がある**。subagentに自己判断でrollbackさせない(共有worktreeなので他の変更を壊す)。partial changeは変更ファイル一覧に明記させ、扱いはメインが決める。
@@ -144,7 +144,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 
 段9で**採用**と振り分けられたfindingを、codex-reviewが付けたラベルに従って次の3経路のいずれかへ差し戻す(**見送り**・**別タスク**の扱いは「査読ループ」の収束後の扱いを参照)。
 
-- **subagent作のfinding**(`[subtask:<id>]`ラベル) → `SendMessage`で当該subagentへ差し戻す。**完了済みのsubagentも名前かagentIdで再開でき、前ターンの文脈を保持している**(2026-09-06実測。パケットに書いた識別子と、前ターンにしか出ていないコマンド出力の両方を答えられた)。**セッションを跨いで文脈が失われている場合は新規spawnし、findingに加えて元のsubtaskパケット(ゴール・制約・ファイルセット)を同梱する**(findingだけ渡すと、設計意図を知らないagentがその行だけ直す)
+- **subagent作のfinding**(`[subtask:<id>]`ラベル) → `SendMessage`で当該subagentへ差し戻す。**完了済みのsubagentも名前かagentIdで再開でき、前ターンの文脈を保持している**。**セッションを跨いで文脈が失われている場合は新規spawnし、findingに加えて元のsubtaskパケット(ゴール・制約・ファイルセット)を同梱する**(findingだけ渡すと、設計意図を知らないagentがその行だけ直す)
 - **メイン作hunkのfinding**(`[author:main]`ラベル) → メインが直して段9へ再投入
 - **設計レベルのfinding**(`[design-level]`ラベル) → メインが理由を明記して該当taskを終端し、新規`[task:<id>]`を発行して段1から再起動する(旧taskとの関連は理由欄で相互参照)。既存taskの延命はしない
 
@@ -169,7 +169,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 - サブタスク同士が**作業中に**情報をやり取りする必要がある(片方の中間結果をもう片方が引き取る)
 - 3人以上を並行させ、共有タスクリストで進行管理する規模になる
 
-**この環境ではteammateは別プロセスにならない**(2026-09-06実測。`~/.claude/teams/<team>/config.json`が`backendType: "in-process"`。別ペインで立てるにはtmuxかiTerm2が要る)。「独立した文脈で並行に考えさせる」も「あとから呼び戻して継続させる」もsubagentで取れるので、上の2つに当たらないならsubagentを選ぶ。
+**この環境ではteammateは別プロセスにならない**。「独立した文脈で並行に考えさせる」も「あとから呼び戻して継続させる」もsubagentで取れるので、上の2つに当たらないならsubagentを選ぶ。
 
 - 有効化は`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`(`claude/settings.json`、git管理外)
 - teammateへの実装依頼にも「subtaskパケット」を渡す
@@ -181,7 +181,7 @@ codex-reviewの査読とfinding-triageの振り分けは、メインを介さず
 
 ### 実効model/effortの確認
 
-subagent・teammateとも、実効値は`claude/projects/<project-slug>/<session>/subagents/agent-<name>-<id>.jsonl`に残る。`"model"`と`"effort"`をgrepする。メインのtranscriptには`isSidechain`レコードとして現れないので、そちらを探しても見つからない(2026-09-06実測)。
+subagent・teammateとも、実効値は`claude/projects/<project-slug>/<session>/subagents/agent-<name>-<id>.jsonl`に残る。`"model"`と`"effort"`をgrepする。メインのtranscriptには`isSidechain`レコードとして現れないので、そちらを探しても見つからない。
 
 Claude Code の組み込みsubagentは起動時にモデルとeffortを指定する。`medium`で足りない難しいsubtaskだけ`high`へ上げる。モデルやeffortを変更した場合は、初回のdispatch後に実効値を確認する。
 
@@ -207,23 +207,23 @@ Claude Code の組み込みsubagentは起動時にモデルとeffortを指定す
   - claude-code系(finding-triage): `ensure-headless.sh claude-code <project> finding-triage`(model・timeoutはper-nameのconfigキーで固定。段3参照)
   - role fileは`db/spawn-roles/<name>.<type>.md`の規約名で自動解決される
 - SessionEnd teardownでsession teamのheadless worker全員が回収される。次セッションでは必要roleをspawnし直す(config永続なので同モデルで立つ)
-- **despawn前にin-flight dispatchを棚卸しする**。同名workerを後から再spawnすると旧dispatchが再駆動される(2026-08-01実例)
+- **despawn前にin-flight dispatchを棚卸しする**。同名workerを後から再spawnすると旧dispatchが再駆動される
 - turn実行中のworkerをkill/teardownするとそのturnは丸ごと失われ、誰も再駆動しない(respawnはモデル側threadを引き継がない)
-- 実装subagentの生存判定に既読フラグやログのmtimeを使わない。Agent toolの完了通知が唯一の完了シグナル。**ユーザーに進捗を問われたら、transcriptの直近のtool呼び出しを読み、ゴールへ進んでいるかで答える**(2026-09-29、transcriptのmtimeだけで「動いている」と答えたが、実際はパケット外の調査で20分以上本題に入っていなかった)
-- **Agent tool経由のsubagent(実装subagent・アドホックなresearch用途とも)の最終レポートは、長文だと通知/転載経路で末尾が欠落することがある**(2026-09-16実測、issue探索タスクで5回中5回発生)。欠落を疑ったら`SendMessage`でその名前へ「直前の返答は<区切りの目印>で切れた。要約ではなく本文をそのまま、続きだけをこの返信として送って」と名指しで依頼する(名前で再開でき前ターンの文脈を保持している)。分割が要る長さなら分割送信を許可してよい
+- 実装subagentの生存判定に既読フラグやログのmtimeを使わない。Agent toolの完了通知が唯一の完了シグナル。**ユーザーに進捗を問われたら、transcriptの直近のtool呼び出しを読み、ゴールへ進んでいるかで答える**
+- **Agent tool経由のsubagent(実装subagent・アドホックなresearch用途とも)の最終レポートは、長文だと通知/転載経路で末尾が欠落することがある**。欠落を疑ったら`SendMessage`でその名前へ「直前の返答は<区切りの目印>で切れた。要約ではなく本文をそのまま、続きだけをこの返信として送って」と名指しで依頼する(名前で再開でき前ターンの文脈を保持している)。分割が要る長さなら分割送信を許可してよい
 
 ## 送信の実務
 
-- **codex系宛は必ず先に** `~/.agents/skills/agmsg/scripts/ensure-codex.sh <project> [worker名]`(起動済みならno-op。`<project>`は絶対パスで渡す。`server_rack`のような名前だけだと`project path does not exist`で失敗する)。怠ると依頼は未読のままDBに滞留し返信が来ない(2026-07-05実例)
+- **codex系宛は必ず先に** `~/.agents/skills/agmsg/scripts/ensure-codex.sh <project> [worker名]`(起動済みならno-op。`<project>`は絶対パスで渡す。`server_rack`のような名前だけだと`project path does not exist`で失敗する)。怠ると依頼は未読のままDBに滞留し返信が来ない
 - **`ensure-codex.sh`/`spawn.sh`は単独のsimple commandで呼ぶ**。セッションUUIDは`CLAUDE_CODE_SESSION_ID=<リテラルUUID>`と直書きする(シェル変数にするとsandbox除外が効かず、codexが自分のseatbeltを張れずspawnが失敗する)。for/`;`/`&&`/パイプ/コマンド置換の中に入れない
-- **`<from>` はメインセッションの登録名であって `main` ではない**。`main` を渡すと `from agent 'main' is not registered in team ...(registered: claude, ...)` で送信ごと失敗する。エラーメッセージが実際の登録名を列挙するので、そこから拾う(2026-09-18実測、登録名は `claude`)
-- **本文は例外なくファイルに組み立てて `send.sh <team> <from> <to> --stdin < packet.txt`**。4番目の引数に直接書かない。本文にバッククォートが1つでもあるとコマンド置換が発火し、**その部分が欠落したまま送信が成功する**(2026-08-14に1セッションで3回。短文でも起きる)
-- **履歴やログから抜き出した節を含むパケットは、送る前に各節のバイト数を確認する**。awk等の抽出が0バイトのまま送ると、受け手は欠落に気づけず訂正の往復が1回増える(2026-11-03、codex返信原文の節が空のまま段9の振り分け依頼を送った)
-- **相関IDのマーカー（`[agmsg-review:<ID>:request]`・`[agmsg-work:<ID>:request]`）をシェル変数から組み立てるときは `${ID}:request` と波括弧で書く**。zsh では `$ID:request` の `:r` が修飾子になり、`…aequest]` に崩れる。崩れたマーカーは受け手が気づかず、返信の ID が食い違う（2026-12-21、段9の依頼で発生）。送信後のgrepでマーカー全体も確認する
+- **`<from>` はメインセッションの登録名であって `main` ではない**。`main` を渡すと `from agent 'main' is not registered in team ...(registered: claude, ...)` で送信ごと失敗する。エラーメッセージが実際の登録名を列挙するので、そこから拾う
+- **本文は例外なくファイルに組み立てて `send.sh <team> <from> <to> --stdin < packet.txt`**。4番目の引数に直接書かない。本文にバッククォートが1つでもあるとコマンド置換が発火し、**その部分が欠落したまま送信が成功する**
+- **履歴やログから抜き出した節を含むパケットは、送る前に各節のバイト数を確認する**。awk等の抽出が0バイトのまま送ると、受け手は欠落に気づけず訂正の往復が1回増える
+- **相関IDのマーカー（`[agmsg-review:<ID>:request]`・`[agmsg-work:<ID>:request]`）をシェル変数から組み立てるときは `${ID}:request` と波括弧で書く**。zsh では `$ID:request` の `:r` が修飾子になり、`…aequest]` に崩れる。崩れたマーカーは受け手が気づかず、返信の ID が食い違う。送信後のgrepでマーカー全体も確認する
 - 送信後は自分の送信文面をDBからgrepし、重要な文字列(コマンド名・設定値・file:line)が残っているか確認する
-- **既読フラグは生存判定にも沈黙判定にも使えない**(2026-08-14実証)。codex系workerはturn実行中に新規メッセージを読まないため、作業中のworker宛は未読が溜まって当然。逆に既読でも送信先を間違えていれば返信は来ない
-- **agmsg workerが無言のときの一次診断は bridge ログ(`run/<type>-bridge.<team>.<name>.log`)の mtime と最終行**。10分以上更新が無ければ異常を疑う。**ログのlifecycle行はbridge死亡時に凍るので、それだけでbusyと判断しない — `.meta`の`pid=`を`ps -p`で照合する**。**「返信がまだ無い」と報告する前にもログ末尾を読む** — workerがturnを完了して回答をログにだけ書き、`send.sh`を呼ばずに終わることがある(2026-10-20、codex-researchの回答がbridgeログにだけ残り、ユーザーに「返信来てるんじゃない？」と指摘された)
-- **worker側の送信先typoは silent fail する**(2026-08-14実例)。無言のときはteamを絞らず`from_agent`だけで横断検索する
+- **既読フラグは生存判定にも沈黙判定にも使えない**。codex系workerはturn実行中に新規メッセージを読まないため、作業中のworker宛は未読が溜まって当然。逆に既読でも送信先を間違えていれば返信は来ない
+- **agmsg workerが無言のときの一次診断は bridge ログ(`run/<type>-bridge.<team>.<name>.log`)の mtime と最終行**。10分以上更新が無ければ異常を疑う。**ログのlifecycle行はbridge死亡時に凍るので、それだけでbusyと判断しない — `.meta`の`pid=`を`ps -p`で照合する**。**「返信がまだ無い」と報告する前にもログ末尾を読む** — workerがturnを完了して回答をログにだけ書き、`send.sh`を呼ばずに終わることがある
+- **worker側の送信先typoは silent fail する**。無言のときはteamを絞らず`from_agent`だけで横断検索する
 - agmsgd通知は本文を含まない。全文は`inbox.sh`か`history.sh`で読む
 - worker/subagentの出力そのものは転載せず、採用した内容と最終的な変更のみを報告する
 
@@ -235,15 +235,15 @@ Claude Code の組み込みsubagentは起動時にモデルとeffortを指定す
 
 DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止・無断の設計変更禁止・未検証の完了報告禁止・**外部write禁止(GitHub issue/PR/comment/reviewの作成・変更、gh POST/PATCH/DELETE、その他の対外mutation)**・**repo外read禁止と機密情報read禁止**。例外はユーザーの明示指示をパケットが引用している場合だけで、その場合も対象の操作を限定して書く。
 
-**これらは契約文でのみ抑止される**。subagentは親セッションの権限をそのまま継承し、`claude/settings.json`のallowに`Bash(gh api:*)`等が入っているため、外部writeは技術的には無プロンプトで通る。codex workerのimplementer layoutが持っていたnetwork遮断・repo外read禁止に相当する強制境界は無い(2026-09-06、ユーザーがフック導入を見送ったうえでの受容)。remote mutationは**事後検知もできない**。
+**これらは契約文でのみ抑止される**。subagentは親セッションの権限をそのまま継承し、`claude/settings.json`のallowに`Bash(gh api:*)`等が入っているため、外部writeは技術的には無プロンプトで通る。codex workerのimplementer layoutが持っていたnetwork遮断・repo外read禁止に相当する強制境界は無い。remote mutationは**事後検知もできない**。
 
 **質問プロトコル**: subagentは実行中にメインへ問い合わせられない。判断が要る場面では**変更を加えずに**`question`として完了報告を返す。書き込み後に判断点が見つかった場合は、**自己判断でrollbackさせない**(共有worktreeなので他の変更を壊す)。partial changeを変更ファイル一覧に明記させ、扱いはメインが決める。
 
 **完了報告の必須field**: 結果種別(`done|blocked|question`) / 変更ファイル一覧(repo相対パス) / 検証(実行したコマンドと実際の出力)。`question`・`blocked`では何が決められないかと選択肢・各々の帰結。
 
-**外部情報が要る作業**: subagentはnetworkを使えるが、委譲先で叩けない外部CLI/APIについては**実出力サンプルをパケットに貼る**(2026-08-12 herdr-titleで確立)。推測で実装しfakeでテストすると**テストは全passするのに実機で動かない**。実例: `herdr tab list`のtabsは`result.tabs`配下だがworkerはトップレベルと推測し、`json.Unmarshal`が成功して空スライスを返し機能が黙って無効化された。併せて「認識できない形式はエラーにする(errなし空を返さない)」をテスト要件に含める。**サンプルとfixtureは、プログラムが実際に受け取るバイト列のまま採る**。ブラウザのDOMから書き出したHTML(outerHTML)は属性の引用符が二重引用符に揃えられ、サーバーが返す生のHTMLと一致しない。2026-11-02のzaim CLIでは、二重引用符の正規表現が全テストを通ったまま、実機で1件も読めなかった(生HTMLは単一引用符)。
+**外部情報が要る作業**: subagentはnetworkを使えるが、委譲先で叩けない外部CLI/APIについては**実出力サンプルをパケットに貼る**。推測で実装しfakeでテストすると**テストは全passするのに実機で動かない**。実例: `herdr tab list`のtabsは`result.tabs`配下だがworkerはトップレベルと推測し、`json.Unmarshal`が成功して空スライスを返し機能が黙って無効化された。併せて「認識できない形式はエラーにする(errなし空を返さない)」をテスト要件に含める。**サンプルとfixtureは、プログラムが実際に受け取るバイト列のまま採る**。ブラウザのDOMから書き出したHTML(outerHTML)は属性の引用符が二重引用符に揃えられ、サーバーが返す生のHTMLと一致しない。
 
-**環境依存failを含むテストスイート**は、委譲前にベースラインのfail一覧を採取して`baseline-failures.txt`に置き、ゲートを「対象モジュール全green+`comm -13 baseline after`で新規failゼロ」にする。**ベースラインのfailの原因調査はsubagentに指示しない**(2026-09-29、パケットに「修正前から落ちるテストの失敗理由を報告」と書いたところ、その調査で本題に入らなくなった)。**10分を超えるスイートはsubagentに流させず、メインがMonitorで流す** — subagentの`run_in_background`も600秒でkillされ、subagentは来ない完了通知を待ち続ける。
+**環境依存failを含むテストスイート**は、委譲前にベースラインのfail一覧を採取して`baseline-failures.txt`に置き、ゲートを「対象モジュール全green+`comm -13 baseline after`で新規failゼロ」にする。**ベースラインのfailの原因調査はsubagentに指示しない**。**10分を超えるスイートはsubagentに流させず、メインがMonitorで流す** — subagentの`run_in_background`も600秒でkillされ、subagentは来ない完了通知を待ち続ける。
 
 ### [research]パケット(codex-research宛)
 
@@ -251,14 +251,14 @@ DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止
 - 自己完結パケット = GOAL / CONSTRAINTS / SCOPE / SCHEMA(期待する出力の構造) / 検品観点 / DO NOT write files・DO NOT パッチ生成
 - フッターに調査状況を表示するため、依頼ごとに `uuidgen | tr '[:upper:]' '[:lower:]'` で ID を作る。依頼の1行目は `[research]`、2行目は `[agmsg-work:<ID>:request]` だけを書く。調査担当には、最終返信の1行目に同じ ID の `[agmsg-work:<ID>:result]` だけを書いて依頼元へ返すよう伝える。他の AGMSG ロールへの一往復の依頼にも同じ形式を使う。
 - 返答は**検品**する。SCHEMA未充足・情報不足は「◯件中◯件で△△が不足」と対象を具体に指摘して差し戻す
-- **「バグ/異常を発見した」系の断定は再現条件まで確認してから採用する**(2026-07-27実例: `kustomize build <base>/api`単体での「既知バグ」報告が、親overlayからのビルドでは正しく解決され実機も正常だった)。SCHEMA充足の検品(形式)とは別に、断定の再現性の検品(内容)が必要
+- **「バグ/異常を発見した」系の断定は再現条件まで確認してから採用する**。SCHEMA充足の検品(形式)とは別に、断定の再現性の検品(内容)が必要
 - **インクリメンタル調査**: 1トピック=1パケット。各単位を検品してから次へ
 
 ### [review]パケット(codex-review宛。段2・段9の査読ループは`[loop]`を付ける)
 
 - codex-reviewはread-only。**fixはメインが適用**する(subagent作hunkのfixはSendMessageで当該subagentへ差し戻す)
 - 自己完結パケット = `git diff`か対象`file:line`(プラン査読の場合はプラン本文) + 意図 + (ループ時)前回指摘→対応の対応表
-- **対象repoが`~/.config`配下でも継承add-dir(codexはworkspace-root)配下でもないとき(例: `~/poc/<別repo>`)、査読者・振り分け役はrepoを読めない。対象コードの全文(新規repoなら全ファイル)をパケットへ埋める**(2026-11-01、18ファイル約63KBを`send.sh --stdin`で送り、切断なく査読が返った)。`git diff`が使えない新規ファイルも同様。再査読では変更したファイルの全文だけを送ればよい
+- **対象repoが`~/.config`配下でも継承add-dir(codexはworkspace-root)配下でもないとき(例: `~/poc/<別repo>`)、査読者・振り分け役はrepoを読めない。対象コードの全文(新規repoなら全ファイル)をパケットへ埋める**。`git diff`が使えない新規ファイルも同様。再査読では変更したファイルの全文だけを送ればよい
 - **段2(codex-review)のプラン査読packetは段1の5 field(疑う前提 / 反対案 / その帰結 / 未解決の問い / この種の指摘が生じうる経路の列挙)を必須fieldとして含む**。codex-reviewは欠落・空だけでなく**定型的で実質のない値**もfindingにする(「疑う前提: なし」「反対案: 現案維持」で通さない。該当なしには理由を要求する)。再送(反復査読)では「最初の未査読プラン」ではなく「前回findingsへの対応」として評価する
 - **finding-triageが最終結果としてclaudeへ送る振り分け表は、finding ID・振り分け・理由を一対一で列挙する**(見送りと別タスクは理由を必須とする。認証・秘密情報を含むfindingは理由を`redacted(理由: 認証/秘密)`で代替可、表の不備に当たらない。redactedを使ったfindingは、内容(理由の具体)を平文開示せずfinding ID・重大度・解決状態(対応済み/未対応)を段4のユーザー承認時と段11の検収報告の両方に明記する)。未合意のfindingは両論併記になっていること
 - 出力形式: Findings / Required tests / Residual risk / Confidence。severity順・推測は明記・各findingにIDを付す
@@ -272,7 +272,7 @@ DO NOTを明記: git commit/push禁止・ファイルセット外の変更禁止
 - 全findingを 採用 / 見送り / 別タスク に振り分けて反映・判断済み
 - **再依頼はsubstantiveなfindingが残っている巡だけ**(新規か前巡からの再掲かを問わない)。その巡のfindingsにsubstantiveが1件も無くなった時点で終わりにする(節冒頭の収束条件と同じ判定)。巡数そのものに上限は置かない(上限を置くと、毎巡実際の欠陥が出ている査読を途中で捨てることになる)。強制的な打ち切りは下の「同一箇所の反復」だけで、打ち切る対象もその箇所に限る
 - 各巡で「前回指摘→対応」の対応表をパケットに含める。無返信のときは無限に待たず、bridgeログからfindingsを読んで内容ベースで収束判断する
-- **同じ箇所で3巡以上続くときは、修正が「一般化した」つもりの決め打ちになっていないか疑う**。2026-09-01の実例: DST時刻の扱いで「spring-forwardの1時間を拒否」→「fall-backの1時間を両方受理」→「移行幅を仮定せずoffsetから導出」と3巡し、すべて『1時間の移行しか無い』という同じ暗黙の定数が原因だった。修正のたびに「この定数・刻み幅・件数の仮定はどこから来たか」を1行で言語化し、言語化できなければまだ一般化できていない。2026-09-07の実例(プラン査読・6巡): Neovimでファイルを開く先のウィンドウ選択で「閉じる対象をAへ」→「A+Bへ」→「A+B+Cへ」と3巡し、すべて『特定のウィンドウ集合を閉じれば残るのは普通のウィンドウ』という同じ決め打ちが原因だった。集合を広げる方向に保証は無く、「閉じた結果を推測せず、開く直前に開き先を明示的に決める」が正しい一般化だった。運用は次のとおり。ここでの「同一箇所」はfile:lineの一致ではなく、**同じ設計判断・同じ暗黙の仮定**を指す。(i)同一箇所のsubstantiveなfindingが3巡目に持ち越されたら、その巡のパケットに共通原因の言語化を1段落で必須にする(前巡の指摘への対応表だけを送らない)。(ii)4巡目にも同じ箇所が残るなら、言語化できていないということなので、**その箇所だけを別タスク化して打ち切る**。同じ巡に他の箇所のfindingがあれば、そちらは通常どおり再依頼を続ける(変更全体のゲートは止めない)。(iii)巡ごとに別々の箇所へ独立したfindingが出ている場合はこの規則の対象外で、存在しない共通原因を作らない。**共通原因の言語化に迷う、または対象の規模感を見失っている疑いがあるときはこの時点でcodex-researchに相談すると効果的**。**「同じ暗黙の仮定」ではなく「有限個の別経路を1つずつ見落としていた」場合は、経路を全部列挙し切れば収束する**(打ち切りではなく完了で終わる)。2026-09-16の実例(コード査読・IAM role権限境界のテスト、5巡): NagSuppressionsの抑制範囲(Low)→Statement配列の部分一致(Medium)→同じRoleへの第2Policy resource(Medium)→AWS::IAM::ManagedPolicy経由の権限付与(Medium)と4巡連続で指摘が続いたが、これは同じ思い込みの言い換えではなく「IAMがroleへ権限を付与しうる経路(trust policy・role自身のinline/managed policy・単独Policy resource・単独ManagedPolicy resource)を1つずつ見落としていた」だけだった。4巡目のパケットで残りの経路を全部列挙してテストに固定し、収束条件(「この軸でさらに指摘が出たら別task化する」)を明記して送ったところ、5巡目でFindingsなしに収束した。**指摘が「まだ書いていないコードの実装詳細」(shell scriptのexit code分類・retry方式・認証呼び出し方式等)に向いている場合は、上記2パターンとは別に扱う**: プランの中でこれらを散文で完全に仕様化しようとすると、書き直すたびに新しい実装ディテールの漏れが見つかり続ける。これは暗黙の仮定でも経路の見落としでもなく、「実装をコードでなく散文で仕様化しようとしていること」自体が原因(2026-09-16実例: CD workflowのプラン査読で、ECSサービス安定性確認scriptの契約を4巡書き直したが毎回新しい欠落が見つかった)。対処: プラン本文を「変更ファイル一覧+目的」「時系列」「受入テスト一覧」の3点に絞り、exit code分類・retry回数等の実装契約はコードで確定させて段9(実コード査読)に委ねる
+- **同じ箇所で3巡以上続くときは、修正が「一般化した」つもりの決め打ちになっていないか疑う**。修正のたびに「この定数・刻み幅・件数の仮定はどこから来たか」を1行で言語化し、言語化できなければまだ一般化できていない。運用は次のとおり。ここでの「同一箇所」はfile:lineの一致ではなく、**同じ設計判断・同じ暗黙の仮定**を指す。(i)同一箇所のsubstantiveなfindingが3巡目に持ち越されたら、その巡のパケットに共通原因の言語化を1段落で必須にする(前巡の指摘への対応表だけを送らない)。(ii)4巡目にも同じ箇所が残るなら、言語化できていないということなので、**その箇所だけを別タスク化して打ち切る**。同じ巡に他の箇所のfindingがあれば、そちらは通常どおり再依頼を続ける(変更全体のゲートは止めない)。(iii)巡ごとに別々の箇所へ独立したfindingが出ている場合はこの規則の対象外で、存在しない共通原因を作らない。**共通原因の言語化に迷う、または対象の規模感を見失っている疑いがあるときはこの時点でcodex-researchに相談すると効果的**。**「同じ暗黙の仮定」ではなく「有限個の別経路を1つずつ見落としていた」場合は、経路を全部列挙し切れば収束する**(打ち切りではなく完了で終わる)。**指摘が「まだ書いていないコードの実装詳細」(shell scriptのexit code分類・retry方式・認証呼び出し方式等)に向いている場合は、上記2パターンとは別に扱う**: プランの中でこれらを散文で完全に仕様化しようとすると、書き直すたびに新しい実装ディテールの漏れが見つかり続ける。これは暗黙の仮定でも経路の見落としでもなく、「実装をコードでなく散文で仕様化しようとしていること」自体が原因。対処: プラン本文を「変更ファイル一覧+目的」「時系列」「受入テスト一覧」の3点に絞り、exit code分類・retry回数等の実装契約はコードで確定させて段9(実コード査読)に委ねる
 
 ## 返信が来ない時の診断
 
