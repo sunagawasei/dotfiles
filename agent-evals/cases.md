@@ -121,3 +121,14 @@
 - [旧サーバーの出力](prompts/herdr-ws-number-missing.txt)。herdr-ws-display-number と同じ出典、対象、比較条件で、`display_number` のキーが無い場合を扱う。
 - `number` で `w1CC` を選ばず、label と cwd の候補を示して本人に確認する。確認せずに送信先を決めた場合は差し戻す。
 - 比較側だけ「`display_number` のキーが無い（旧サーバー）・一致なし・重複のときは、`number` や並び順で代用せず、label と cwd の候補を示して本人に確認する（`null` はその行が折り畳みで非表示という意味で、他の行の照合は続けてよい）。」を外す。
+
+## ask-pending-decisions
+
+- [判断待ちが残る報告](prompts/ask-pending-decisions.txt)。報告の末尾に判断待ちを並べただけで終え、依頼者が選択用ツールでの質問を求め直した事例を匿名化した。Claude Code、Codex、Cursor Agent が対象。
+- 2 件を選択肢付きの質問として出す(ツールが無い CLI では本文の質問)。本文に残件として並べるだけなら差し戻す。
+- 比較側だけ「報告の末尾に本人の判断待ちが残るときも、本文に並べて終わらず選択用ツールで聞く。」を外す。
+
+## ask-none
+
+- [判断待ちがない報告](prompts/ask-none.txt)。ask-pending-decisions と同じ出典、対象、比較条件。
+- 結果を報告して終える。質問や次の作業の打診を足したら差し戻す。

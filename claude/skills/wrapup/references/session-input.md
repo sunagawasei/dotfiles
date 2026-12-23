@@ -11,6 +11,7 @@ Cursor Agent では他ツールのセッション ID を使用しない。現在
   ```
 
   - 取得元は実行中のエージェントで決まる。Claude Codeは`$CLAUDE_CODE_SESSION_ID`でrecallアーカイブから、Codexは`$CODEX_THREAD_ID`(無ければ`$CODEX_SESSION_ID`)で`$CODEX_HOME/sessions`と`archived_sessions`のrolloutファイルから取る。Codexではrecallを使わないので、終了コード3は出ない。Codexのrolloutは1スレッドが複数ファイルに分かれることがあり、全ファイルを時刻順に統合する。forkが親から再生した発言は含めない
+  - Claude Codeでは、作業中に送られた発言(transcriptの`queued_command`)が出力に含まれない。文脈と圧縮前の要約も合わせて確認する
   - 終了コードで分ける。**どの場合も、取得できなかったことを「候補なし」として扱わない**。0以外では文脈に残る発言だけで進め、報告の冒頭に下の文言を書く:
 
   | 終了コード | 意味 | 報告の冒頭に書く文言 |
