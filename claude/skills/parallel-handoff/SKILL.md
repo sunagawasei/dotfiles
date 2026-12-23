@@ -64,7 +64,7 @@ while true; do st=$(herdr agent list | grep -o '"agent_status":"[a-z]*","[^}]*"p
 ```
 
 - 作業中の agent に送った prompt はキューに入り、`--wait` は timeout を返す。timeout は未着弾の証拠ではない。`herdr agent read <pane>` で着弾を確かめる。
-- 進行表示は `<repo>/.claude/tasks/<名前>.json` を更新する(task-board mod が読む)。形式は `references/rules.md` 末尾を見る。`.claude/` が gitignore 済みであることを先に確かめる。
+- 進行表示は `<repo>/.claude/tasks/<名前>.json` を更新する(表示は `task-board` スキルに従う)。形式は `references/rules.md` 末尾を見る。`.claude/` が gitignore 済みであることを先に確かめる。
 
 ## 5. 中央の受入れと統合
 

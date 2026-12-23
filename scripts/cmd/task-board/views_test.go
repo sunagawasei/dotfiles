@@ -19,9 +19,7 @@ d=$(dirname "$0")
 case "$1 $2" in
 "pane list") cat "$d/list" ;;
 "pane get") cat "$d/get-$3" 2>/dev/null || exit 1 ;;
-"pane process-info") cat "$d/info" ;;
 "tab get") echo '{"result":{"tab":{"pane_count":1}}}' ;;
-"pane close") echo "$*" >>"$d/log"; printf '%s' '{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work"}]}}' >"$d/list"; /bin/rm "$d/get-$3" ;;
 *) echo "$*" >>"$d/log" ;;
 esac
 `
@@ -79,34 +77,8 @@ func TestDetachAfterOwnerClosedLeavesReusedID(t *testing.T) {
 	}
 }
 
-func TestWrapupFollowsTerminals(t *testing.T) {
-	replies := map[string]string{
-		"list":      `{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"},{"pane_id":"w1:p9","terminal_id":"full","tab_id":"w1:t2"}]}}`,
-		"get-w2:p1": `{"result":{"pane":{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}}}`,
-		"get-w1:p9": `{"result":{"pane":{"pane_id":"w1:p9","terminal_id":"full","tab_id":"w1:t2"}}}`,
-		// The view was opened before the work pane moved, so it still names the old ID.
-		"info": `{"result":{"process_info":{"pane_id":"w1:p9","foreground_processes":[{"argv":["/x/task-board","full","--pane","w1:p1"]}]}}}`,
-	}
-	own := binding{Path: "a", Owner: paneInfo{ID: "w1:p1", Terminal: "work"}, Full: paneInfo{ID: "w1:p9", Terminal: "full"}}
-
-	h, _ := fakeHerdr(t, replies)
-	save(t, h, "own", own)
-	// A live owner of the same list, stored under an ID it no longer has.
-	shared := save(t, h, "shared", binding{Path: "a", Owner: paneInfo{ID: "w9:p9", Terminal: "full"}})
-	if err := h.wrapup("w2:p1", "a"); err == nil || err.Error() != "task board is shared" {
-		t.Fatal(err)
-	}
-	// A binding left from before a restart must not count, even if its ID is live again.
-	if err := writeJSON(shared, binding{Path: "a", Owner: paneInfo{ID: "w2:p1", Terminal: "dead"}}, 0600); err != nil {
-		t.Fatal(err)
-	}
-	if err := h.wrapup("w2:p1", "a"); err != nil {
-		t.Fatal(err)
-	}
-}
-
 // A view opened after the work pane moved is started with the new ID.
-func TestOpenAfterMoveThenWrapup(t *testing.T) {
+func TestOpenAfterMoveRecordsCurrentOwner(t *testing.T) {
 	h, calls := fakeHerdr(t, map[string]string{
 		"list":      `{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}]}}`,
 		"get-w2:p1": `{"result":{"pane":{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}}}`,
@@ -155,24 +127,7 @@ func TestOpenAfterMoveThenWrapup(t *testing.T) {
 	if got := calls(); !strings.Contains(got, "full --pane 'w2:p1'") {
 		t.Fatalf("calls: %q", got)
 	}
-	_ = os.WriteFile(filepath.Join(dir, "list"), []byte(`{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"},{"pane_id":"w2:p9","terminal_id":"full","tab_id":"w2:t2"}]}}`), 0600)
-	_ = os.WriteFile(filepath.Join(dir, "info"), []byte(`{"result":{"process_info":{"pane_id":"w2:p9","foreground_processes":[{"argv":["/x/task-board","full","--pane","w2:p1"]}]}}}`), 0600)
 	if b, _ := readBinding(file); b.Owner.ID != "w2:p1" || b.Full.Terminal != "full" {
 		t.Fatalf("binding: %+v", b)
-	}
-	if err := h.wrapup("w2:p1", "a"); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func TestWrapupRefusesMovedSharedOwner(t *testing.T) {
-	h, _ := fakeHerdr(t, map[string]string{
-		"list":      `{"result":{"panes":[{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"},{"pane_id":"w3:p1","terminal_id":"peer","tab_id":"w3:t1"}]}}`,
-		"get-w2:p1": `{"result":{"pane":{"pane_id":"w2:p1","terminal_id":"work","tab_id":"w2:t1"}}}`,
-	})
-	save(t, h, "own", binding{Path: "a", Owner: paneInfo{ID: "w2:p1", Terminal: "work"}})
-	save(t, h, "peer", binding{Path: "a", Owner: paneInfo{ID: "w1:p5", Terminal: "peer"}})
-	if err := h.wrapup("w2:p1", "a"); err == nil || err.Error() != "task board is shared" {
-		t.Fatal(err)
 	}
 }

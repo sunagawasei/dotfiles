@@ -112,6 +112,18 @@ func (h herdr) pane(id string) (paneInfo, error) {
 	return result.Pane, err
 }
 
+func (h herdr) panes() (map[string]paneInfo, error) {
+	var result struct{ Panes []paneInfo }
+	if err := h.request(&result, "pane", "list"); err != nil {
+		return nil, err
+	}
+	live := make(map[string]paneInfo)
+	for _, p := range result.Panes {
+		live[p.ID] = p
+	}
+	return live, nil
+}
+
 // current follows a pane by its terminal, because moving a pane changes its public IDs.
 func (h herdr) current(p paneInfo) (paneInfo, bool) {
 	if p.ID == "" || p.Terminal == "" {
@@ -315,7 +327,7 @@ func (h herdr) open(owner string) error {
 		if h.exists(b.Full) {
 			return h.focus(b.Full)
 		}
-		// The new view is started with the owner's current ID, which wrapup checks.
+		// The new view is started with the owner's current ID, so record that one.
 		b.Owner = work
 		var result struct {
 			Root paneInfo `json:"root_pane"`

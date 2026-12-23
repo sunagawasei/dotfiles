@@ -1,20 +1,11 @@
 ---
 name: task-board
-description: Show a task list by default from the start of work in every project, including single-step tasks. Track progress and share tasks in Herdr or Rex for Claude Code, Codex, or Cursor Agent.
+description: Show a task list by default from the start of work in every project, including single-step tasks. Track progress and share tasks in Herdr for Claude Code, Codex, or Cursor Agent.
 ---
 
 # タスク進捗
 
-単発の作業でも着手時に一覧を表示し、節目と完了時に更新する。Herdr と Rex のどちらにも表示できない場合は会話内に一覧を示す。
-
-## Rex 内で作業するとき
-
-`REX_BLOCK` があり Herdr 内でない場合は、以下の手順で進める。Herdr のペイン検索と接続は省く。
-
-1. `~/.local/bin/rex-task-board visible` で今のタブの一覧を確認する。別作業の一覧は保持する。未接続と通信エラーを区別する。
-2. このタブ専用か、明示的に共有する一覧を選ぶ。作成と更新は下記の `task-board` を `~/.local/bin/rex-task-board` に読み替える。
-3. 未接続なら `~/.local/bin/rex-task-board attach --list "$list"` を実行する。`~/.local/bin/rex-task-board rex` の件数と進行中の内容を確認する。⌘J で一覧を開ける。
-4. 終了時に今回専用の接続を外す場合は `~/.local/bin/rex-task-board wrapup --list "$list"` を使う。共有中の接続は残す。
+単発の作業でも着手時に一覧を表示し、節目と完了時に更新する。Herdr に表示できない場合は会話内に一覧を示す。
 
 ## 一覧を特定する
 
