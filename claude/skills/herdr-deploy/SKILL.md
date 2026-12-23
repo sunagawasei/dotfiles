@@ -92,13 +92,13 @@ amendし、手順4以降をやり直す。
 
 ## 上流バージョンを上げる
 
-flake inputのpin(タグ)を上げ、9本のパッチを新しい上流commitへ移植する手順。各手順の末尾に対応する検査段を添える。
+flake inputのpin(タグ)を上げ、`herdr.nix`の`patches`の全パッチを新しい上流commitへ移植する手順。各手順の末尾に対応する検査段を添える。
 
 1. 新しい上流タグからworktreeを作る。
 2. 現行の開発branchのcommitを配備順にcherry-pickする。
 3. conflictを解消してcommitする(段0)。
 4. 開発ツリーで`cargo test`を走らせ、コンパイルと意味の両方を検査する。`nix/package.nix`は`doCheck = false`のため、`darwin-rebuild build`はテストを走らせない — ここが唯一のコンパイルゲートになる。取り込みの確認には`server::headless::tests`の件数(素の上流に暗転パッチ7本分が加わった件数)が使える。
-5. UIパッチが描画へ影響していれば、`combined-frame-digest`の期待値を8パッチ適用後の実測値へ書き直す。
+5. UIパッチが描画へ影響していれば、`combined-frame-digest`の期待値を全パッチ適用後の実測値へ書き直す。
 6. `git diff <sha>^ <sha> -- src/`でパッチファイルを再生成する。`-- src/`は`confirm-close-running-process`が変更する`docs/next/website/src/data/config-reference.json`を落とすために要る(nixのsrc filesetが`website/`を含まず、含めるとpatchPhaseが失敗する)。`git diff`の出力にコメントは含まれないため、コメントヘッダを持つパッチは手で戻す。
 7. `flake.nix`のrefと`flake.lock`を新しい上流revへ更新する(段0)。
 8. `home-manager/herdr.nix`のコメント中のbranch名を新しいbranch名へ更新する。
@@ -118,4 +118,4 @@ herdrのローカル変更を扱うタスクの完了報告には、「配備し
 
 ## 開発ツリーが両方向にずれうること
 
-配備リスト(`home-manager/herdr.nix`の`patches`)と開発branchは独立にずれうる。現在は配備9本と開発ツリーの9commitが1対1で対応し、段1は差分なしで通る。`panel-contrast-fg-bright`は開発branchにも含めず、パッチファイルだけ未登録で据え置いている。次のupgradeで開発branchをrebase元にする前に、段1を通しておく。
+配備リスト(`home-manager/herdr.nix`の`patches`)と開発branchは独立にずれうる。配備リストと開発ツリーのcommitは1対1で対応させ、段1が差分なしで通る状態を保つ。`panel-contrast-fg-bright`は開発branchにも含めず、パッチファイルだけ未登録で据え置いている。次のupgradeで開発branchをrebase元にする前に、段1を通しておく。

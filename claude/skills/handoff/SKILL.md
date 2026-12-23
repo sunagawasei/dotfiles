@@ -85,12 +85,12 @@ Slack投稿、メール、GitHubコメントなどの外部送信を含む依頼
 
 5. ユーザーへ次の4点を報告して元のタスクへ戻る — workspaceのラベル、`workspace_id`、agent名、このセッションでは進行を追わないこと
 6. `agent wait` を張らず、`agent read` もせず、委譲先が `blocked` で質問を出しても答えない。質問への応答は**ユーザーが委譲先のpaneで直接行う**
-7. ユーザーが元セッションで「あれどうなった?」と状況を尋ねたら、`herdr agent read <name>` を**1回だけ**実行して画面の現状を報告する。`agent wait` はこの場合も張らない
+7. ユーザーが元セッションで「あれどうなった?」と状況を尋ねたら、`herdr agent read <pane_id>` を**1回だけ**実行して画面の現状を報告する。`agent wait` はこの場合も張らない
 
 ## 追跡を明示されたとき
 
 5. 完了通知を予約する。**Monitorツール**で `herdr agent wait <pane_id> --timeout 3500000; echo settled` を1本流す(`timeout_ms` は最大値)。Bashの `run_in_background` は10分で打ち切られるので使わない(2026-10-09、3回続けて exit 124 で止まった)。Monitorも30分で切れるので、settled 前に切れたら同じコマンドで張り直す。settled状態(idle/done/blocked)に達した時点でexitし、1通の完了通知として届く。**`--timeout` は必ず付ける**(省略すると無期限待ちになり、委譲先が死んだ場合に通知が永久に来ない)。timeoutは委譲失敗の証拠ではないので、`agent read` で実況を確認して判断する。**質問待ちで止まった相手に対して wait を再度張らない** — `agent wait` は委譲先が質問を出して止まった状態も settled として即 exit するため、再armすると同じ画面を繰り返し報告するだけのループになる(2026-09-07実例)。同じ質問待ちが2回返ったら再armをやめ、ユーザーがpaneで応答するのを待つ
-6. **予約したら即座に元のタスクへ戻る**。sleepやポーリングで完了を待たない。通知が届いたら `herdr agent read <name>` で結果を確認し、`blocked` で返ってきた場合は質問への回答を `agent prompt` で送る(Q&Aの往復もこの形で回せる)
+6. **予約したら即座に元のタスクへ戻る**。sleepやポーリングで完了を待たない。通知が届いたら `herdr agent read <pane_id>` で結果を確認し、`blocked` で返ってきた場合は質問への回答を `agent prompt` で送る(Q&Aの往復もこの形で回せる)
 
 ## workspaceを閉じる
 
