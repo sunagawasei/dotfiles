@@ -1,7 +1,8 @@
-// Command herdr-codex-scroll handles Alt+J/K/D/U pressed in a herdr pane.
+// Command herdr-codex-scroll handles Alt+J/K/D/U/H/L pressed in a herdr pane.
 // Codex gets a one-line wheel event or PageUp/PageDown. Cursor's conversation
 // lives in the host scrollback, so those keys move that viewport (one line for
-// J/K, one page for D/U). Every other pane gets the original Alt key. The
+// J/K, one page for D/U). Alt+H/L in a Claude Code pane scroll a clipped table
+// sideways. Every other pane gets the original Alt key. The
 // target is the pane id herdr passed at key press time, never the focused pane.
 package main
 
@@ -12,11 +13,13 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 const (
+	claudeAgent = "claude"
 	codexAgent  = "codex"
 	cursorAgent = "cursor"
 )
@@ -42,6 +45,38 @@ func codexInput(key string, viewportRows int) (string, bool) {
 		return "\x1b[5~", true // PageUp
 	}
 	return "", false
+}
+
+// tableSteps is the number of wheel events per Alt+H/L; one event moves about one column.
+const tableSteps = 10
+
+// tableCol is inside a table that starts at Claude's message indent.
+const tableCol = 10
+
+// clippedTableRow returns the 1-based screen row of the lowest table line cut off
+// on either side. Claude Code scrolls the table under the pointer and offers no
+// key binding for it.
+func clippedTableRow(screen string) (int, bool) {
+	lines := strings.Split(screen, "\n")
+	for i, raw := range slices.Backward(lines) {
+		line := strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(raw), "⏺"))
+		if !strings.ContainsAny(line, "│┬┼┴") {
+			continue
+		}
+		if strings.HasPrefix(line, "…") || strings.HasSuffix(line, "…") {
+			return i + 1, true
+		}
+	}
+	return 0, false
+}
+
+// tableInput returns the horizontal wheel events for Alt+H/L.
+func tableInput(key string, row int) string {
+	button := 66 // wheel left
+	if key == "alt+l" {
+		button = 67 // wheel right
+	}
+	return strings.Repeat(fmt.Sprintf("\x1b[<%d;%d;%dM", button, tableCol, row), tableSteps)
 }
 
 // cursorScroll is the host-viewport movement for a cursor pane.
@@ -89,10 +124,11 @@ func execRunner(bin string, args ...string) ([]byte, error) {
 
 func run(args []string, getenv func(string) string, exe runner) error {
 	if len(args) != 1 {
-		return fmt.Errorf("usage: herdr-codex-scroll <alt+j|alt+k|alt+d|alt+u>")
+		return fmt.Errorf("usage: herdr-codex-scroll <alt+j|alt+k|alt+d|alt+u|alt+h|alt+l>")
 	}
 	key := args[0]
-	if _, ok := codexInput(key, 0); !ok {
+	sideways := key == "alt+h" || key == "alt+l"
+	if _, ok := codexInput(key, 0); !ok && !sideways {
 		return fmt.Errorf("unsupported key %q", key)
 	}
 	pane := getenv("HERDR_ACTIVE_PANE_ID")
@@ -126,7 +162,23 @@ func run(args []string, getenv func(string) string, exe runner) error {
 		return fmt.Errorf("pane get returned %q for %q", resp.Result.Pane.PaneID, pane)
 	}
 
-	switch resp.Result.Pane.Agent {
+	agent := resp.Result.Pane.Agent
+	if sideways {
+		if agent == claudeAgent {
+			screen, err := exe(bin, "pane", "read", pane, "--source", "visible")
+			if err != nil {
+				return fmt.Errorf("pane read %s: %w", pane, err)
+			}
+			if row, ok := clippedTableRow(string(screen)); ok {
+				_, err = exe(bin, "pane", "send-text", pane, tableInput(key, row))
+				return err
+			}
+		}
+		_, err = exe(bin, "pane", "send-keys", pane, key)
+		return err
+	}
+
+	switch agent {
 	case codexAgent:
 		input, _ := codexInput(key, resp.Result.Pane.Scroll.ViewportRows)
 		_, err = exe(bin, "pane", "send-text", pane, input)

@@ -158,6 +158,17 @@ key = "alt+u"
 type = "shell"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+u'
 
+# Claude Codeの横にはみ出した表をAlt+H/Lで左右に動かす。それ以外は元のAlt+キーを送る
+[[keys.command]]
+key = "alt+h"
+type = "shell"
+command = '"$HOME/.local/bin/herdr-codex-scroll" alt+h'
+
+[[keys.command]]
+key = "alt+l"
+type = "shell"
+command = '"$HOME/.local/bin/herdr-codex-scroll" alt+l'
+
 [experimental]
 # mdrollの大見出しはherdrペインではDECDHLでなく画像ラスタライズ経路になる。
 kitty_graphics = true
