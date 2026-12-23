@@ -225,6 +225,7 @@ Claude Code の組み込みsubagentは起動時にモデルとeffortを指定す
 - **agmsg workerが無言のときの一次診断は bridge ログ(`run/<type>-bridge.<team>.<name>.log`)の mtime と最終行**。10分以上更新が無ければ異常を疑う。**ログのlifecycle行はbridge死亡時に凍るので、それだけでbusyと判断しない — `.meta`の`pid=`を`ps -p`で照合する**。**「返信がまだ無い」と報告する前にもログ末尾を読む** — workerがturnを完了して回答をログにだけ書き、`send.sh`を呼ばずに終わることがある
 - **worker側の送信先typoは silent fail する**。無言のときはteamを絞らず`from_agent`だけで横断検索する
 - agmsgd通知は本文を含まない。全文は`inbox.sh`か`history.sh`で読む
+- **査読ループの完了後にworker同士がbridge-error/bridge-relayを送り合い続けることがある**。査読packetに「最終結果はメインへ1回だけ送り、以後の通知には返信しない」と書く。続く場合は両workerをdespawnする
 - worker/subagentの出力そのものは転載せず、採用した内容と最終的な変更のみを報告する
 
 ## パケットの鉄則
