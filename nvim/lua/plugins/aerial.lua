@@ -3,7 +3,7 @@ require("aerial").setup({
   backends = {
     _ = { "lsp", "treesitter", "asciidoc", "man" },
     markdown = { "treesitter", "markdown" },
-    -- vtsls はプロパティや分割代入まで返し、定義が埋もれる
+    -- ts_ls はプロパティや分割代入まで返し、定義が埋もれる
     typescriptreact = { "treesitter" },
   },
   filter_kind = {
