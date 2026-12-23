@@ -1,0 +1,1020 @@
+diff --git a/src/app/input/mod.rs b/src/app/input/mod.rs
+index 743b08d9..e28d8a22 100644
+--- a/src/app/input/mod.rs
++++ b/src/app/input/mod.rs
+@@ -398,6 +398,9 @@ impl App {
+                     .handle_mouse(&mut self.terminal_runtimes, source_id, mouse)
+             {
+                 match action {
++                    MouseAction::OpenPaneTasks { ws_idx, pane_id } => {
++                        self.open_pane_tasks(ws_idx, pane_id);
++                    }
+                     MouseAction::NewWorkspace => {
+                         self.begin_tui_workspace_create("tui.mouse.workspace.create")
+                     }
+@@ -581,6 +584,8 @@ impl App {
+         if self.state.mode != Mode::Terminal
+             || !matches!(mouse.kind, MouseEventKind::Down(MouseButton::Left))
+             || !mouse.modifiers.contains(modified_url_click_modifier())
++            // A link hidden under the task list must not open.
++            || self.state.pane_tasks_at(mouse.column, mouse.row).is_some()
+         {
+             return false;
+         }
+@@ -637,6 +642,15 @@ impl App {
+             _ => {}
+         }
+ 
++        if self
++            .state
++            .pane_tasks_at(mouse.column, mouse.row)
++            .is_some()
++        {
++            self.last_pane_click = None;
++            return false;
++        }
++
+         // Only terminal-pane left-clicks can start this gesture; other clicks
+         // should keep their existing mouse behavior and clear stale candidates.
+         let Some(click) = self.pane_click_candidate(mouse) else {
+diff --git a/src/app/input/mouse.rs b/src/app/input/mouse.rs
+index 1e5e21b5..3e15ac61 100644
+--- a/src/app/input/mouse.rs
++++ b/src/app/input/mouse.rs
+@@ -28,6 +28,10 @@ use super::{
+ 
+ pub(super) enum MouseAction {
+     NewWorkspace,
++    OpenPaneTasks {
++        ws_idx: usize,
++        pane_id: crate::layout::PaneId,
++    },
+     Settings(SettingsAction),
+     FocusWorkspace {
+         ws_idx: usize,
+@@ -72,12 +76,24 @@ enum MobileMouseResult {
+ }
+ 
+ impl AppState {
++    /// The pane whose task list covers this cell.
++    pub(super) fn pane_tasks_at(&self, column: u16, row: u16) -> Option<crate::layout::PaneId> {
++        self.view
++            .pane_infos
++            .iter()
++            .find(|info| {
++                crate::ui::pane_tasks_area(self, info)
++                    .is_some_and(|(_, area)| area.contains((column, row).into()))
++            })
++            .map(|info| info.id)
++    }
++
+     pub(crate) fn handle_pane_mouse_only(
+         &mut self,
+         terminal_runtimes: &TerminalRuntimeRegistry,
+         mouse: MouseEvent,
+     ) {
+-        if self.mode != Mode::Terminal {
++        if self.mode != Mode::Terminal || self.pane_tasks_at(mouse.column, mouse.row).is_some() {
+             return;
+         }
+         let Some(info) = self.pane_at(mouse.column, mouse.row).cloned() else {
+@@ -129,6 +145,27 @@ impl AppState {
+             return self.handle_settings_mouse(mouse).map(MouseAction::Settings);
+         }
+ 
++        // The task list is not part of the PTY: a click opens it and the wheel stays put.
++        if self.mode == Mode::Terminal && self.popup_pane.is_none() {
++            let target = self.pane_tasks_at(mouse.column, mouse.row);
++            if let (Some(pane_id), Some(ws_idx)) = (target, self.active) {
++                match mouse.kind {
++                    MouseEventKind::Down(MouseButton::Left) => {
++                        return Some(MouseAction::OpenPaneTasks {
++                            ws_idx,
++                            pane_id,
++                        });
++                    }
++                    // Ends of a selection or border drag that started elsewhere.
++                    MouseEventKind::Up(MouseButton::Left)
++                    | MouseEventKind::Drag(MouseButton::Left)
++                        if self.drag.is_some() || self.selection.is_some() => {}
++                    // Nothing else may reach the PTY underneath an overlay.
++                    _ => return None,
++                }
++            }
++        }
++
+         let launcher_enabled = self.view.layout != ViewLayout::Mobile
+             && !self.sidebar_collapsed
+             && matches!(
+@@ -2464,6 +2501,83 @@ mod tests {
+         });
+     }
+ 
++    #[tokio::test]
++    async fn pane_task_list_takes_clicks_and_keeps_the_wheel_from_the_pty() {
++        use crate::task_footer::Mode as Tasks;
++        for tasks in [Tasks::Footer, Tasks::Overlay] {
++            let mut app = app_for_mouse_test();
++            let mut ws = Workspace::test_new("test");
++            let pane_id = ws.tabs[0].root_pane;
++            let pane_infos = ws.tabs[0].layout.panes(Rect::new(26, 2, 80, 18));
++            let info = pane_infos[0].clone();
++            ws.tabs[0].runtimes.insert(
++                pane_id,
++                crate::terminal::TerminalRuntime::test_with_scrollback_bytes(
++                    info.inner_rect.width,
++                    info.inner_rect.height,
++                    16 * 1024,
++                    &numbered_lines_bytes(64),
++                ),
++            );
++            app.state.workspaces = vec![ws];
++            app.state.ensure_test_terminals();
++            app.state.active = Some(0);
++            app.state.selected = 0;
++            app.state.mode = Mode::Terminal;
++            app.state.view.pane_infos = pane_infos;
++            let tid = app.state.workspaces[0]
++                .terminal_id(pane_id)
++                .expect("terminal id")
++                .clone();
++            app.state
++                .terminals
++                .get_mut(&tid)
++                .expect("terminal")
++                .set_detected_state(
++                    Some(crate::detect::Agent::Claude),
++                    crate::detect::AgentState::Idle,
++                );
++            app.state
++                .pane_tasks
++                .insert(tid.as_str().to_string(), vec!["1 tasks".into()]);
++            app.state.pane_tasks_default = tasks;
++            let (_, area) =
++                crate::ui::pane_tasks_area(&app.state, &info).expect("visible task list");
++            let (col, row) = (area.right() - 1, area.bottom() - 1);
++            assert_eq!(app.state.pane_tasks_at(col, row), Some(pane_id));
++            // A visible selection moves the overlay out of the way; a footer stays.
++            let mut selection = crate::selection::Selection::anchor(pane_id, 0, 0, None);
++            app.state.selection = Some(selection.clone());
++            assert_eq!(app.state.pane_tasks_at(col, row), Some(pane_id), "click");
++            selection.drag(info.inner_rect.x + 5, info.inner_rect.y + 1, info.inner_rect, None);
++            app.state.selection = Some(selection);
++            assert_eq!(
++                app.state.pane_tasks_at(col, row).is_some(),
++                tasks == Tasks::Footer
++            );
++            app.state.selection = None;
++
++            app.handle_mouse(mouse(MouseEventKind::ScrollUp, col, row));
++            let offset = app
++                .state
++                .runtime_for_pane_in_workspace(&app.terminal_runtimes, 0, pane_id)
++                .and_then(crate::terminal::TerminalRuntime::scroll_metrics)
++                .expect("scroll metrics")
++                .offset_from_bottom;
++            assert_eq!(offset, 0, "{tasks:?}");
++
++            let action = app.state.handle_mouse(
++                &mut app.terminal_runtimes,
++                crate::app::LOCAL_INPUT_SOURCE,
++                mouse(MouseEventKind::Down(MouseButton::Left), col, row),
++            );
++            assert!(
++                matches!(action, Some(MouseAction::OpenPaneTasks { pane_id: id, .. }) if id == pane_id),
++                "{tasks:?}"
++            );
++        }
++    }
++
+     #[tokio::test]
+     async fn terminal_wheel_uses_configured_mouse_scroll_lines() {
+         let mut app = app_for_mouse_test();
+diff --git a/src/app/input/navigate.rs b/src/app/input/navigate.rs
+index 27f063fc..5d4e0b26 100644
+--- a/src/app/input/navigate.rs
++++ b/src/app/input/navigate.rs
+@@ -427,6 +427,10 @@ impl App {
+             }
+             NavigateAction::EditScrollback => {}
+             NavigateAction::CopyMode => self.state.enter_copy_mode(&self.terminal_runtimes),
++            NavigateAction::CyclePaneTasks => {
++                self.state.cycle_focused_pane_tasks();
++                leave_navigate_mode(&mut self.state);
++            }
+             NavigateAction::Zoom => {
+                 self.zoom_focused_pane_via_api();
+                 leave_navigate_mode(&mut self.state);
+@@ -1026,6 +1030,23 @@ impl App {
+         (env, cwd)
+     }
+ 
++    pub(super) fn open_pane_tasks(&mut self, ws_idx: usize, pane_id: crate::layout::PaneId) {
++        let Some(public_pane_id) = self.public_pane_id(ws_idx, pane_id) else {
++            return;
++        };
++        let mut command = std::process::Command::new("task-board");
++        command
++            .args(["toggle", "--pane", &public_pane_id])
++            .stdin(Stdio::null())
++            .stdout(Stdio::null())
++            .stderr(Stdio::null());
++        command.envs(self.custom_command_env().0);
++        match command.spawn() {
++            Ok(child) => self.detached_process_children.push(child),
++            Err(err) => tracing::warn!(err = %err, "failed to open the pane's task list"),
++        }
++    }
++
+     fn spawn_custom_command(
+         &mut self,
+         binding: &crate::config::CustomCommandKeybind,
+@@ -1519,6 +1540,7 @@ pub(crate) enum NavigateAction {
+     ClosePane,
+     EditScrollback,
+     CopyMode,
++    CyclePaneTasks,
+     Zoom,
+     EnterResizeMode,
+     ResizePaneLeft,
+@@ -1655,6 +1677,7 @@ fn non_indexed_action_for_key(
+         (&kb.rename_pane, NavigateAction::RenamePane),
+         (&kb.edit_scrollback, NavigateAction::EditScrollback),
+         (&kb.copy_mode, NavigateAction::CopyMode),
++        (&kb.cycle_pane_tasks, NavigateAction::CyclePaneTasks),
+         (&kb.focus_pane_left, NavigateAction::FocusPaneLeft),
+         (&kb.focus_pane_down, NavigateAction::FocusPaneDown),
+         (&kb.focus_pane_up, NavigateAction::FocusPaneUp),
+@@ -1914,6 +1937,10 @@ pub(super) fn execute_navigate_action_in_context(
+         }
+         NavigateAction::EditScrollback => {}
+         NavigateAction::CopyMode => state.enter_copy_mode(terminal_runtimes),
++        NavigateAction::CyclePaneTasks => {
++            state.cycle_focused_pane_tasks();
++            leave_navigate_mode(state);
++        }
+         NavigateAction::Zoom => {
+             state.toggle_zoom();
+             leave_navigate_mode(state);
+diff --git a/src/app/input/terminal.rs b/src/app/input/terminal.rs
+index 6b3d3537..550a3f99 100644
+--- a/src/app/input/terminal.rs
++++ b/src/app/input/terminal.rs
+@@ -475,6 +475,78 @@ mod tests {
+         (app, info)
+     }
+ 
++    #[tokio::test]
++    async fn nothing_under_a_task_list_overlay_reaches_the_link_or_the_pty() {
++        let line = "see https://example.com/hidden";
++        let mut app = app_for_mouse_test();
++        let mut ws = Workspace::test_new("test");
++        let pane_id = ws.tabs[0].root_pane;
++        let pane_infos = ws.tabs[0].layout.panes(Rect::new(26, 2, 80, 18));
++        let info = pane_infos[0].clone();
++        let row = info.inner_rect.height - 1;
++        let (runtime, mut input_rx) =
++            crate::terminal::TerminalRuntime::test_with_channel_and_scrollback_bytes(
++                info.inner_rect.width,
++                info.inner_rect.height,
++                0,
++                format!("\x1b[?1000h\x1b[?1006h\x1b[{};{}H{line}", row + 1, 50).as_bytes(),
++                4,
++            );
++        ws.insert_test_runtime(pane_id, runtime);
++        app.state.workspaces = vec![ws];
++        app.state.ensure_test_terminals();
++        app.state.active = Some(0);
++        app.state.selected = 0;
++        app.state.mode = Mode::Terminal;
++        app.state.view.pane_infos = pane_infos;
++        let tid = app.state.workspaces[0]
++            .terminal_id(pane_id)
++            .expect("terminal id")
++            .clone();
++        app.state
++            .terminals
++            .get_mut(&tid)
++            .expect("terminal")
++            .set_detected_state(
++                Some(crate::detect::Agent::Claude),
++                crate::detect::AgentState::Idle,
++            );
++        app.state
++            .pane_tasks
++            .insert(tid.as_str().to_string(), vec!["x".repeat(40)]);
++        let col = info.inner_rect.x + 49 + line.find("example").expect("host") as u16;
++        let row = info.inner_rect.y + row;
++        let click = modified_mouse(
++            MouseEventKind::Down(MouseButton::Left),
++            col,
++            row,
++            KeyModifiers::CONTROL,
++        );
++
++        // Control: without the overlay the same cell holds a link.
++        assert!(app.handle_modified_url_click_with(1, click, |_| Ok(None)));
++        app.state.pane_tasks_default = crate::task_footer::Mode::Overlay;
++        assert!(!app.handle_modified_url_click_with(1, click, |_| {
++            panic!("opened a hidden link")
++        }));
++
++        app.state.mouse_capture = false;
++        for kind in [
++            MouseEventKind::ScrollUp,
++            MouseEventKind::Down(MouseButton::Left),
++        ] {
++            app.state
++                .handle_pane_mouse_only(&app.terminal_runtimes, mouse(kind, col, row));
++        }
++        assert!(input_rx.try_recv().is_err());
++        app.state.pane_tasks_default = crate::task_footer::Mode::Off;
++        app.state.handle_pane_mouse_only(
++            &app.terminal_runtimes,
++            mouse(MouseEventKind::ScrollUp, col, row),
++        );
++        assert!(input_rx.try_recv().is_ok());
++    }
++
+     fn double_click(app: &mut App, col: u16, row: u16) {
+         app.handle_mouse(mouse(MouseEventKind::Down(MouseButton::Left), col, row));
+         app.handle_mouse(mouse(MouseEventKind::Up(MouseButton::Left), col, row));
+diff --git a/src/app/mod.rs b/src/app/mod.rs
+index 208ce74d..685ce282 100644
+--- a/src/app/mod.rs
++++ b/src/app/mod.rs
+@@ -660,6 +660,9 @@ impl App {
+             show_agent_labels_on_pane_borders: config.ui.show_agent_labels_on_pane_borders,
+             dot_spaces: config.ui.dot_spaces,
+             worklog: None,
++            pane_tasks: Default::default(),
++            pane_tasks_default: config.ui.pane_tasks,
++            pane_tasks_overrides: Default::default(),
+             dot_font: std::env::var("HERDR_DOT_FONT").as_deref() == Ok("1"),
+             previous_space: None,
+             hide_tab_bar_when_single_tab: config.ui.hide_tab_bar_when_single_tab,
+@@ -948,6 +951,7 @@ impl App {
+         self.query_host_terminal_theme();
+ 
+         let mut clock = Box::pin(crate::worklog::poll(true));
++        let mut tasks = Box::pin(crate::task_footer::poll(true));
+         let mut needs_render = true;
+         let mut sent_window_title: Option<Option<String>> = None;
+         let mut host_mouse_capture_active = self.state.mouse_capture;
+@@ -1166,6 +1170,14 @@ impl App {
+                         }
+                         LoopEvent::Timer
+                     }
++                    next = &mut tasks => {
++                        tasks.set(crate::task_footer::poll(false));
++                        if self.state.pane_tasks != next {
++                            self.state.pane_tasks = next;
++                            needs_render = true;
++                        }
++                        LoopEvent::Timer
++                    }
+                     maybe_api = self.api_rx.recv() => match maybe_api {
+                         Some(msg) => LoopEvent::Api(Box::new(msg)),
+                         None => LoopEvent::Timer,
+@@ -1518,6 +1530,7 @@ impl App {
+                 self.state.pane_gaps = config.ui.pane_gaps;
+                 self.state.dim_inactive_panes = config.ui.dim_inactive_panes;
+                 self.state.dot_spaces = config.ui.dot_spaces;
++                self.state.pane_tasks_default = config.ui.pane_tasks;
+                 self.state.show_agent_labels_on_pane_borders =
+                     config.ui.show_agent_labels_on_pane_borders;
+                 self.state.hide_tab_bar_when_single_tab = config.ui.hide_tab_bar_when_single_tab;
+diff --git a/src/app/state.rs b/src/app/state.rs
+index e7831cdb..41798500 100644
+--- a/src/app/state.rs
++++ b/src/app/state.rs
+@@ -1499,6 +1499,11 @@ pub struct AppState {
+     pub dot_spaces: bool,
+     pub dot_font: bool,
+     pub worklog: Option<crate::worklog::Clock>,
++    /// Task list lines by terminal id, refreshed from `task-board footer`.
++    pub pane_tasks: crate::task_footer::Lists,
++    pub pane_tasks_default: crate::task_footer::Mode,
++    pub pane_tasks_overrides:
++        std::collections::HashMap<crate::terminal::TerminalId, crate::task_footer::Mode>,
+     pub previous_space: Option<String>,
+     pub hide_tab_bar_when_single_tab: bool,
+     pub tab_bar_position: TabBarPositionConfig,
+@@ -1576,6 +1581,26 @@ pub struct AppState {
+ }
+ 
+ impl AppState {
++    pub fn pane_tasks_mode(&self, tid: &crate::terminal::TerminalId) -> crate::task_footer::Mode {
++        self.pane_tasks_overrides
++            .get(tid)
++            .copied()
++            .unwrap_or(self.pane_tasks_default)
++    }
++
++    pub(crate) fn cycle_focused_pane_tasks(&mut self) {
++        let Some(tid) = self
++            .active
++            .and_then(|idx| self.workspaces.get(idx))
++            .and_then(|ws| ws.focused_pane_id().and_then(|id| ws.terminal_id(id)))
++            .cloned()
++        else {
++            return;
++        };
++        let next = self.pane_tasks_mode(&tid).next();
++        self.pane_tasks_overrides.insert(tid, next);
++    }
++
+     pub(crate) fn mark_session_dirty(&mut self) {
+         self.session_dirty = true;
+     }
+@@ -1920,6 +1945,9 @@ impl AppState {
+             dot_spaces: false,
+             dot_font: false,
+             worklog: None,
++            pane_tasks: Default::default(),
++            pane_tasks_default: Default::default(),
++            pane_tasks_overrides: Default::default(),
+             previous_space: None,
+             hide_tab_bar_when_single_tab: false,
+             tab_bar_position: TabBarPositionConfig::Top,
+diff --git a/src/config/keybinds.rs b/src/config/keybinds.rs
+index 6cddd3ac..121294af 100644
+--- a/src/config/keybinds.rs
++++ b/src/config/keybinds.rs
+@@ -336,6 +336,7 @@ pub struct Keybinds {
+     pub rename_pane: ActionKeybinds,
+     pub edit_scrollback: ActionKeybinds,
+     pub copy_mode: ActionKeybinds,
++    pub cycle_pane_tasks: ActionKeybinds,
+     pub focus_pane_left: ActionKeybinds,
+     pub focus_pane_down: ActionKeybinds,
+     pub focus_pane_up: ActionKeybinds,
+@@ -504,6 +505,7 @@ impl Config {
+             rename_pane: empty_action!(),
+             edit_scrollback: empty_action!(),
+             copy_mode: empty_action!(),
++            cycle_pane_tasks: empty_action!(),
+             focus_pane_left: empty_action!(),
+             focus_pane_down: empty_action!(),
+             focus_pane_up: empty_action!(),
+@@ -651,6 +653,7 @@ impl Config {
+             apply_action!(keybinds.rename_pane, rename_pane, source);
+             apply_action!(keybinds.edit_scrollback, edit_scrollback, source);
+             apply_action!(keybinds.copy_mode, copy_mode, source);
++            apply_action!(keybinds.cycle_pane_tasks, cycle_pane_tasks, source);
+             apply_action!(keybinds.focus_pane_left, focus_pane_left, source);
+             apply_action!(keybinds.focus_pane_down, focus_pane_down, source);
+             apply_action!(keybinds.focus_pane_up, focus_pane_up, source);
+diff --git a/src/config/model.rs b/src/config/model.rs
+index 34e5ea49..e15ec460 100644
+--- a/src/config/model.rs
++++ b/src/config/model.rs
+@@ -415,6 +415,7 @@ pub struct KeysConfig {
+     pub edit_scrollback: BindingConfig,
+     /// Enter keyboard copy mode for the focused pane. Default: "prefix+[".
+     pub copy_mode: BindingConfig,
++    pub cycle_pane_tasks: BindingConfig,
+     /// Focus the pane to the left. Default: "prefix+h".
+     pub focus_pane_left: BindingConfig,
+     /// Focus the pane below. Default: "prefix+j".
+@@ -546,6 +547,7 @@ pub(crate) struct KeysConfigOverlay {
+     edit_scrollback: Option<BindingConfig>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     copy_mode: Option<BindingConfig>,
++    cycle_pane_tasks: Option<BindingConfig>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     focus_pane_left: Option<BindingConfig>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+@@ -649,6 +651,7 @@ impl<'de> Deserialize<'de> for KeysConfig {
+         apply_field!(rename_pane);
+         apply_field!(edit_scrollback);
+         apply_field!(copy_mode);
++        apply_field!(cycle_pane_tasks);
+         apply_field!(focus_pane_left);
+         apply_field!(focus_pane_down);
+         apply_field!(focus_pane_up);
+@@ -753,6 +756,7 @@ impl KeysConfig {
+         copy_effective_action_field!(rename_pane, keybinds.rename_pane);
+         copy_effective_action_field!(edit_scrollback, keybinds.edit_scrollback);
+         copy_effective_action_field!(copy_mode, keybinds.copy_mode);
++        copy_effective_action_field!(cycle_pane_tasks, keybinds.cycle_pane_tasks);
+         copy_effective_action_field!(focus_pane_left, keybinds.focus_pane_left);
+         copy_effective_action_field!(focus_pane_down, keybinds.focus_pane_down);
+         copy_effective_action_field!(focus_pane_up, keybinds.focus_pane_up);
+@@ -894,6 +898,8 @@ pub struct UiConfig {
+     pub show_agent_labels_on_pane_borders: bool,
+     /// Render the workspace-only sidebar and double pane frames.
+     pub dot_spaces: bool,
++    /// Task list inside agent panes: "off", "footer" or "overlay".
++    pub pane_tasks: crate::task_footer::Mode,
+     /// Hide the tab row when the workspace has one tab. Default: false.
+     pub hide_tab_bar_when_single_tab: bool,
+     /// Desktop tab row placement. Default: top.
+@@ -1069,6 +1075,7 @@ impl Default for KeysConfig {
+             rename_pane: BindingConfig::one("prefix+shift+p"),
+             edit_scrollback: BindingConfig::one("prefix+e"),
+             copy_mode: BindingConfig::one("prefix+["),
++            cycle_pane_tasks: BindingConfig::empty(),
+             focus_pane_left: BindingConfig::one("prefix+h"),
+             focus_pane_down: BindingConfig::one("prefix+j"),
+             focus_pane_up: BindingConfig::one("prefix+k"),
+@@ -1131,6 +1138,7 @@ impl Default for UiConfig {
+             dim_inactive_panes: true,
+             show_agent_labels_on_pane_borders: false,
+             dot_spaces: false,
++            pane_tasks: Default::default(),
+             hide_tab_bar_when_single_tab: false,
+             tab_bar_position: TabBarPositionConfig::Top,
+             tab_bar_right: Vec::new(),
+diff --git a/src/main.rs b/src/main.rs
+index bc119e54..e8bc2f50 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -100,6 +100,7 @@ mod terminal_notify;
+ mod terminal_theme;
+ mod ui;
+ mod update;
++mod task_footer;
+ mod worklog;
+ mod workspace;
+ mod worktree;
+diff --git a/src/server/headless.rs b/src/server/headless.rs
+index d0fe92f4..a9a97e86 100644
+--- a/src/server/headless.rs
++++ b/src/server/headless.rs
+@@ -566,6 +566,7 @@ impl HeadlessServer {
+         self.app.input_rx = None;
+ 
+         let mut clock = Box::pin(crate::worklog::poll(true));
++        let mut tasks = Box::pin(crate::task_footer::poll(true));
+         let mut polling = false;
+         let mut needs_render = true;
+         let mut needs_full_render = true;
+@@ -841,6 +842,15 @@ impl HeadlessServer {
+                         }
+                         LoopEvent::Timer
+                     }
++                    next = &mut tasks => {
++                        tasks.set(crate::task_footer::poll(false));
++                        if self.app.state.pane_tasks != next {
++                            self.app.state.pane_tasks = next;
++                            needs_render = true;
++                            needs_full_render = true;
++                        }
++                        LoopEvent::Timer
++                    }
+                     maybe_api = self.app.api_rx.recv() => match maybe_api {
+                         Some(msg) => LoopEvent::Api(Box::new(msg)),
+                         None => LoopEvent::Timer,
+@@ -4319,6 +4329,16 @@ impl HeadlessServer {
+             retained_fallback!("no_pane_info");
+         }
+ 
++        // PTY rows would overwrite an overlay, which only a full render redraws.
++        if pane_infos.iter().any(|info| {
++            matches!(
++                crate::ui::pane_tasks_area(&self.app.state, info),
++                Some((crate::task_footer::Mode::Overlay, _))
++            )
++        }) {
++            retained_fallback!("pane_tasks_overlay");
++        }
++
+         let mut touched = false;
+         for info in pane_infos {
+             if !rect_fits_frame(info.inner_rect, &frame) {
+@@ -10408,6 +10428,47 @@ next_tab = ""
+         assert_eq!((patched.width, patched.height), (80, 24));
+     }
+ 
++    #[tokio::test]
++    async fn retained_pty_update_declines_under_a_task_list_overlay() {
++        let (mut server, client_rx, pane_id) = retained_test_server(b"aaaa");
++        server.app.state.ensure_test_terminals();
++        let tid = server.app.state.workspaces[0]
++            .terminal_id(pane_id)
++            .expect("terminal id")
++            .clone();
++        server
++            .app
++            .state
++            .terminals
++            .get_mut(&tid)
++            .expect("terminal")
++            .set_detected_state(
++                Some(crate::detect::Agent::Claude),
++                crate::detect::AgentState::Idle,
++            );
++        server
++            .app
++            .state
++            .pane_tasks
++            .insert(tid.as_str().to_string(), vec!["1 tasks".into()]);
++        server.app.state.pane_tasks_default = crate::task_footer::Mode::Overlay;
++        server.render_and_stream();
++        let _ = client_rx
++            .recv_timeout(Duration::from_millis(100))
++            .expect("initial frame");
++        server
++            .app
++            .state
++            .runtime_for_pane_in_workspace(&server.app.terminal_runtimes, 0, pane_id)
++            .expect("runtime")
++            .test_process_pty_bytes(b"\rZ");
++
++        assert!(!server.render_retained_pty_update_and_stream());
++        // The same update is patched in place once the overlay is gone.
++        server.app.state.pane_tasks_default = crate::task_footer::Mode::Off;
++        assert!(server.render_retained_pty_update_and_stream());
++    }
++
+     #[tokio::test]
+     async fn retained_pty_update_declines_while_popup_is_visible() {
+         let (mut server, client_rx, _) = retained_test_server(b"tiled");
+diff --git a/src/task_footer.rs b/src/task_footer.rs
+new file mode 100644
+index 00000000..102489a3
+--- /dev/null
++++ b/src/task_footer.rs
+@@ -0,0 +1,108 @@
++//! Task lists drawn inside agent panes, fed by `task-board footer`.
++
++use std::collections::HashMap;
++use std::time::Duration;
++
++use serde::Deserialize;
++
++#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Deserialize)]
++#[serde(rename_all = "lowercase")]
++pub enum Mode {
++    #[default]
++    Off,
++    Footer,
++    Overlay,
++}
++
++impl Mode {
++    pub fn next(self) -> Self {
++        match self {
++            Mode::Footer => Mode::Overlay,
++            Mode::Overlay => Mode::Off,
++            Mode::Off => Mode::Footer,
++        }
++    }
++}
++
++/// Lines to draw, keyed by terminal id so that they follow moved panes.
++pub type Lists = HashMap<String, Vec<String>>;
++
++#[derive(Deserialize)]
++struct Entry {
++    terminal_id: String,
++    lines: Vec<String>,
++}
++
++fn parse(data: &[u8]) -> Option<Lists> {
++    let entries: Vec<Entry> = serde_json::from_slice(data).ok()?;
++    Some(
++        entries
++            .into_iter()
++            .map(|entry| {
++                let lines = entry
++                    .lines
++                    .into_iter()
++                    .take(16)
++                    .map(|line| line.chars().filter(|c| !c.is_control()).take(200).collect())
++                    .collect();
++                (entry.terminal_id, lines)
++            })
++            .collect(),
++    )
++}
++
++// Keep the same future across event-loop iterations, even during continuous PTY output.
++pub async fn poll(first: bool) -> Lists {
++    if !first {
++        tokio::time::sleep(Duration::from_secs(1)).await;
++    }
++    run().await.unwrap_or_default()
++}
++
++async fn run() -> Option<Lists> {
++    let bin = std::env::split_paths(&std::env::var_os("PATH")?)
++        .filter(|p| p.is_absolute())
++        .map(|p| p.join("task-board"))
++        .find(|p| p.is_file())?;
++    let mut cmd = tokio::process::Command::new(bin);
++    cmd.arg("footer")
++        .env(crate::api::SOCKET_PATH_ENV_VAR, crate::api::socket_path())
++        .env_remove("TASK_BOARD_STATE_DIR")
++        .kill_on_drop(true)
++        .stdin(std::process::Stdio::null());
++    if let Ok(exe) = std::env::current_exe() {
++        cmd.env("HERDR_BIN_PATH", exe);
++    }
++    let out = tokio::time::timeout(Duration::from_secs(3), cmd.output())
++        .await
++        .ok()?
++        .ok()?;
++    if !out.status.success() {
++        return None;
++    }
++    parse(&out.stdout)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn parses_lists_and_strips_control_characters() {
++        let lists = parse(br#"[{"terminal_id":"t1","lines":["a\u001b[31mb"]}]"#).unwrap();
++        assert_eq!(lists["t1"], vec!["a[31mb".to_string()]);
++    }
++
++    #[test]
++    fn untrustworthy_output_shows_nothing() {
++        assert!(parse(b"not json").is_none());
++        assert!(parse(br#"{"terminal_id":"t1"}"#).is_none());
++    }
++
++    #[test]
++    fn mode_cycles_through_all_states() {
++        assert_eq!(Mode::Footer.next(), Mode::Overlay);
++        assert_eq!(Mode::Overlay.next(), Mode::Off);
++        assert_eq!(Mode::Off.next(), Mode::Footer);
++    }
++}
+diff --git a/src/ui.rs b/src/ui.rs
+index caf2e975..5a36101f 100644
+--- a/src/ui.rs
++++ b/src/ui.rs
+@@ -11,6 +11,7 @@ mod menus;
+ mod mobile;
+ mod navigator;
+ mod onboarding;
++mod pane_tasks;
+ mod panes;
+ mod release_notes;
+ mod scrollbar;
+@@ -57,6 +58,7 @@ use self::mobile::{
+ use self::navigator::render_navigator_overlay;
+ pub(crate) use self::onboarding::onboarding_welcome_continue_rect;
+ use self::onboarding::render_onboarding_overlay;
++pub(crate) use self::pane_tasks::pane_tasks_area;
+ pub(crate) use self::panes::popup_pane_rects;
+ use self::panes::{render_empty, render_popup_pane, resize_popup_pane};
+ pub(crate) use self::release_notes::{
+diff --git a/src/ui/keybind_help.rs b/src/ui/keybind_help.rs
+index 1f01c60c..f618bf51 100644
+--- a/src/ui/keybind_help.rs
++++ b/src/ui/keybind_help.rs
+@@ -145,6 +145,7 @@ pub(super) fn keybind_help_groups(app: &AppState) -> Vec<HelpGroup> {
+         help_entry(keybind_label(&kb.rename_pane), "rename pane"),
+         help_entry(keybind_label(&kb.edit_scrollback), "edit scrollback"),
+         help_entry(keybind_label(&kb.copy_mode), "copy mode"),
++        help_entry(keybind_label(&kb.cycle_pane_tasks), "cycle pane tasks"),
+         help_entry(keybind_label(&kb.zoom), "zoom pane"),
+         help_entry(keybind_label(&kb.resize_mode), "resize mode"),
+         help_entry(keybind_label(&kb.resize_pane_left), "resize pane left"),
+diff --git a/src/ui/pane_tasks.rs b/src/ui/pane_tasks.rs
+new file mode 100644
+index 00000000..5768527e
+--- /dev/null
++++ b/src/ui/pane_tasks.rs
+@@ -0,0 +1,195 @@
++//! Geometry and drawing for the per-pane task list.
++
++use ratatui::{
++    layout::Rect,
++    style::{Modifier, Style},
++    widgets::{Clear, Widget},
++    Frame,
++};
++
++use super::panes::{dot_app, dot_title_inner};
++use crate::app::state::AppState;
++use crate::layout::PaneInfo;
++use crate::task_footer::Mode;
++use crate::terminal::TerminalId;
++
++/// Rows an agent keeps for itself before the full list is allowed below it.
++const MIN_AGENT_ROWS: u16 = 8;
++
++fn shown<'a>(app: &'a AppState, tid: Option<&TerminalId>) -> Option<(Mode, &'a [String])> {
++    let tid = tid?;
++    let mode = app.pane_tasks_mode(tid);
++    if mode == Mode::Off {
++        return None;
++    }
++    let name = app.terminals.get(tid).and_then(dot_app)?;
++    if !matches!(name, "CODEX" | "CLAUDE" | "CURSOR") {
++        return None;
++    }
++    let lines = app.pane_tasks.get(tid.as_str())?;
++    (!lines.is_empty()).then_some((mode, lines.as_slice()))
++}
++
++/// Rows removed from the bottom of the PTY, including the separator.
++pub(super) fn footer_rows(app: &AppState, inner: Rect, tid: Option<&TerminalId>) -> u16 {
++    let Some((Mode::Footer, lines)) = shown(app, tid) else {
++        return 0;
++    };
++    if inner.width < 14 {
++        return 0;
++    }
++    let full = lines.len() as u16 + 1;
++    if inner.height >= full.saturating_add(MIN_AGENT_ROWS) {
++        full
++    } else if inner.height >= 7 {
++        2
++    } else {
++        0
++    }
++}
++
++fn area(app: &AppState, info: &PaneInfo, tid: Option<&TerminalId>) -> Option<(Mode, Rect)> {
++    let (mode, lines) = shown(app, tid)?;
++    // An overlay would hide text that a selection copies, so it steps aside meanwhile.
++    if mode == Mode::Overlay
++        && app
++            .selection
++            .as_ref()
++            .is_some_and(|s| s.pane_id == info.id && s.is_visible())
++    {
++        return None;
++    }
++    let inner = dot_title_inner(app, info.rect, info.borders, tid);
++    let rect = match mode {
++        Mode::Footer => {
++            let rows = footer_rows(app, inner, tid);
++            Rect::new(inner.x, inner.bottom() - rows, inner.width, rows)
++        }
++        Mode::Overlay => {
++            let widest = lines
++                .iter()
++                .map(|line| unicode_width::UnicodeWidthStr::width(line.as_str()))
++                .max()
++                .unwrap_or(0) as u16;
++            let width = widest.saturating_add(2).min(inner.width);
++            let rows = (lines.len() as u16).min(inner.height.saturating_sub(2));
++            Rect::new(inner.right() - width, inner.bottom() - rows, width, rows)
++        }
++        Mode::Off => return None,
++    };
++    (rect.width > 0 && rect.height > 0).then_some((mode, rect))
++}
++
++/// Screen area occupied by the list of one visible pane of the active workspace.
++pub(crate) fn pane_tasks_area(app: &AppState, info: &PaneInfo) -> Option<(Mode, Rect)> {
++    let ws = app.workspaces.get(app.active?)?;
++    area(app, info, ws.terminal_id(info.id))
++}
++
++fn line_style(app: &AppState, line: &str) -> Style {
++    let style = Style::default().bg(app.palette.panel_bg);
++    match line.chars().next() {
++        Some('✔') => style.fg(app.palette.overlay0).add_modifier(Modifier::CROSSED_OUT),
++        Some('◼') => style.fg(app.palette.accent).add_modifier(Modifier::BOLD),
++        Some('◻') => style.fg(app.palette.text),
++        _ => style.fg(app.palette.subtext0),
++    }
++}
++
++pub(super) fn render_pane_tasks(app: &AppState, info: &PaneInfo, frame: &mut Frame) {
++    let Some(ws) = app.active.and_then(|idx| app.workspaces.get(idx)) else {
++        return;
++    };
++    let tid = ws.terminal_id(info.id);
++    let (Some((mode, rect)), Some((_, lines))) = (area(app, info, tid), shown(app, tid)) else {
++        return;
++    };
++    let dim = app.pane_should_dim(info);
++    let buf = frame.buffer_mut();
++    // A wide glyph starting just left of the overlay would otherwise cover its first column.
++    if mode == Mode::Overlay && rect.x > 0 {
++        for y in rect.y..rect.bottom() {
++            let cell = &mut buf[(rect.x - 1, y)];
++            if unicode_width::UnicodeWidthStr::width(cell.symbol()) > 1 {
++                cell.set_symbol(" ");
++            }
++        }
++    }
++    Clear.render(rect, buf);
++    buf.set_style(rect, Style::default().bg(app.palette.panel_bg));
++    let mut y = rect.y;
++    // With two rows or fewer only the separator and the summary fit.
++    if mode == Mode::Footer {
++        let rule = "─".repeat(rect.width as usize);
++        let style = Style::default()
++            .fg(app.palette.overlay0)
++            .bg(app.palette.panel_bg);
++        buf.set_stringn(rect.x, y, &rule, rect.width as usize, style);
++        y += 1;
++    }
++    for line in lines {
++        if y >= rect.bottom() {
++            break;
++        }
++        let pad = u16::from(mode == Mode::Overlay);
++        buf.set_stringn(
++            rect.x + pad,
++            y,
++            line,
++            rect.width.saturating_sub(pad) as usize,
++            line_style(app, line),
++        );
++        y += 1;
++    }
++    if dim {
++        buf.set_style(rect, Style::default().add_modifier(Modifier::DIM));
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn app_with_agent(label: &str) -> (AppState, TerminalId) {
++        let mut app = AppState::test_new();
++        let tid = TerminalId::alloc();
++        let mut terminal =
++            crate::terminal::TerminalState::new(tid.clone(), std::path::PathBuf::from("/"));
++        terminal.manual_label = None;
++        terminal.terminal_title = Some(label.to_string());
++        app.terminals.insert(tid.clone(), terminal);
++        app.pane_tasks
++            .insert(tid.as_str().to_string(), vec!["x".into(); 5]);
++        app.pane_tasks_default = Mode::Footer;
++        (app, tid)
++    }
++
++    #[test]
++    fn non_agent_panes_keep_their_rows() {
++        let (app, tid) = app_with_agent("NVIM");
++        assert_eq!(footer_rows(&app, Rect::new(0, 0, 80, 40), Some(&tid)), 0);
++    }
++
++    #[test]
++    fn agent_panes_reserve_rows_by_height_and_mode() {
++        let (mut app, tid) = app_with_agent("x");
++        let terminal = app.terminals.get_mut(&tid).unwrap();
++        terminal.set_detected_state(
++            Some(crate::detect::Agent::Claude),
++            crate::detect::AgentState::Idle,
++        );
++        let at = |app: &AppState, height| footer_rows(app, Rect::new(0, 0, 80, height), Some(&tid));
++        assert_eq!(at(&app, 40), 6);
++        assert_eq!(at(&app, 10), 2);
++        assert_eq!(at(&app, 6), 0);
++        app.pane_tasks_overrides.insert(tid.clone(), Mode::Overlay);
++        assert_eq!(at(&app, 40), 0);
++        // The rows go back to the PTY once the agent exits to its shell.
++        app.pane_tasks_overrides.clear();
++        app.terminals
++            .get_mut(&tid)
++            .unwrap()
++            .set_detected_state(None, crate::detect::AgentState::Unknown);
++        assert_eq!(at(&app, 40), 0);
++    }
++}
+diff --git a/src/ui/panes.rs b/src/ui/panes.rs
+index 53cf97b7..4d62c871 100644
+--- a/src/ui/panes.rs
++++ b/src/ui/panes.rs
+@@ -374,6 +374,8 @@ pub(super) fn render_panes(
+                 }
+             }
+ 
++            super::pane_tasks::render_pane_tasks(app, info, frame);
++
+             let (copy_search_top, copy_search_bottom, copy_search_matches) =
+                 validated_copy_mode_search_matches(app, info, rt);
+             render_copy_mode_search_highlights(
+@@ -670,7 +672,7 @@ fn double_line(single: &'static str) -> &'static str {
+     }
+ }
+ 
+-fn dot_app(t: &crate::terminal::TerminalState) -> Option<&'static str> {
++pub(super) fn dot_app(t: &crate::terminal::TerminalState) -> Option<&'static str> {
+     match t.effective_agent_label() {
+         Some("codex") => Some("CODEX"),
+         Some("claude" | "claude-code") => Some("CLAUDE"),
+@@ -691,6 +693,17 @@ fn dot_inner(
+     rect: Rect,
+     borders: Borders,
+     tid: Option<&crate::terminal::TerminalId>,
++) -> Rect {
++    let mut inner = dot_title_inner(app, rect, borders, tid);
++    inner.height -= super::pane_tasks::footer_rows(app, inner, tid);
++    inner
++}
++
++pub(super) fn dot_title_inner(
++    app: &AppState,
++    rect: Rect,
++    borders: Borders,
++    tid: Option<&crate::terminal::TerminalId>,
+ ) -> Rect {
+     let mut inner = pane_inner_rect(rect, borders);
+     if app.dot_spaces

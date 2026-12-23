@@ -16,6 +16,7 @@ task-board move --list FILE ID up|down
 task-board toggle|detach|visible [--pane ID]
 task-board connect|wrapup --pane ID --list FILE
 task-board rex [--pane BLOCK]
+task-board footer
 task-board worklog`
 
 func inTasksDir(dir string) bool {
@@ -59,6 +60,9 @@ func run(args []string) (err error) {
 		return errors.New(usage)
 	}
 	command := args[0]
+	if command == "footer" && len(args) == 1 {
+		return runFooter()
+	}
 	if command == "worklog" && len(args) == 1 {
 		return clockPopup()
 	}
@@ -87,7 +91,7 @@ func run(args []string) (err error) {
 	if command == "rex" || (block != "" && (command == "visible" || command == "detach")) {
 		return runRex(command, block, "", flags.Args())
 	}
-	if command == "toggle" || command == "detach" || command == "visible" || command == "normalize" || command == "strip" || command == "full" {
+	if command == "toggle" || command == "detach" || command == "visible" || command == "full" {
 		if block != "" {
 			return errors.New("一覧は Rex で ⌘J を押して開いてください")
 		}
@@ -178,11 +182,10 @@ func run(args []string) (err error) {
 			return errors.New("move direction must be up or down")
 		}
 	case "attach":
-		b, err := loadBoard(path)
-		if err != nil {
+		if _, err := loadBoard(path); err != nil {
 			return err
 		}
-		return attach(path, ownerPane(*pane), stripRows(b))
+		return attach(path, ownerPane(*pane))
 	}
 	return errors.New(usage)
 }

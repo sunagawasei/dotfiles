@@ -17,27 +17,16 @@ func (h herdr) connect(owner, path string) error {
 	if work.ID != owner || work.Terminal == "" {
 		return errors.New("invalid work pane")
 	}
-	if current, err := h.bindingFor(owner); err == nil && current.Owner != work {
+	if current, err := h.bindingFor(owner); err == nil && current.Owner.Terminal != work.Terminal {
 		return errors.New("cannot attach to a task board view")
 	}
-	file := h.bindingPath(owner)
+	file := h.bindingFile(work)
 	b, err := readBinding(file)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	if b != (binding{}) {
-		if b.Owner != work || b.Path != path {
-			return errors.New("work pane or list mismatch")
-		}
-		live, err := h.panes()
-		if err != nil {
-			return err
-		}
-		if _, ok := live[b.Strip.ID]; ok {
-			if err := h.checkView(b.Strip, "strip", owner); err != nil {
-				return err
-			}
-		}
+	if b != (binding{}) && (b.Owner.Terminal != work.Terminal || b.Path != path) {
+		return errors.New("work pane or list mismatch")
 	}
 	invoke := func(args ...string) (string, error) {
 		cmd := exec.Command("task-board", args...)
@@ -53,23 +42,15 @@ func (h herdr) connect(owner, path string) error {
 	if err != nil {
 		return err
 	}
+	file = h.bindingFile(work)
 	b, err = readBinding(file)
 	if err != nil {
 		return err
 	}
-	if visible != path || b.Owner != work || b.Path != path || !h.exists(work) {
+	if visible != path || b.Owner.Terminal != work.Terminal || b.Path != path || !h.exists(work) {
 		return errors.New("unexpected task board binding")
 	}
-	if err := h.checkView(b.Strip, "strip", owner); err != nil {
-		return err
-	}
-	out, err := h.command("pane", "read", "--source", "visible", b.Strip.ID)
-	if err != nil {
-		return err
-	}
-	if !hasSummary(string(out)) {
-		return errors.New("task summary not visible")
-	}
-	fmt.Println(path, b.Strip.ID)
+	// Herdr draws the list itself, so only the binding can be confirmed here.
+	fmt.Println(path, "bound (display not verified)")
 	return nil
 }

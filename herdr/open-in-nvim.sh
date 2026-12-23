@@ -191,8 +191,6 @@ if [ "$opened_existing" -ne 1 ]; then
     warn "pane $new_pane_id でnvimを起動できませんでした"
     exit 1
   fi
-  # nvim の分割で TASKS が横断配置になるのを防ぐ。失敗しても nvim の起動は続ける。
-  task-board normalize --pane "$active_pane_id" >/dev/null 2>&1 || :
 fi
 
 # popup.closeはpopup内の全プロセスを終了させるため、必ず最後に送る。

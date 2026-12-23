@@ -86,35 +86,31 @@ func durationText(seconds float64) string {
 	return fmt.Sprintf("%d:%02d", m/60, m%60)
 }
 
-// 概要を閉じた後にDAILYの表示が残らないよう有効期限を付ける。
-func (h herdr) watchDaily(b binding, summaries <-chan string) {
-	for counts := range summaries {
-		if !h.exists(b.Owner) || !h.exists(b.Strip) {
-			continue
+func dailySummary(b board) string {
+	done, _, _ := splitTasks(b.Tasks)
+	return fmt.Sprintf("%02d tasks · %d left", len(b.Tasks), len(b.Tasks)-len(done))
+}
+
+// 一覧を外した後にDAILYの表示が残らないよう有効期限を付ける。
+func (h herdr) reportDaily(b binding, counts string) {
+	work, ok := h.current(b.Owner)
+	if !ok || work.Workspace == "" {
+		return
+	}
+	spaces, err := h.spaces()
+	if err != nil {
+		return
+	}
+	for _, w := range spaces {
+		if w.ID != work.Workspace && w.Tokens["daily"] != "" {
+			return
 		}
-		spaces, err := h.spaces()
-		if err != nil {
-			continue
-		}
-		root := b.Owner.Workspace
-		if root == "" {
-			continue
-		}
-		var other bool
-		for _, w := range spaces {
-			if w.ID != root && w.Tokens["daily"] != "" {
-				other = true
-			}
-		}
-		if other {
-			continue
-		}
-		args := []string{"workspace", "report-metadata", root, "--source", "daily-board", "--ttl-ms", "45000",
-			"--token", "daily=" + time.Now().Format("01/02"), "--token", "dailyowner=" + b.Owner.ID,
-			"--token", "daytasks=" + counts}
-		if _, err := h.command(args...); err != nil {
-			fmt.Fprintln(os.Stderr, "DAILY: workspace metadata unavailable")
-		}
+	}
+	args := []string{"workspace", "report-metadata", work.Workspace, "--source", "daily-board", "--ttl-ms", "45000",
+		"--token", "daily=" + time.Now().Format("01/02"), "--token", "dailyowner=" + work.ID,
+		"--token", "daytasks=" + counts}
+	if _, err := h.command(args...); err != nil {
+		fmt.Fprintln(os.Stderr, "DAILY: workspace metadata unavailable")
 	}
 }
 
@@ -142,8 +138,12 @@ func clockPopup() error {
 func (h herdr) dailyActive(spaces []dailySpace, root string) bool {
 	for _, w := range spaces {
 		if w.ID == root && w.Focused && w.Tokens["daily"] != "" && w.Tokens["dailyowner"] != "" {
-			b, err := readBinding(h.bindingPath(w.Tokens["dailyowner"]))
-			return err == nil && b.Owner.Workspace == root && isDailyBoard(b.Path) && h.exists(b.Owner) && h.exists(b.Strip)
+			b, err := h.bindingFor(w.Tokens["dailyowner"])
+			if err != nil || !isDailyBoard(b.Path) {
+				return false
+			}
+			work, ok := h.current(b.Owner)
+			return ok && work.Workspace == root
 		}
 	}
 	return false

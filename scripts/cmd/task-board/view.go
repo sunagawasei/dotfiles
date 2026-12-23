@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
-	"regexp"
 	"strings"
 	"syscall"
 	"time"
@@ -16,14 +15,12 @@ import (
 )
 
 const (
-	reset        = "\x1b[0m"
-	faint        = "\x1b[2m"
-	cyan         = "\x1b[36m"
-	green        = "\x1b[32m"
-	bold         = "\x1b[1m"
-	strike       = "\x1b[9m"
-	minStripRows = 3
-	maxStripRows = 8
+	reset  = "\x1b[0m"
+	faint  = "\x1b[2m"
+	cyan   = "\x1b[36m"
+	green  = "\x1b[32m"
+	bold   = "\x1b[1m"
+	strike = "\x1b[9m"
 )
 
 func terminalText(s string, width int) string {
@@ -86,75 +83,6 @@ func countLine(done, active, open []task) string {
 	return fmt.Sprintf("  %d tasks (%d done, %d in progress, %d open)", len(done)+len(active)+len(open), len(done), len(active), len(open))
 }
 
-const dotTasks = "\U0010F054\U0010F041\U0010F053\U0010F04B\U0010F053"
-
-var summaryPattern = regexp.MustCompile(`(?m)^ *([0-9]+ tasks\b|` + dotTasks + ` )`)
-
-func hasSummary(out string) bool {
-	return summaryPattern.MatchString(out)
-}
-
-func stripHeader(done, active, open, cols int, hasHeader bool) string {
-	total := done + active + open
-	if os.Getenv("HERDR_DOT_FONT") != "1" {
-		return terminalText(fmt.Sprintf("  %d tasks (%d done, %d in progress, %d open)  Enter で全件タブ", total, done, active, open), cols)
-	}
-	prefix := fmt.Sprintf("%s %d", dotTasks, total)
-	if hasHeader {
-		prefix = fmt.Sprintf("%d tasks", total)
-	}
-	// Both prefixes occupy the same number of cells.
-	for _, detail := range []string{
-		fmt.Sprintf(" (%d done, %d in progress, %d open)", done, active, open),
-		fmt.Sprintf(" (%d/%d/%d)", done, active, open),
-		"",
-	} {
-		if gap := cols - len([]rune(prefix)) - len(detail) - 6; gap > 0 {
-			return prefix + detail + strings.Repeat(" ", gap) + faint + "↵ 全件" + reset
-		}
-	}
-	runes := []rune(prefix)
-	return string(runes[:max(0, min(cols, len(runes)))])
-}
-
-func stripRow(t task, cols int) string {
-	row := taskRow(t, cols, false)
-	if os.Getenv("HERDR_DOT_FONT") == "1" {
-		return strings.TrimPrefix(row, "  ")
-	}
-	return row
-}
-
-func stripView(b board, rows, cols int, hasHeader bool) []string {
-	done, active, open := splitTasks(b.Tasks)
-	lines := []string{stripHeader(len(done), len(active), len(open), cols, hasHeader)}
-	var recent task
-	for _, t := range done {
-		if t.CompletedAt.After(recent.CompletedAt) {
-			recent = t
-		}
-	}
-	remaining := append(active, open...)
-	if recent.ID != "" && (rows > 2 || rows == 2 && len(remaining) == 0) {
-		lines = append(lines, stripRow(recent, cols))
-	}
-	visible := max(0, min(len(remaining), 5, rows-len(lines)))
-	if len(remaining) > visible {
-		visible = max(0, min(visible, rows-len(lines)-1))
-	}
-	for _, t := range remaining[:visible] {
-		lines = append(lines, stripRow(t, cols))
-	}
-	if omitted := len(remaining) - visible; omitted > 0 && len(lines) < rows {
-		lines = append(lines, faint+terminalText(fmt.Sprintf("  … +%d pending", omitted), cols)+reset)
-	}
-	return lines
-}
-
-func stripRows(b board) int {
-	return max(minStripRows, len(stripView(b, maxStripRows, 80, false)))
-}
-
 func orderedTasks(b board) []task {
 	done, active, open := splitTasks(b.Tasks)
 	return append(append(done, active...), open...)
@@ -214,7 +142,11 @@ func terminalSize() (int, int) {
 
 func initialBinding(h herdr, owner string) (binding, error) {
 	for range 30 {
-		b, err := readBinding(h.bindingPath(owner))
+		file, err := h.ownerFile(owner)
+		if err != nil {
+			return binding{}, err
+		}
+		b, err := readBinding(file)
 		if err == nil && b.Path != "" {
 			return b, nil
 		}
@@ -223,7 +155,7 @@ func initialBinding(h herdr, owner string) (binding, error) {
 	return binding{}, errors.New("task board binding was not saved")
 }
 
-func runView(h herdr, owner string, full bool) (runErr error) {
+func runView(h herdr, owner string) (runErr error) {
 	binding, err := initialBinding(h, owner)
 	if err != nil {
 		return err
@@ -263,35 +195,10 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 	var selected, screen, notice string
 	var b board
 	var previous map[string]task
-	type stripSize struct{ rows, cols, wanted int }
-	var sized stripSize
-	var hasHeader bool
-	var daily chan string
-	if !full && isDailyBoard(binding.Path) {
-		daily = make(chan string, 1)
-		defer close(daily)
-		go h.watchDaily(binding, daily)
-	}
-	var lastSummary string
-	var lastReport, lastPlaced time.Time
 	reload := func() {
 		rows, cols := terminalSize()
 		var lines []string
 		b, err = loadBoard(binding.Path)
-		if daily != nil {
-			summary := "tasks unavailable"
-			if err == nil {
-				done, _, _ := splitTasks(b.Tasks)
-				summary = fmt.Sprintf("%02d tasks · %d left", len(b.Tasks), len(b.Tasks)-len(done))
-			}
-			if summary != lastSummary || time.Since(lastReport) >= 15*time.Second {
-				select {
-				case daily <- summary:
-					lastSummary, lastReport = summary, time.Now()
-				default:
-				}
-			}
-		}
 		if err != nil {
 			lines = []string{terminalText("  "+err.Error(), cols)}
 		} else {
@@ -308,7 +215,7 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 			}
 			previous = seen
 		}
-		if err == nil && full {
+		if err == nil {
 			tasks := orderedTasks(b)
 			if indexOf(tasks, selected) < 0 && len(tasks) != 0 {
 				selected = tasks[0].ID
@@ -320,27 +227,6 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 				}
 			}
 			lines = fullView(b, selected, rows, cols, notice)
-		} else if err == nil {
-			// Panes split after attach (nvim, handoff) can leave the strip spanning them; put it back under the owner.
-			if time.Since(lastPlaced) >= 3*time.Second {
-				lastPlaced = time.Now()
-				moved, err := h.normalize(binding)
-				if err != nil {
-					lastPlaced = lastPlaced.Add(27 * time.Second)
-				}
-				if moved {
-					sized = stripSize{}
-				}
-			}
-			size := stripSize{rows, cols, stripRows(b)}
-			if size != sized {
-				sized = size
-				hasHeader = h.sizeStrip(binding, rows, size.wanted)
-			}
-			lines = stripView(b, rows, cols, hasHeader)
-			if notice != "" && len(lines) > 1 {
-				lines[len(lines)-1] = terminalText("  "+notice, cols)
-			}
 		}
 		next := strings.Join(lines, "\r\n")
 		if next != screen {
@@ -355,7 +241,6 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 			if sig != syscall.SIGWINCH {
 				return nil
 			}
-			sized = stripSize{}
 		case <-ticker.C:
 		case key, ok := <-keys:
 			if !ok {
@@ -363,11 +248,7 @@ func runView(h herdr, owner string, full bool) (runErr error) {
 			}
 			notice = ""
 			var actionErr error
-			if full {
-				selected, actionErr = boardInput(h, binding, b, selected, key)
-			} else if key == '\r' || key == '\n' {
-				actionErr = h.open(owner)
-			}
+			selected, actionErr = boardInput(h, binding, b, selected, key)
 			if actionErr != nil {
 				notice = actionErr.Error()
 			}

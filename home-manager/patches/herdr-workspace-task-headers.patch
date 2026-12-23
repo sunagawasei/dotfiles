@@ -1,30 +1,8 @@
 diff --git a/src/ui/panes.rs b/src/ui/panes.rs
-index 4832e51d..022b97b1 100644
+index 4832e51d..53cf97b7 100644
 --- a/src/ui/panes.rs
 +++ b/src/ui/panes.rs
-@@ -673,4 +673,7 @@ fn double_line(single: &'static str) -> &'static str {
- fn dot_app(t: &crate::terminal::TerminalState) -> Option<&'static str> {
-+    if t.manual_label.as_deref() == Some("TASKS") {
-+        return Some("TASKS");
-+    }
-     match t.effective_agent_label() {
-         Some("codex") => Some("CODEX"),
-         Some("claude" | "claude-code") => Some("CLAUDE"),
-@@ -697,11 +700,11 @@ fn dot_inner(
-         && app.dot_font
-         && borders.contains(Borders::TOP)
-         && inner.width >= 14
--        && inner.height >= 5
-+        && inner.height >= 3
-         && tid
-             .and_then(|id| app.terminals.get(id))
-             .and_then(dot_app)
--            .is_some()
-+            .is_some_and(|name| name == "TASKS" || inner.height >= 5)
-     {
-         inner.y += 1;
-         inner.height -= 1;
-@@ -785,9 +788,6 @@ fn render_pane_border_titles(
+@@ -785,9 +785,6 @@ fn render_pane_border_titles(
                          .to_ascii_uppercase()
                  })
              });
@@ -34,34 +12,6 @@ index 4832e51d..022b97b1 100644
              pane_border_title(&label, info.rect.width, info.is_focused)
          } else {
              terminal
-@@ -1205,10 +1205,14 @@ mod tests {
-             (Some(Agent::Cursor), "Cursor Agent - Ready", "CURSOR"),
-             (None, "NVIM · cmd › memcheck › main.go", "NVIM"),
-             (None, "NVIM", "NVIM"),
-+            (None, "", "TASKS"),
-         ] {
-             let state = app.terminals.get_mut(&tid).unwrap();
-             state.set_detected_state(agent, AgentState::Idle);
-             state.set_terminal_title(Some(osc.into()));
-+            if name == "TASKS" {
-+                state.set_manual_label(name.into());
-+            }
-             term.draw(|frame| render_view_pane_borders(&app, &ws, frame))
-                 .unwrap();
-             let line: String = (0..54)
-@@ -1216,9 +1220,10 @@ mod tests {
-                 .collect();
-             assert_eq!(line, format!("╔ {name} {}╗", "═".repeat(50 - name.len())));
-             app.dot_font = true;
--            let rect = Rect::new(0, 0, 54, 10);
-+            let height = if name == "TASKS" { 6 } else { 10 };
-+            let rect = Rect::new(0, 0, 54, height);
-             let inner = dot_inner(&app, rect, Borders::ALL, Some(&tid));
--            assert_eq!(inner, Rect::new(1, 2, 52, 7));
-+            assert_eq!(inner, Rect::new(1, 2, 52, height - 3));
-             app.view.pane_infos[0].rect = rect;
-             app.view.pane_infos[0].inner_rect = inner;
-             let mut canvas =
 diff --git a/src/ui/sidebar.rs b/src/ui/sidebar.rs
 index 0c5d5de6..220288d1 100644
 --- a/src/ui/sidebar.rs

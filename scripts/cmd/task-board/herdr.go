@@ -7,12 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -30,52 +28,9 @@ type paneInfo struct {
 	Workspace string `json:"workspace_id"`
 }
 
-type paneRect struct {
-	X, Y, Width, Height int
-}
-
-type tabLayout struct {
-	Zoomed bool
-	Panes  []struct {
-		ID   string `json:"pane_id"`
-		Rect paneRect
-	}
-}
-
-func (l tabLayout) rect(id string) paneRect {
-	for _, pane := range l.Panes {
-		if pane.ID == id {
-			return pane.Rect
-		}
-	}
-	return paneRect{}
-}
-
-type layoutNode struct {
-	Type      string
-	Direction string
-	PaneID    string `json:"pane_id"`
-	First     *layoutNode
-	Second    *layoutNode
-}
-
-func (n *layoutNode) stripSplit(owner, strip string, path []bool) ([]bool, bool) {
-	if n == nil || n.Type != "split" || n.First == nil || n.Second == nil {
-		return nil, false
-	}
-	if n.Direction == "down" && n.First.PaneID == owner && n.Second.PaneID == strip {
-		return path, true
-	}
-	if found, ok := n.First.stripSplit(owner, strip, append(path, false)); ok {
-		return found, true
-	}
-	return n.Second.stripSplit(owner, strip, append(path, true))
-}
-
 type binding struct {
 	Path  string
 	Owner paneInfo
-	Strip paneInfo
 	Full  paneInfo
 }
 
@@ -157,19 +112,37 @@ func (h herdr) pane(id string) (paneInfo, error) {
 	return result.Pane, err
 }
 
-func (h herdr) exists(p paneInfo) bool {
+// current follows a pane by its terminal, because moving a pane changes its public IDs.
+func (h herdr) current(p paneInfo) (paneInfo, bool) {
 	if p.ID == "" || p.Terminal == "" {
-		return false
+		return paneInfo{}, false
 	}
-	live, err := h.pane(p.ID)
-	return err == nil && live == p
+	if live, err := h.pane(p.ID); err == nil && live.Terminal == p.Terminal {
+		return live, true
+	}
+	panes, err := h.panes()
+	if err != nil {
+		return paneInfo{}, false
+	}
+	for _, live := range panes {
+		if live.Terminal == p.Terminal {
+			return live, true
+		}
+	}
+	return paneInfo{}, false
+}
+
+func (h herdr) exists(p paneInfo) bool {
+	_, ok := h.current(p)
+	return ok
 }
 
 func (h herdr) focus(p paneInfo) error {
-	if !h.exists(p) {
+	live, ok := h.current(p)
+	if !ok {
 		return errors.New("the task board's pane is no longer available")
 	}
-	return h.socketRequest("pane.focus", map[string]string{"pane_id": p.ID}, nil)
+	return h.socketRequest("pane.focus", map[string]string{"pane_id": live.ID}, nil)
 }
 
 func (h herdr) socketRequest(method string, params, result any) error {
@@ -203,87 +176,31 @@ func (h herdr) socketRequest(method string, params, result any) error {
 	return nil
 }
 
-func (h herdr) layout(pane string) (tabLayout, error) {
-	var result struct{ Layout tabLayout }
-	err := h.socketRequest("pane.layout", map[string]string{"pane_id": pane}, &result)
-	return result.Layout, err
-}
-
-func stripRatio(total, stripHeight int) float64 {
-	if total <= 0 {
-		return 0.8
+// bindingFile finds the owner's binding by terminal, including files written under a pane ID by older versions.
+func (h herdr) bindingFile(owner paneInfo) string {
+	entries, _ := os.ReadDir(h.state)
+	for _, entry := range entries {
+		if !strings.HasSuffix(entry.Name(), ".json") {
+			continue
+		}
+		file := filepath.Join(h.state, entry.Name())
+		if b, err := readBinding(file); err == nil && owner.Terminal != "" && b.Owner.Terminal == owner.Terminal {
+			return file
+		}
 	}
-	return min(0.9, max(0.5, 1-float64(stripHeight)/float64(total)))
-}
-
-func (h herdr) sizeStrip(b binding, rows, wanted int) (hasHeader bool) {
-	layout, err := h.layout(b.Strip.ID)
-	if err != nil || layout.Zoomed {
-		return
-	}
-	owner, strip := layout.rect(b.Owner.ID), layout.rect(b.Strip.ID)
-	if owner.Height == 0 || strip.Height == 0 || owner.X != strip.X || owner.Width != strip.Width || owner.Y+owner.Height != strip.Y {
-		return
-	}
-	frame := strip.Height - rows
-	// Two borders plus the optional Herdr title bar.
-	hasHeader = frame == 3
-	if frame < 0 || frame > 3 {
-		// Without a Herdr client the PTY can still have the unsplit terminal height.
-		frame = 2
-	}
-	total := owner.Height + strip.Height
-	ratio := stripRatio(total, wanted+frame)
-	if strip.Height == total-int(math.Round(float64(float32(total)*float32(ratio)))) {
-		return
-	}
-	var exported struct {
-		Layout struct{ Root *layoutNode }
-	}
-	if h.socketRequest("layout.export", map[string]string{"pane_id": b.Strip.ID}, &exported) != nil {
-		return
-	}
-	// Only resize the split made for this pair, even if either pane was subsequently moved.
-	if path, ok := exported.Layout.Root.stripSplit(b.Owner.ID, b.Strip.ID, []bool{}); ok {
-		_ = h.socketRequest("layout.set_split_ratio", map[string]any{"pane_id": b.Strip.ID, "path": path, "ratio": ratio}, nil)
-	}
-	return hasHeader
-}
-
-// normalize places the strip directly under its owner pane, whichever order the panes were opened in.
-// Moving within one tab is a no-op in Herdr, so the strip goes through a temporary tab and back.
-func (h herdr) normalize(b binding) (moved bool, err error) {
-	if !h.exists(b.Owner) || !h.exists(b.Strip) {
-		return false, nil
-	}
-	layout, err := h.layout(b.Strip.ID)
-	if err != nil || layout.Zoomed {
-		return false, err
-	}
-	var exported struct {
-		Layout struct{ Root *layoutNode }
-	}
-	if err := h.socketRequest("layout.export", map[string]string{"pane_id": b.Strip.ID}, &exported); err != nil {
-		return false, err
-	}
-	if _, ok := exported.Layout.Root.stripSplit(b.Owner.ID, b.Strip.ID, []bool{}); ok {
-		return false, nil
-	}
-	owner, strip := layout.rect(b.Owner.ID), layout.rect(b.Strip.ID)
-	ratio := stripRatio(owner.Height+strip.Height, strip.Height)
-	if _, err := h.command("pane", "move", b.Strip.ID, "--new-tab", "--workspace", b.Strip.Workspace, "--no-focus"); err != nil {
-		return false, err
-	}
-	if _, err := h.command("pane", "move", b.Strip.ID, "--tab", b.Owner.Tab, "--split", "down", "--target-pane", b.Owner.ID,
-		"--ratio", strconv.FormatFloat(ratio, 'f', 3, 64), "--no-focus"); err != nil {
-		return true, fmt.Errorf("the task board strip is left in its own tab: %w", err)
-	}
-	return true, nil
-}
-
-func (h herdr) bindingPath(owner string) string {
-	key := sha256.Sum256([]byte(owner))
+	key := sha256.Sum256([]byte(owner.Terminal))
 	return filepath.Join(h.state, fmt.Sprintf("%x.json", key[:]))
+}
+
+func (h herdr) ownerFile(owner string) (string, error) {
+	p, err := h.pane(owner)
+	if err != nil {
+		return "", err
+	}
+	if p.Terminal == "" {
+		return "", fmt.Errorf("cannot resolve Herdr pane %q", owner)
+	}
+	return h.bindingFile(p), nil
 }
 
 func readBinding(path string) (binding, error) {
@@ -296,28 +213,36 @@ func readBinding(path string) (binding, error) {
 }
 
 func (h herdr) bindingFor(pane string) (binding, error) {
+	b, _, err := h.findBinding(pane)
+	return b, err
+}
+
+// findBinding also returns the file, which stays valid after the owner pane is gone.
+func (h herdr) findBinding(pane string) (binding, string, error) {
 	if pane == "" {
-		return binding{}, errors.New("run this from a Herdr pane")
+		return binding{}, "", errors.New("run this from a Herdr pane")
 	}
 	entries, err := os.ReadDir(h.state)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return binding{}, err
+		return binding{}, "", err
 	}
+	target, targetErr := h.pane(pane)
 	for _, entry := range entries {
-		if !strings.HasSuffix(entry.Name(), ".json") {
+		if targetErr != nil || target.Terminal == "" || !strings.HasSuffix(entry.Name(), ".json") {
 			continue
 		}
-		b, err := readBinding(filepath.Join(h.state, entry.Name()))
+		file := filepath.Join(h.state, entry.Name())
+		b, err := readBinding(file)
 		if err != nil {
 			continue
 		}
-		for _, candidate := range []paneInfo{b.Owner, b.Strip, b.Full} {
-			if candidate.ID == pane && h.exists(candidate) {
-				return b, nil
+		for _, candidate := range []paneInfo{b.Owner, b.Full} {
+			if candidate.Terminal == target.Terminal {
+				return b, file, nil
 			}
 		}
 	}
-	return binding{}, errors.New("no task board attached; use task-board attach --list FILE")
+	return binding{}, "", errors.New("no task board attached; use task-board attach --list FILE")
 }
 
 func (h herdr) update(owner string, change func(*binding) error) error {
@@ -327,7 +252,10 @@ func (h herdr) update(owner string, change func(*binding) error) error {
 	if err := os.MkdirAll(h.state, 0700); err != nil {
 		return err
 	}
-	path := h.bindingPath(owner)
+	path, err := h.ownerFile(owner)
+	if err != nil {
+		return err
+	}
 	return withLock(path+".lock", func() error {
 		b, err := readBinding(path)
 		if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -344,89 +272,60 @@ func shellQuote(arg string) string {
 	return "'" + strings.ReplaceAll(arg, "'", "'\\''") + "'"
 }
 
-func (h herdr) start(pane, mode, owner string) error {
+func (h herdr) start(pane, owner string) error {
 	bin, err := os.Executable()
 	if err != nil {
 		return err
 	}
 	log := filepath.Join(h.state, pane+".log")
 	cmd := "exec env " + shellQuote("HERDR_SOCKET_PATH="+h.socket) + " " + shellQuote("TASK_BOARD_STATE_DIR="+h.state) +
-		" " + shellQuote(bin) + " " + mode + " --pane " + shellQuote(owner) + " 2>" + shellQuote(log)
+		" " + shellQuote(bin) + " full --pane " + shellQuote(owner) + " 2>" + shellQuote(log)
 	_, err = h.command("pane", "run", pane, cmd)
 	return err
 }
 
-func attach(path, owner string, wanted int) error {
+// attach only records the binding: Herdr draws the list inside the owner pane.
+func attach(path, owner string) error {
 	h, err := newHerdr()
 	if err != nil {
 		return err
 	}
-	var strip paneInfo
-	err = h.update(owner, func(b *binding) error {
+	return h.update(owner, func(b *binding) error {
 		ownerInfo, err := h.pane(owner)
 		if err != nil || ownerInfo.ID != owner {
 			return fmt.Errorf("cannot resolve Herdr pane %q: %v", owner, err)
 		}
-		if b.Owner == ownerInfo && h.exists(b.Strip) {
-			if b.Path != path {
-				return errors.New("detach the current task board before attaching another")
+		if b.Owner.Terminal == ownerInfo.Terminal {
+			if b.Path == path {
+				return nil
 			}
-			strip = b.Strip
-			return nil
+			return errors.New("detach the current task board before attaching another")
 		}
-		layout, err := h.layout(owner)
-		if err != nil {
-			return err
-		}
-		ratio := stripRatio(layout.rect(owner).Height, wanted+3)
-		var split struct{ Pane paneInfo }
-		if err := h.request(&split, "pane", "split", "--pane", owner, "--direction", "down",
-			"--ratio", strconv.FormatFloat(ratio, 'f', 3, 64), "--cwd", filepath.Dir(filepath.Dir(filepath.Dir(path))), "--no-focus"); err != nil {
-			return err
-		}
-		full := paneInfo{}
-		if b.Owner == ownerInfo && b.Path == path {
-			full = b.Full
-		}
-		*b = binding{Path: path, Owner: ownerInfo, Strip: split.Pane, Full: full}
-		strip = split.Pane
-		if err := h.start(b.Strip.ID, "strip", owner); err != nil {
-			h.close(b.Strip)
-			return err
-		}
-		_, _ = h.command("pane", "rename", b.Strip.ID, "TASKS")
+		*b = binding{Path: path, Owner: ownerInfo}
 		return nil
 	})
-	if err != nil {
-		return err
-	}
-	// The target pane inherits its font setting from Herdr, independently of the caller.
-	if _, err := h.command("pane", "wait-output", strip.ID, "--regex", summaryPattern.String(), "--source", "visible", "--timeout", "3500"); err != nil {
-		if log, readErr := os.ReadFile(filepath.Join(h.state, strip.ID+".log")); readErr == nil && len(log) != 0 {
-			return fmt.Errorf("start task board: %s", bytes.TrimSpace(log))
-		}
-		return err
-	}
-	return nil
 }
 
 func (h herdr) open(owner string) error {
 	return h.update(owner, func(b *binding) error {
-		if !h.exists(b.Owner) {
+		work, ok := h.current(b.Owner)
+		if !ok {
 			return errors.New("the work pane is no longer available")
 		}
 		if h.exists(b.Full) {
 			return h.focus(b.Full)
 		}
+		// The new view is started with the owner's current ID, which wrapup checks.
+		b.Owner = work
 		var result struct {
 			Root paneInfo `json:"root_pane"`
 		}
-		if err := h.request(&result, "tab", "create", "--workspace", b.Owner.Workspace, "--cwd",
+		if err := h.request(&result, "tab", "create", "--workspace", work.Workspace, "--cwd",
 			filepath.Dir(filepath.Dir(filepath.Dir(b.Path))), "--label", "Tasks · "+listName(b.Path), "--no-focus"); err != nil {
 			return err
 		}
 		b.Full = result.Root
-		if err := h.start(b.Full.ID, "full", owner); err != nil {
+		if err := h.start(b.Full.ID, work.ID); err != nil {
 			_ = h.closeTab(b.Full)
 			return err
 		}
@@ -438,14 +337,9 @@ func (h herdr) open(owner string) error {
 	})
 }
 
-func (h herdr) close(p paneInfo) {
-	if h.exists(p) {
-		_, _ = h.command("pane", "close", p.ID)
-	}
-}
-
 func (h herdr) closeTab(p paneInfo) error {
-	if !h.exists(p) {
+	p, ok := h.current(p)
+	if !ok {
 		return nil
 	}
 	var result struct {
@@ -472,10 +366,10 @@ func runHerdr(command, pane string) error {
 	}
 	pane = ownerPane(pane)
 	switch command {
-	case "strip", "full":
-		return runView(h, pane, command == "full")
+	case "full":
+		return runView(h, pane)
 	}
-	b, err := h.bindingFor(pane)
+	b, file, err := h.findBinding(pane)
 	if err != nil {
 		return err
 	}
@@ -484,28 +378,35 @@ func runHerdr(command, pane string) error {
 		if pane == b.Full.ID {
 			return h.focus(b.Owner)
 		}
-		return h.open(b.Owner.ID)
-	case "normalize":
-		_, err := h.normalize(b)
-		return err
+		work, ok := h.current(b.Owner)
+		if !ok {
+			return errors.New("the work pane is no longer available")
+		}
+		return h.open(work.ID)
 	case "visible":
-		if !h.exists(b.Strip) {
-			return errors.New("the task board strip is closed")
+		if !h.exists(b.Owner) {
+			return errors.New("the work pane is no longer available")
 		}
 		fmt.Println(b.Path)
 	case "detach":
-		return h.update(b.Owner.ID, func(b *binding) error {
-			if err := h.closeTab(b.Full); err != nil {
-				return err
-			}
-			if h.exists(b.Strip) {
-				if _, err := h.command("pane", "close", b.Strip.ID); err != nil {
-					return err
-				}
-			}
-			*b = binding{}
-			return nil
-		})
+		return h.detach(file, b)
 	}
 	return nil
+}
+
+// detach works on the file it found: the owner pane may be gone and its public ID reused.
+func (h herdr) detach(file string, found binding) error {
+	return withLock(file+".lock", func() error {
+		b, err := readBinding(file)
+		if err != nil {
+			return err
+		}
+		if b.Owner.Terminal != found.Owner.Terminal || b.Path != found.Path {
+			return errors.New("the task board changed; try again")
+		}
+		if err := h.closeTab(b.Full); err != nil {
+			return err
+		}
+		return writeJSON(file, binding{}, 0600)
+	})
 }

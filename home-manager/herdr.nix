@@ -68,6 +68,7 @@ let
     ./patches/herdr-normal-daily-row.patch
     ./patches/herdr-sidebar-indent.patch
     ./patches/herdr-workspace-display-number.patch
+    ./patches/herdr-pane-task-footer.patch
     ./patches/herdr-combined-frame-digest.patch
   ];
 in

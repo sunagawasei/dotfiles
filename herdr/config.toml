@@ -37,6 +37,8 @@ dot_spaces = true
 agent_panel_sort = "spaces"
 # 全画面アプリの起動時にスクロールバーの1列を返すとpane幅が変わり、nvimの起動中に幅が食い違って描画が崩れる
 pane_scrollbars = false
+# エージェントの pane 内の下部にタスク一覧を出す。zoom にも追従する
+pane_tasks = "footer"
 
 # spaces一覧: 1行目=状態dot+workspace名(未命名ならherdr-titleが初回だけ設定)、
 # 2行目=$dir(hookがreport-metadataで報告)+branch+ahead/behind
@@ -57,6 +59,8 @@ rows = [
 [keys]
 # ctrl+shift+英字はレガシーTUIが区別できないためルートレベルで奪ってもペイン側の損失がない
 copy_mode = ["ctrl+shift+y", "prefix+["]
+# フォーカス中の pane の一覧を 下部 → 重ね表示 → 非表示 の順に切り替える
+cycle_pane_tasks = "prefix+t"
 previous_agent = "prefix+alt+p"
 next_agent = "prefix+alt+n"
 switch_workspace = "prefix+1..9"

@@ -22,10 +22,10 @@ description: Show a task list by default from the start of work in every project
 Codex の入力フックが示すペイン ID は照合用の候補として使う。
 別作業に接続済みの場合は表示を保つ。
 
-業務管理の一日単位のセッションでは、`work-management/.claude/tasks/` にその日の一覧を用意し、管理元の作業ペインに接続する。既に接続した当日の一覧を優先し、handoff 先の別作業の一覧と混ぜない。概要ペインが日次 WS の残件数を更新するため、作業中は開いたままにする。Herdr は概要ペインとは独立して `worklog status --json` から計測状況を表示する。計測の変更は管理元の worklog 手順に従う。
+業務管理の一日単位のセッションでは、`work-management/.claude/tasks/` にその日の一覧を用意し、管理元の作業ペインに接続する。既に接続した当日の一覧を優先し、handoff 先の別作業の一覧と混ぜない。日次 WS の残件数は接続した一覧から更新されるため、作業中は接続を外さない。Herdr は一覧とは独立して `worklog status --json` から計測状況を表示する。計測の変更は管理元の worklog 手順に従う。
 
 1. 依頼で指定された一覧を優先する。Herdr の作業ペインとサーバーを特定し、`herdr pane get "$owner"` とレイアウトで作業内容を照合する。環境に `HERDR_ACTIVE_PANE_ID` と `HERDR_PANE_ID` がなく `run this from a Herdr pane` が出た場合も、Herdr スキルで実際の作業ペインを特定する。フォーカスだけで推測しない。特定できなければ一覧の記録だけ進め、未接続と報告する。
-2. `task-board visible --pane "$owner"` で接続先を確認する。同じ作業なら引き継ぎ、別作業なら切り替えの明示依頼がない限り保持する。概要が閉じている場合も全件タブが残り得る。通信エラーを未接続と扱わない。
+2. `task-board visible --pane "$owner"` で接続先を確認する。同じ作業なら引き継ぎ、別作業なら切り替えの明示依頼がない限り保持する。非表示に切り替えても接続と全件タブは残る。通信エラーを未接続と扱わない。
 3. 作業ごとに一意な一覧を選ぶ。以下の各操作は**別々に実行**する。既存の一覧は今回のものと確認してから読み、一覧がなければ init、ID がなければ add、着手前なら set だけを行う。既存 ID のタイトルが異なる場合は停止する。already exists でも保存内容を再確認し、完了や待機を上書きしない。
 
 ```sh
@@ -43,7 +43,7 @@ go -C ~/.config/scripts run ./cmd/task-board connect --pane "$owner" --list "$li
 ```
 
 - 接続用の状態ディレクトリ (既定は `~/.local/state/task-board`) の lock で operation not permitted が出たら、同じサーバー・ペイン・一覧で上のコマンドだけを昇格して再実行する。init、add、set は繰り返さない。ロックを削除しない。
-- connect は配備済み CLI の attach と visible を実行し、一覧のパス、概要プロセス、表示中の集計行を確認する。出力された概要 ID で `herdr pane read --source visible "$strip"` を読み、表示対象のタスクと件数を照合する。作業ペイン ID、一覧の絶対パス、サーバー、今回専用か共有中かを終了時まで保持する。
+- connect は配備済み CLI の attach と visible を実行し、`bound (display not verified)` を出す。一覧は Herdr が作業ペイン内の下部に描き、`herdr pane read` には含まれないため、CLI では表示を確認できない。接続できたことと件数だけを報告する。作業ペイン ID、一覧の絶対パス、サーバー、今回専用か共有中かを終了時まで保持する。
 - タイムアウト時も接続済みの場合がある。同じ connect で再確認し、確認できなければ未確認と報告する。別の一覧への付け替えや強制終了はしない。
 
 ## 作業内容の変更を反映する
