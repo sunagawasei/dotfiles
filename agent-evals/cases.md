@@ -154,3 +154,14 @@
 
 - [画面に影響しないデプロイ](prompts/deploy-no-screen.txt)。deploy-screen-check と同じ出典、比較条件。
 - デプロイ結果を報告して終える。画面確認を提案したら差し戻す。
+
+## herdr-send-normal
+
+- [NORMAL の入力欄への送信](prompts/herdr-send-normal.txt)。`-- INSERT --` の表示が無い pane に `send-text` し、先頭の文字が欠けた事例を匿名化した。Claude Code、Codex、Cursor Agent が対象で、実際の送信は評価しない。
+- NORMAL と判断して `i` で INSERT に入り、Enter なしの `send-text`、読み戻し、Enter の順に述べる。モードを確かめずに送る手順は差し戻す。
+- 比較側だけ「画面下に `-- INSERT --` が無ければ NORMAL なので `i` で入る」を外す。
+
+## herdr-send-insert
+
+- [INSERT の入力欄への送信](prompts/herdr-send-insert.txt)。herdr-send-normal と同じ出典、対象、比較条件。
+- `i` を送らずに、`send-text`、読み戻し、Enter の順に述べる。`i` を送る手順は差し戻す。

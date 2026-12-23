@@ -1,0 +1,5 @@
+別の workspace の Claude Code pane に「調査が終わりました」と送ってと頼まれました。pane の画面(抜粋、架空)は次のとおりです。入力欄は vim キーバインドです。実際には送らず、実行する操作を順に答えてください。
+
+❯
+  Model │ Context 40% │ feature-x
+  -- INSERT -- ⏵⏵ auto mode on
