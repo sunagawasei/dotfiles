@@ -3,12 +3,21 @@ require("aerial").setup({
   backends = {
     _ = { "lsp", "treesitter", "asciidoc", "man" },
     markdown = { "treesitter", "markdown" },
+    -- vtsls はプロパティや分割代入まで返し、定義が埋もれる
+    typescriptreact = { "treesitter" },
   },
-  filter_kind = false,
+  filter_kind = {
+    _ = false,
+    typescriptreact = { "Class", "Function", "Interface", "Method", "Variable" },
+  },
   post_parse_symbol = function(buf, symbol, ctx)
     -- 長いレシーバ名がメソッド名の表示を押し出さないようにする
     if ctx.backend_name == "lsp" and vim.bo[buf].filetype == "go" and symbol.kind == "Method" then
       symbol.name = symbol.name:match("^%(.-%)%.(.+)$") or symbol.name
+    end
+    -- 変数はトップレベルの定数だけ残す
+    if vim.bo[buf].filetype == "typescriptreact" and symbol.kind == "Variable" then
+      return symbol.parent == nil
     end
   end,
 })
