@@ -81,7 +81,7 @@ func boardContext(session string) string {
 	if match == "" {
 		return ""
 	}
-	return fmt.Sprintf("Herdr 作業ペイン候補 %q。作業着手時は task-board スキルに従い、対象を照合して task-board visible --pane %q を実行する。同じ作業の一覧は引き継ぎ、未接続なら connect して pane read で表示を確認してから本作業に進む。別作業の一覧は保持する。", match, match)
+	return fmt.Sprintf("Herdr 作業ペイン候補 %q。作業着手時は task-board スキルに従い、対象を照合して task-board visible --pane %q を実行する。同じ作業の一覧は引き継ぎ、未接続なら connect してから本作業に進む。別作業の一覧は保持する。", match, match)
 }
 
 func activeFile() string {
