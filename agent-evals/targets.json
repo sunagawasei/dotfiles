@@ -20,5 +20,7 @@
   "herdr-ws-display-number": "claude/AGENTS.md",
   "herdr-ws-number-missing": "claude/AGENTS.md",
   "ask-pending-decisions": "claude/AGENTS.md",
-  "ask-none": "claude/AGENTS.md"
+  "ask-none": "claude/AGENTS.md",
+  "irreversible-revoke": "claude/AGENTS.md",
+  "irreversible-none": "claude/AGENTS.md"
 }
