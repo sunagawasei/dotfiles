@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"testing"
 	"time"
 )
@@ -47,5 +48,31 @@ func TestDisplayDirectory(t *testing.T) {
 		if got := displayDirectory(tc.path, "/Users/me"); got != tc.want {
 			t.Errorf("displayDirectory(%q) = %q, want %q", tc.path, got, tc.want)
 		}
+	}
+}
+
+func TestCachedOutput(t *testing.T) {
+	dir := t.TempDir()
+	calls, reply := 0, `{"state":"a"}`
+	load := func() []byte { calls++; return []byte(reply) }
+	get := func(name string, ttl time.Duration) string {
+		return string(cachedOutput(filepath.Join(dir, name), ttl, load))
+	}
+	get("one", time.Minute)
+	reply = `{"state":"b"}`
+	if got := get("one", time.Minute); got != `{"state":"a"}` || calls != 1 {
+		t.Fatalf("within ttl: %q calls=%d", got, calls)
+	}
+	if got := get("two", time.Minute); got != reply {
+		t.Fatalf("other session: %q", got)
+	}
+	if got := get("one", 0); got != reply {
+		t.Fatalf("after ttl: %q", got)
+	}
+	reply, calls = "", 0
+	get("three", time.Minute)
+	get("three", time.Minute)
+	if calls != 2 {
+		t.Fatalf("a failure must not be cached: calls=%d", calls)
 	}
 }

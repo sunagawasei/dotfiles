@@ -28,11 +28,39 @@ func readWorkflow(client, id, codexHome string) workflowStatus {
 		agmsg = filepath.Join(home, ".local", "bin", "agmsg")
 	}
 	var status workflowStatus
-	data := commandOutput(550*time.Millisecond, 2048, agmsg, "review-status", client, id, codexHome)
+	data := cachedOutput(filepath.Join(home, ".cache", "agmsg-statusline", client+"-"+id), workflowTTL,
+		func() []byte {
+			return commandOutput(550*time.Millisecond, 2048, agmsg, "review-status", client, id, codexHome)
+		})
 	if json.Unmarshal(data, &status) != nil {
 		return workflowStatus{}
 	}
 	return status
+}
+
+// statusline は毎秒起動されるため、review-status の起動は TTL に 1 回へ抑える。
+const workflowTTL = 5 * time.Second
+
+func cachedOutput(path string, ttl time.Duration, load func() []byte) []byte {
+	if info, err := os.Stat(path); err == nil && time.Since(info.ModTime()) < ttl {
+		if data, err := os.ReadFile(path); err == nil {
+			return data
+		}
+	}
+	data := load()
+	// 失敗(空)はキャッシュせず、次回に取り直す。
+	if !json.Valid(data) || os.MkdirAll(filepath.Dir(path), 0o700) != nil {
+		return data
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), "tmp-*")
+	if err != nil {
+		return data
+	}
+	_, werr := tmp.Write(data)
+	if cerr := tmp.Close(); werr != nil || cerr != nil || os.Rename(tmp.Name(), path) != nil {
+		_ = os.Remove(tmp.Name())
+	}
+	return data
 }
 
 func (s workflowStatus) label(now time.Time) string {
