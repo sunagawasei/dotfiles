@@ -24,5 +24,7 @@
   "irreversible-revoke": "claude/AGENTS.md",
   "irreversible-none": "claude/AGENTS.md",
   "herdr-send-normal": "claude/AGENTS.md",
-  "herdr-send-insert": "claude/AGENTS.md"
+  "herdr-send-insert": "claude/AGENTS.md",
+  "agmsg-resend": "claude/skills/orchestrate-agents/SKILL.md",
+  "agmsg-history": "claude/skills/orchestrate-agents/SKILL.md"
 }

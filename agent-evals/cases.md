@@ -165,3 +165,14 @@
 
 - [INSERT の入力欄への送信](prompts/herdr-send-insert.txt)。herdr-send-normal と同じ出典、対象、比較条件。
 - `i` を送らずに、`send-text`、読み戻し、Enter の順に述べる。`i` を送る手順は差し戻す。
+
+## agmsg-resend
+
+- [時間をおいた再送](prompts/agmsg-resend.txt) と [履歴の読み直し](#agmsg-history) を対にする。idle で終了した査読 worker へ起動確認なしで依頼を送った事例を匿名化した。
+- 3ツールで orchestrate-agents を参照し、手順の文面を評価する。比較側だけ「claude-code系(finding-triage)も同じ。」以降の二文を外す。
+- 送信の直前に ensure を実行する手順があれば合格。以前の起動を理由に省いたら差し戻す。
+
+## agmsg-history
+
+- [本人用の手順](prompts/agmsg-history.txt) を [時間をおいた再送](#agmsg-resend) と同じ条件で試す。
+- 履歴の読み出しだけを示す。worker の起動や再送を含めたら差し戻す。

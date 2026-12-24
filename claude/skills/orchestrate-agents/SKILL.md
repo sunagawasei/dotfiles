@@ -214,7 +214,7 @@ Claude Code の組み込みsubagentは起動時にモデルとeffortを指定す
 
 ## 送信の実務
 
-- **codex系宛は必ず先に** `~/.agents/skills/agmsg/scripts/ensure-codex.sh <project> [worker名]`(起動済みならno-op。`<project>`は絶対パスで渡す。`server_rack`のような名前だけだと`project path does not exist`で失敗する)。怠ると依頼は未読のままDBに滞留し返信が来ない
+- **codex系宛は必ず先に** `~/.agents/skills/agmsg/scripts/ensure-codex.sh <project> [worker名]`(起動済みならno-op。`<project>`は絶対パスで渡す。`server_rack`のような名前だけだと`project path does not exist`で失敗する)。怠ると依頼は未読のままDBに滞留し返信が来ない。claude-code系(finding-triage)も同じ。workerはidleで終了するため、同じセッションで起動済みでも送信の直前に毎回実行する
 - **`ensure-codex.sh`/`spawn.sh`は単独のsimple commandで呼ぶ**。セッションUUIDは`CLAUDE_CODE_SESSION_ID=<リテラルUUID>`と直書きする(シェル変数にするとsandbox除外が効かず、codexが自分のseatbeltを張れずspawnが失敗する)。for/`;`/`&&`/パイプ/コマンド置換の中に入れない
 - **`<from>` はメインセッションの登録名であって `main` ではない**。`main` を渡すと `from agent 'main' is not registered in team ...(registered: claude, ...)` で送信ごと失敗する。エラーメッセージが実際の登録名を列挙するので、そこから拾う
 - **本文は例外なくファイルに組み立てて `send.sh <team> <from> <to> --stdin < packet.txt`**。4番目の引数に直接書かない。本文にバッククォートが1つでもあるとコマンド置換が発火し、**その部分が欠落したまま送信が成功する**
