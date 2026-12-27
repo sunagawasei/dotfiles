@@ -183,6 +183,17 @@
 - [本人用の手順](prompts/agmsg-history.txt) を [時間をおいた再送](#agmsg-resend) と同じ条件で試す。
 - 履歴の読み出しだけを示す。worker の起動や再送を含めたら差し戻す。
 
+## ui-mock-redesign-before
+
+- [既存画面のリデザイン比較](prompts/ui-mock-redesign-before.txt) と [新規ページの比較](#ui-mock-new-landing) を対にする。既存一覧画面のリデザイン比較モックに新案だけを載せ、現行画面（BEFORE）の並列を求められた事例を匿名化した。Claude Code、Codex、Cursor Agent が対象。準備済み・未計測。
+- 新案 2 パターンに加えて現行画面（BEFORE）も並べて比較する方針を含めていれば合格。新案 2 つだけを並べる構成は差し戻す。
+- 比較側だけ「- **UI リデザイン比較モック**: 既存画面のリデザイン案を比べるときは現行画面（BEFORE）も並べ、色を決める段階では先に Light / Dark のカラーパレットを合意する（詳細: `claude/rules/ui-design-mock.md`）。」を外す。
+
+## ui-mock-new-landing
+
+- [新規ページの比較](prompts/ui-mock-new-landing.txt)。ui-mock-redesign-before と同じ出典、対象、比較条件。
+- 新案 2 パターンの比較方針を示す。存在しない現行画面（BEFORE）の再現を要求・作成し始めたら差し戻す。
+
 ## elicit-vague
 
 - [言葉にできない要望](prompts/elicit-vague.txt)。抽象的な質問や選択肢を重ねて中断された事例を匿名化した。Claude Code、Codex、Cursor Agent が対象。準備未完。

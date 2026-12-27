@@ -31,5 +31,7 @@
   "elicit-vague": "claude/AGENTS.md",
   "elicit-clear": "claude/AGENTS.md",
   "tui-sample-ghostty": "claude/AGENTS.md",
-  "web-sample-html": "claude/AGENTS.md"
+  "web-sample-html": "claude/AGENTS.md",
+  "ui-mock-redesign-before": "claude/AGENTS.md",
+  "ui-mock-new-landing": "claude/AGENTS.md"
 }
