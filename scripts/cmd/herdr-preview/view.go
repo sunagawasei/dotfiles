@@ -28,7 +28,7 @@ type viewer struct {
 	vpW, vpH   int
 	cols, rows int // rows はステータスバーを除いた描画行数
 	label      string
-	dpr        float64
+	sharp      float64 // 1 はペインと同じ解像度。容量超過時は半減する
 }
 
 // 画面遷移のアニメーション後の状態を反映するための撮り直し間隔。
@@ -239,12 +239,14 @@ func (v *viewer) resize() error {
 	}
 	v.cols, v.rows = cols, max(5, rows-1)
 	fmt.Print("\x1b[2J")
-	return v.setViewport(2)
+	return v.setViewport(1)
 }
 
-func (v *viewer) setViewport(dpr float64) error {
-	v.dpr = dpr
+func (v *viewer) setViewport(sharp float64) error {
+	v.sharp = sharp
 	v.vpW, v.vpH = viewportSize(v.cols, v.rows, v.info.CellW, v.info.CellH, v.zoom)
+	// herdr 0.8.2 はペインより大きい画像を縮小せず切り落とすため、画素数をペイン以下に保つ。
+	dpr := sharp * math.Min(float64(v.cols*v.info.CellW)/float64(v.vpW), float64(v.rows*v.info.CellH)/float64(v.vpH))
 	return v.run(chromedp.EmulateViewport(int64(v.vpW), int64(v.vpH), chromedp.EmulateScale(dpr)))
 }
 
@@ -272,13 +274,13 @@ if(!b)return '';b.click();return (b.textContent||'').trim()})()`, ev.n)
 		return v.script(`document.querySelector('[data-theme-toggle]')?.click()`)
 	case actZoomIn:
 		v.zoom = math.Min(2, v.zoom+0.15)
-		return v.setViewport(2)
+		return v.setViewport(1)
 	case actZoomOut:
 		v.zoom = math.Max(0.5, v.zoom-0.15)
-		return v.setViewport(2)
+		return v.setViewport(1)
 	case actZoomReset:
 		v.zoom = 1
-		return v.setViewport(2)
+		return v.setViewport(1)
 	case actReload:
 		return v.run(chromedp.Reload())
 	case actClick:
@@ -312,30 +314,32 @@ func (v *viewer) send(png []byte) error {
 }
 
 func (v *viewer) render() error {
-	if v.dpr != 2 {
-		if err := v.setViewport(2); err != nil {
+	if v.sharp != 1 {
+		if err := v.setViewport(1); err != nil {
 			return err
 		}
 	}
-	png, err := v.capture()
-	if err != nil {
-		return err
-	}
-	if len(png) <= maxPNG {
-		err = v.send(png)
-	}
-	if len(png) > maxPNG || (err != nil && strings.Contains(err.Error(), "image_too_large")) {
-		// 等倍で撮り直して送る。
-		if err = v.setViewport(1); err != nil {
+	for {
+		png, err := v.capture()
+		if err != nil {
 			return err
 		}
-		if png, err = v.capture(); err != nil {
+		if len(png) <= maxPNG {
+			err = v.send(png)
+			if err == nil {
+				break
+			}
+			if !strings.Contains(err.Error(), "image_too_large") {
+				return err
+			}
+		}
+		// 収まるまで解像度を半分にして撮り直す。
+		if v.sharp <= 0.125 {
+			return fmt.Errorf("画面が大きすぎて送れません (%d KiB)", len(png)>>10)
+		}
+		if err := v.setViewport(v.sharp / 2); err != nil {
 			return err
 		}
-		err = v.send(png)
-	}
-	if err != nil {
-		return err
 	}
 	pct, err := query[int](v, `(()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?Math.round(scrollY/m*100):0})()`)
 	if err != nil {
