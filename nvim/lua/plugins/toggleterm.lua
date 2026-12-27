@@ -182,6 +182,45 @@ _G.lazygit_hide = function()
   error("lazygit is not the focused window")
 end
 
+-- gitdiff(自作の差分ビューア)。q で gitdiff が終了し、float も閉じる
+local gitdiff = Terminal:new({
+  cmd = "gitdiff",
+  direction = "float",
+  hidden = true,
+  count = 95,
+  env = { NVIM = vim.v.servername }, -- o で該当行を開くために渡す
+  float_opts = {
+    border = "curved",
+    width = function() return math.floor(vim.o.columns * 0.95) end,
+    height = function() return math.floor(vim.o.lines * 0.95) end,
+  },
+  on_open = function()
+    vim.cmd("startinsert!")
+  end,
+  on_close = function()
+    vim.schedule(function()
+      if vim.bo.buftype == "terminal" then
+        vim.cmd("startinsert!")
+      end
+    end)
+  end,
+})
+
+local gitdiff_dir
+
+_G.gitdiff_toggle = function()
+  local cwd = vim.fn.getcwd()
+  -- 隠れたまま動いているプロセスは起動時の cwd を見ているので、移動後は作り直す
+  if gitdiff_dir and gitdiff_dir ~= cwd then gitdiff:shutdown() end
+  gitdiff_dir = cwd
+  gitdiff.dir = cwd
+  gitdiff:toggle()
+end
+
+_G.gitdiff_hide = function()
+  if gitdiff:is_open() then gitdiff:close() end
+end
+
 -- Hunk統合(AIエージェント差分レビュー用TUI)
 local function new_hunk_terminal(cmd, count)
   return Terminal:new({
@@ -381,10 +420,10 @@ vim.keymap.set(
   { desc = "Toggle Terminal (Last, shell only, exit insert first)" }
 )
 
--- LazyGit
+-- gitdiff
 vim.keymap.set("n", "<leader>gg", function()
-  _G.lazygit_toggle()
-end, { desc = "LazyGit" })
+  _G.gitdiff_toggle()
+end, { desc = "gitdiff" })
 
 -- Hunk (diff review)
 vim.keymap.set("n", "<leader>gr", function()

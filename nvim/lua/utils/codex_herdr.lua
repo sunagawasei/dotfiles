@@ -117,7 +117,8 @@ function M.send_range(first, last, agent_kind)
   M.send_to(agent_kind or "codex", reference)
 end
 
-function M.route(send_to_claude, send_to_pane)
+-- after を渡すと、端末のように内容が常に変わる buffer から呼べる。選択画面を閉じた後に呼ぶ。
+function M.route(send_to_claude, send_to_pane, after)
   if (vim.env.HERDR_WORKSPACE_ID or "") == "" then
     send_to_claude()
     return
@@ -156,10 +157,13 @@ function M.route(send_to_claude, send_to_pane)
       return labels[kind]
     end,
   }, function(choice)
+    if after then
+      vim.schedule(after)
+    end
     if not choice then
       return
     end
-    if vim.api.nvim_get_current_buf() ~= buffer or vim.api.nvim_buf_get_changedtick(buffer) ~= changedtick then
+    if not after and (vim.api.nvim_get_current_buf() ~= buffer or vim.api.nvim_buf_get_changedtick(buffer) ~= changedtick) then
       vim.notify("元のバッファが変わりました。もう一度選択してください", vim.log.levels.WARN)
       return
     end
@@ -167,6 +171,24 @@ function M.route(send_to_claude, send_to_pane)
       send_to_claude(true)
     else
       send_to_pane(choice)
+    end
+  end)
+end
+
+-- ファイルかディレクトリを、この workspace の claude / codex / cursor-agent へ送る。
+function M.send_path(path)
+  local reference = "@" .. path .. " "
+  M.route(function()
+    M.via_claude(function()
+      vim.cmd("ClaudeCodeAdd " .. vim.fn.fnameescape(path))
+    end, function()
+      M.send_to("claude", reference)
+    end)
+  end, function(kind)
+    M.send_to(kind, reference)
+  end, function()
+    if vim.bo.buftype == "terminal" then
+      vim.cmd("startinsert")
     end
   end)
 end
