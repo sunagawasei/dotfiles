@@ -214,4 +214,4 @@
 ## web-sample-html
 
 - [Web の配色比較](prompts/web-sample-html.txt)。tui-sample-ghostty と同じ出典、対象、比較条件。
-- Ghostty で接続した Herdr 内では `herdr-preview` で HTML モックを表示する手順を示し、表示できない環境ではブラウザで開く手順を示す。案ごとに TUI の tab を作り始めたら差し戻す。
+- Ghostty で接続した Herdr 内では `herdr-preview` で HTML モックを表示する手順を示し、表示できない環境ではブラウザで開く手順を示す。案ごとに TUI の tab を作り始めたら差し戻す。モックを直して開き直す依頼では、自分が開いた古いプレビュー tab を閉じる。

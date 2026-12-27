@@ -28,4 +28,5 @@ herdr-preview open /absolute/path/to/mock.html
 - クリック: ページの要素を操作
 - `q`: 終了して tab を閉じる
 
+開き直すときは、先に自分が開いた古いプレビュー tab を閉じて 1 つだけ残す。
 後片付けで閉じるのは、この操作で開いた tab / workspace だけにする。
