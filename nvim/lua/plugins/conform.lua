@@ -22,6 +22,28 @@ local function yamlfmt_args(_, ctx)
   }
 end
 
+-- prettier の設定があるプロジェクトを oxfmt の既定値で書き換えない
+local prettier_configs = {
+  ".prettierrc",
+  ".prettierrc.json",
+  ".prettierrc.yaml",
+  ".prettierrc.yml",
+  ".prettierrc.js",
+  ".prettierrc.cjs",
+  ".prettierrc.mjs",
+  "prettier.config.js",
+  "prettier.config.cjs",
+  "prettier.config.mjs",
+}
+
+local function web_formatters(bufnr)
+  if vim.fs.root(bufnr, prettier_configs) then
+    -- prettier が未インストールでも LSP の整形へ落とさない
+    return { "prettier", lsp_format = "never" }
+  end
+  return { "oxfmt" }
+end
+
 require("conform").setup({
   -- 保存時の整形は config/autocmds.lua の FormatOnSave が呼ぶ。ここでは format_on_save を使わない
   default_format_opts = {
@@ -53,18 +75,18 @@ require("conform").setup({
   formatters_by_ft = {
     lua = { "stylua" },
     python = { "black", "isort" },
-    javascript = { "oxfmt" },
-    typescript = { "oxfmt" },
-    javascriptreact = { "oxfmt" },
-    typescriptreact = { "oxfmt" },
-    json = { "oxfmt" },
-    jsonc = { "oxfmt" },
+    javascript = web_formatters,
+    typescript = web_formatters,
+    javascriptreact = web_formatters,
+    typescriptreact = web_formatters,
+    json = web_formatters,
+    jsonc = web_formatters,
     yaml = { "yamlfmt" },
-    markdown = { "oxfmt" },
-    html = { "oxfmt" },
-    css = { "oxfmt" },
-    scss = { "oxfmt" },
-    vue = { "oxfmt" },
+    markdown = web_formatters,
+    html = web_formatters,
+    css = web_formatters,
+    scss = web_formatters,
+    vue = web_formatters,
     rust = { "rustfmt" },
     go = { "goimports" },
     sh = { "shfmt" },
