@@ -368,7 +368,7 @@ func (v *viewer) status(extra string) {
 	if v.label != "" {
 		label = " [" + v.label + "]"
 	}
-	text := sanitize(fmt.Sprintf(" PREVIEW: %s%s | %s | %d%% zoom | j/k scroll  1-4 view  t theme  +/- zoom  r reload  q quit",
+	text := sanitize(fmt.Sprintf(" PREVIEW: %s%s | %s | %d%% zoom | j/k scroll  1-9 view  t theme  +/- zoom  r reload  q quit",
 		filepath.Base(v.file), label, extra, int(math.Round(v.zoom*100))))
 	r := []rune(text)
 	if len(r) > v.cols {

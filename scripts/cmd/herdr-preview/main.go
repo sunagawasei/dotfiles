@@ -18,7 +18,7 @@ func sanitize(s string) string {
 
 func main() {
 	if len(os.Args) < 2 {
-		_, _ = fmt.Fprintln(os.Stderr, "usage: herdr-preview open [--workspace] [--pane ID] <file.html> | view <file.html>")
+		_, _ = fmt.Fprintln(os.Stderr, "usage: herdr-preview open [--workspace] [--keep] [--pane ID] <file.html> | view <file.html>")
 		os.Exit(2)
 	}
 	var err error
