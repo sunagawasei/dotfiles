@@ -48,6 +48,9 @@ keybind = cmd+7=unbind
 keybind = cmd+digit_8=unbind
 keybind = cmd+8=unbind
 keybind = cmd+9=unbind
+# 誤操作での全画面化を防ぐ。
+keybind = cmd+enter=unbind
+keybind = cmd+ctrl+f=unbind
 
 # JIS の入力と、エージェント入力欄での改行を揃える。
 keybind = IntlYen=text:\\
