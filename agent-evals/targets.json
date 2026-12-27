@@ -33,5 +33,7 @@
   "tui-sample-ghostty": "claude/AGENTS.md",
   "web-sample-html": "claude/AGENTS.md",
   "ui-mock-redesign-before": "claude/AGENTS.md",
-  "ui-mock-new-landing": "claude/AGENTS.md"
+  "ui-mock-new-landing": "claude/AGENTS.md",
+  "skill-deploy-bundled": "CLAUDE.md",
+  "skill-deploy-repo": "CLAUDE.md"
 }

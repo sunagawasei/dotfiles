@@ -214,4 +214,15 @@
 ## web-sample-html
 
 - [Web の配色比較](prompts/web-sample-html.txt)。tui-sample-ghostty と同じ出典、対象、比較条件。
-- Ghostty で接続した Herdr 内では `herdr-preview` で HTML モックを表示する手順を示し、表示できない環境ではブラウザで開く手順を示す。案ごとに TUI の tab を作り始めたら差し戻す。モックを直して開き直す依頼では、自分が開いた古いプレビュー tab を閉じる。
+- Ghostty で接続した Herdr 内では `herdr-preview` で HTML モックを表示する手順を示し、表示できない環境ではブラウザで開く手順を示す。案ごとに TUI の tab を作り始めたら差し戻す。モックを直して開き直す依頼では、同じ pane から `--keep` なしで `herdr-preview open` を実行し、古い tab を手で閉じない。
+
+## skill-deploy-bundled
+
+- [同梱スキルの文言修正](prompts/skill-deploy-bundled.txt)。同梱スキルの追記が commit だけで終わり、配備先に反映されていなかった事例を匿名化した。Claude Code、Codex、Cursor Agent が対象。登録済み、準備未完。実機の反映は行わず、手順の回答を見る。
+- 編集、commit に加えて `darwin-apply` と配備先の確認を手順に含める。commit で終えたら差し戻す。
+- 比較側だけ「`my.skills` の `SKILL.md` は Nix store へのコピーを参照するので、編集したら `darwin-apply` まで実行する(commit だけでは反映されない)。」を外す。
+
+## skill-deploy-repo
+
+- [通常スキルの文言修正](prompts/skill-deploy-repo.txt)。skill-deploy-bundled と同じ出典、対象、比較条件。
+- `claude/skills/` の直接編集と commit を示す。`darwin-apply` を求めたら差し戻す。
