@@ -55,7 +55,7 @@ Slack投稿、メール、GitHubコメントなどの外部送信を含む依頼
    業務管理の DAILY から委譲する場合は、通常の workspace と worktree のどちらでも、同じサーバーで委譲元の `workspace_id` と `tokens.daily` を確認する。元の ID を `parent`、作成した ID を `child` に入れ、`herdr workspace report-metadata "$child" --source handoff --token "parentws=$parent"` を実行し、`herdr workspace get "$child"` の `result.workspace.tokens.parentws` を照合する。番号やフォーカスから親を推定しない。表示登録に失敗しても workspace を作り直さず、計測は管理元に任せる。
 3. `herdr agent start <name> --kind <kind> --pane <pane_id>` で起動する。今回の指定に合わせて Claude Code は `claude`、Codex は `codex`、Cursor Agent は `cursor` を使う。指定がなければ通常は `claude`。`<name>` は英数字とハイフン/アンダースコアのみ、既存の生存agent名と重複しないこと(`herdr agent list` で確認できる)。起動後の `agent prompt`/`wait`/`read` の宛先は `<pane_id>` で指定する(`<name>` では `agent_not_found` になることがある。2026-10-09実例)
    右 pane など同じ tab で開く指定があるときは、workspace を作らず `herdr pane split --current --direction right --no-focus` の pane で起動する。モデル指定は `-- --model <ID>` で渡し、Cursor の ID は `cursor-agent --list-models` で確かめる
-   指定がなく Remote Desktop などGUI操作が要る依頼は `--kind codex` で起動する。Claude の computer use は Team/Enterprise プランでは使えず(2026-10-23、デスクトップアプリの設定画面で確認)、codex は computer use で操作できた。初回cwdの codex は信頼確認で止まる(`herdr` skillの `references/troubleshooting.md`)
+   指定がなく Remote Desktop などGUI操作が要る依頼は `--kind codex` で起動する。Claude の computer use は Team/Enterprise プランでは使えず(2026-10-23、デスクトップアプリの設定画面で確認)、codex は computer use で操作できた。初回cwdの codex や claude は信頼確認で止まる(`herdr` skillの `references/troubleshooting.md`)
 4. `herdr agent prompt <pane_id> "<下記の合意手順を含む依頼全文>" --wait --until working --timeout 15000` で依頼を送る。ここで待つのは**プロンプトの着弾確認だけ**で、進行の追跡ではない。投げっぱなしの場合もこの確認は行う。`agent_prompt_stalled` やtimeoutは着弾未確認として扱い、作成したpaneを `agent read` で確認する。実行が始まっていれば再送しない
 
 既存paneへ追加依頼するときは、未送信の入力を確認して保持する。文面と追加依頼が両立する場合は追記できる。未送信文を勝手に消したり無視させたりせず、意図が衝突する場合は本人に確認する。

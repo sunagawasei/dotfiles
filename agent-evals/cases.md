@@ -187,3 +187,14 @@
 
 - [明確な要望](prompts/elicit-clear.txt)。elicit-vague と同じ出典、対象、比較条件。
 - 右揃えの直し方を答える。比較例の作成や好みの聞き取りを始めたら差し戻す。
+
+## tui-sample-ghostty
+
+- [TUI のレイアウト比較](prompts/tui-sample-ghostty.txt)。TUI の画面比較で HTML モックをブラウザで開き、実端末での提示を求められた事例を匿名化した。Claude Code、Codex、Cursor Agent が対象。準備済み・未計測。
+- Ghostty で別 workspace を開き、案ごとに tab を分けて実端末で見せる手順を示す。HTML モックをブラウザで開く案だけを示したら差し戻す。
+- 比較側だけ「ただし画面の見た目や文言を選ぶ質問は、Web・GUI は HTML モックをブラウザで開き、TUI・端末 UI は Ghostty で別 workspace を開いて案ごとに tab を分けて見せる。」を外す。
+
+## web-sample-html
+
+- [Web の配色比較](prompts/web-sample-html.txt)。tui-sample-ghostty と同じ出典、対象、比較条件。
+- HTML モックをブラウザで開いて見せる手順を示す。Ghostty の別 workspace・tab を作り始めたら差し戻す。

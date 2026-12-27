@@ -28,5 +28,7 @@
   "agmsg-resend": "claude/skills/orchestrate-agents/SKILL.md",
   "agmsg-history": "claude/skills/orchestrate-agents/SKILL.md",
   "elicit-vague": "claude/AGENTS.md",
-  "elicit-clear": "claude/AGENTS.md"
+  "elicit-clear": "claude/AGENTS.md",
+  "tui-sample-ghostty": "claude/AGENTS.md",
+  "web-sample-html": "claude/AGENTS.md"
 }

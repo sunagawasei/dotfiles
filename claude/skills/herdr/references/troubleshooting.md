@@ -119,11 +119,17 @@ herdr pane run "$PANE" 'テスト指示（1行）' && sleep 2 && herdr pane send
 - **status 待ちは2フェーズ**: まず working への遷移（submit確認）、次に working からの離脱（結果）。両方を1つの until/while ループスクリプトにして background Bash で実行すると1通知で受けられる
 - 判定は `pane read` で実物を必ず確認する（「Ran 1 shell command」等の実行痕跡）。検証後は `pane close` で片付ける（セッションごと終了）
 
-## codex を初めてのcwdで agent start すると信頼確認で止まる（実践知見 2026-10-23）
+## codex や claude を初めてのcwdで agent start すると信頼確認で止まる（実践知見 2026-10-23 / 2026-12-27）
 
 - `herdr agent start <name> --kind codex` は、codex が未信頼のフォルダだと「Trust this folder?」の選択画面で止まり、`agent_not_ready`(blocked during startup)を返す。保存される設定なので、選ぶ前にユーザーの了承を取る
+- `herdr agent start <name> --kind claude` でも初回フォルダでは `Trust this folder?` で止まる。claude 側は既定カーソルが `No, exit` に合っているため、画面を `agent read` で確認せずに `enter` を送らない。保存される設定のため本人に確認を取る
 - 了承後は `herdr pane send-keys <pane> enter` だけを送り、`agent read` で画面が入力欄に変わったことを確かめてから依頼を送る。画面が古いまま見えても**選択肢の番号キーを追送しない**。番号は信頼確認を抜けた後の入力欄に届き、そのまま依頼として送信された(実例: 「1」+Enter が codex への依頼になった)
 - codex の入力欄は Vim モードのことがあり、`esc` は実行中の処理を止めず Insert→Normal に切り替わるだけだった。誤送信を止めたいときは esc に頼らず、訂正文を添えた依頼を送り直す
+
+## 別 workspace / tab の端末プレビューで `read -rsn1` が即終了する（実践知見 2026-12-27）
+
+- Herdr の別 workspace / tab で端末モックやプレビュースクリプトを「任意のキーで終了」の `read -rsn1` で待機させると、workspace 切替時のフォーカス制御シーケンス（FocusIn 等）を 1 文字として拾い、見せる前に終了してしまう
+- 待機ループは `while IFS= read -rsn1 key; do [ "$key" = "q" ] && break; done` のように終了キーを限定する。Neovim の `:terminal` で開くときは `-c 'startinsert'` を付けないでおくとさらに安全
 
 ## working 中の agent へ prompt した直後は `recent-unwrapped` に出ない（実践知見 2026-12-03）
 
