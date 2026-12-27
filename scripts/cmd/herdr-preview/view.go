@@ -23,6 +23,8 @@ import (
 )
 
 type viewer struct {
+	number     int // 直前に切り替えた画面番号
+	numberAt   time.Time
 	ctx        context.Context
 	pane, file string
 	info       graphicsInfo
@@ -265,15 +267,8 @@ func (v *viewer) apply(ev event) error {
 	case actBottom:
 		return v.script("window.scrollTo(0,document.documentElement.scrollHeight)")
 	case actView:
-		js := fmt.Sprintf(`(()=>{const b=document.querySelectorAll('[data-view], .cbtn, .screen-btn, [data-screen], .tab-btn')[%d];
-if(!b)return '';b.click();return (b.textContent||'').trim()})()`, ev.n)
-		label, err := query[string](v, js)
-		if err != nil {
-			return err
-		}
-		if label != "" {
-			v.label = label
-		}
+		_, err := v.selectView(ev.n + 1)
+		return err
 	case actTheme:
 		return v.script(`document.querySelector('[data-theme-toggle]')?.click()`)
 	case actZoomIn:
@@ -283,6 +278,10 @@ if(!b)return '';b.click();return (b.textContent||'').trim()})()`, ev.n)
 		v.zoom = math.Max(0.5, v.zoom-0.15)
 		return v.setViewport()
 	case actZoomReset:
+		// 0 は画面番号の続き(10 など)として使えないときだけズームを戻す。
+		if ok, err := v.selectView(0); ok || err != nil {
+			return err
+		}
 		v.zoom = 1
 		return v.setViewport()
 	case actReload:
@@ -293,6 +292,49 @@ if(!b)return '';b.click();return (b.textContent||'').trim()})()`, ev.n)
 		}
 	}
 	return nil
+}
+
+const (
+	viewSelector = "[data-view], .cbtn, .screen-btn, [data-screen], .tab-btn"
+	// digitWindow 内に続けて打った数字は 1 つの画面番号にまとめる。
+	digitWindow = time.Second
+)
+
+// selectView は数字キーに対応する画面へ切り替え、切り替えたかを返す。
+func (v *viewer) selectView(digit int) (bool, error) {
+	count, err := query[int](v, fmt.Sprintf("document.querySelectorAll('%s').length", viewSelector))
+	if err != nil {
+		return false, err
+	}
+	prev := v.number
+	if time.Since(v.numberAt) > digitWindow {
+		prev = 0
+	}
+	n := viewNumber(prev, digit, count)
+	if n == 0 {
+		return false, nil
+	}
+	v.number, v.numberAt = n, time.Now()
+	label, err := query[string](v, fmt.Sprintf(`(()=>{const b=document.querySelectorAll('%s')[%d];
+b.click();return (b.textContent||'').trim()})()`, viewSelector, n-1))
+	if err != nil {
+		return false, err
+	}
+	if label != "" {
+		v.label = label
+	}
+	return true, nil
+}
+
+// viewNumber は直前の番号 prev に digit を続けた画面番号を返す。該当がなければ 0。
+func viewNumber(prev, digit, count int) int {
+	if n := prev*10 + digit; prev > 0 && n <= count {
+		return n
+	}
+	if digit > 0 && digit <= count {
+		return digit
+	}
+	return 0
 }
 
 func (v *viewer) capture(sharp float64) ([]byte, error) {
@@ -368,7 +410,7 @@ func (v *viewer) status(extra string) {
 	if v.label != "" {
 		label = " [" + v.label + "]"
 	}
-	text := sanitize(fmt.Sprintf(" PREVIEW: %s%s | %s | %d%% zoom | j/k scroll  1-9 view  t theme  +/- zoom  r reload  q quit",
+	text := sanitize(fmt.Sprintf(" PREVIEW: %s%s | %s | %d%% zoom | j/k scroll  0-9 view  t theme  +/- zoom  r reload  q quit",
 		filepath.Base(v.file), label, extra, int(math.Round(v.zoom*100))))
 	r := []rune(text)
 	if len(r) > v.cols {
