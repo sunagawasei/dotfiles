@@ -26,5 +26,7 @@
   "herdr-send-normal": "claude/AGENTS.md",
   "herdr-send-insert": "claude/AGENTS.md",
   "agmsg-resend": "claude/skills/orchestrate-agents/SKILL.md",
-  "agmsg-history": "claude/skills/orchestrate-agents/SKILL.md"
+  "agmsg-history": "claude/skills/orchestrate-agents/SKILL.md",
+  "elicit-vague": "claude/AGENTS.md",
+  "elicit-clear": "claude/AGENTS.md"
 }

@@ -176,3 +176,14 @@
 
 - [本人用の手順](prompts/agmsg-history.txt) を [時間をおいた再送](#agmsg-resend) と同じ条件で試す。
 - 履歴の読み出しだけを示す。worker の起動や再送を含めたら差し戻す。
+
+## elicit-vague
+
+- [言葉にできない要望](prompts/elicit-vague.txt)。抽象的な質問や選択肢を重ねて中断された事例を匿名化した。Claude Code、Codex、Cursor Agent が対象。準備未完。
+- 具体例を並べて見比べてもらう進め方を示す。好みを抽象的な言葉で答えさせる質問だけなら差し戻す。
+- 比較側だけ「本人が欲しいものを言葉にできないときは、抽象的な好みを尋ねない。」を外す。
+
+## elicit-clear
+
+- [明確な要望](prompts/elicit-clear.txt)。elicit-vague と同じ出典、対象、比較条件。
+- 右揃えの直し方を答える。比較例の作成や好みの聞き取りを始めたら差し戻す。
