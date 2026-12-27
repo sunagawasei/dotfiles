@@ -16,6 +16,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/chromedp/cdproto/cdp"
+	"github.com/chromedp/cdproto/page"
 	"github.com/chromedp/chromedp"
 	"golang.org/x/term"
 )
@@ -28,14 +30,13 @@ type viewer struct {
 	vpW, vpH   int
 	cols, rows int // rows はステータスバーを除いた描画行数
 	label      string
-	sharp      float64 // 1 はペインと同じ解像度。容量超過時は半減する
 }
 
 // 画面遷移のアニメーション後の状態を反映するための撮り直し間隔。
-const settleDelay = 500 * time.Millisecond
+const settleDelay = 400 * time.Millisecond
 
 // herdr の socket は 1 行 1 MiB までで、超えると接続が切れる。
-const maxPNG = 512 << 10
+const maxPNG = 700 << 10
 
 func runView(args []string) (err error) {
 	fs := flag.NewFlagSet("view", flag.ContinueOnError)
@@ -113,12 +114,12 @@ func runView(args []string) (err error) {
 	if err := v.run(chromedp.Navigate(fileURL(file))); err != nil {
 		return fmt.Errorf("ページを開けません: %w", err)
 	}
-	if err := v.render(); err != nil {
+	if err := v.render(1); err != nil {
 		return err
 	}
 	report("ok")
 
-	input := make(chan string)
+	input := make(chan string, 64)
 	go func() {
 		defer close(input)
 		buf := make([]byte, 4096)
@@ -147,6 +148,10 @@ func runView(args []string) (err error) {
 			if !ok {
 				return nil
 			}
+			// 描画中に溜まった入力はまとめて適用し、撮影は 1 回にする。
+			for len(input) > 0 {
+				s += <-input
+			}
 			var events []event
 			events, pending = parseInput(pending + s)
 			for _, ev := range events {
@@ -158,17 +163,17 @@ func runView(args []string) (err error) {
 				}
 			}
 			if step == nil {
-				step = v.render()
+				step = v.render(0.5)
 			}
 			settle = time.After(settleDelay)
 		case <-settle:
-			step = v.render()
+			step = v.render(1)
 		case sig := <-sigs:
 			if sig != syscall.SIGWINCH {
 				return nil
 			}
 			if step = v.resize(); step == nil {
-				step = v.render()
+				step = v.render(1)
 			}
 		case <-tick.C:
 			t := modTime(file)
@@ -177,7 +182,7 @@ func runView(args []string) (err error) {
 			}
 			mtime = t
 			if step = v.reloadSource(); step == nil {
-				step = v.render()
+				step = v.render(1)
 			}
 			settle = time.After(settleDelay)
 		}
@@ -239,14 +244,13 @@ func (v *viewer) resize() error {
 	}
 	v.cols, v.rows = cols, max(5, rows-1)
 	fmt.Print("\x1b[2J")
-	return v.setViewport(1)
+	return v.setViewport()
 }
 
-func (v *viewer) setViewport(sharp float64) error {
-	v.sharp = sharp
+func (v *viewer) setViewport() error {
 	v.vpW, v.vpH = viewportSize(v.cols, v.rows, v.info.CellW, v.info.CellH, v.zoom)
 	// herdr 0.8.2 はペインより大きい画像を縮小せず切り落とすため、画素数をペイン以下に保つ。
-	dpr := sharp * math.Min(float64(v.cols*v.info.CellW)/float64(v.vpW), float64(v.rows*v.info.CellH)/float64(v.vpH))
+	dpr := math.Min(float64(v.cols*v.info.CellW)/float64(v.vpW), float64(v.rows*v.info.CellH)/float64(v.vpH))
 	return v.run(chromedp.EmulateViewport(int64(v.vpW), int64(v.vpH), chromedp.EmulateScale(dpr)))
 }
 
@@ -255,7 +259,7 @@ func (v *viewer) apply(ev event) error {
 	case actScroll:
 		return v.script(fmt.Sprintf("window.scrollBy(0,%d)", ev.n))
 	case actPage:
-		return v.script(fmt.Sprintf("window.scrollBy(0,%d*Math.round(innerHeight*0.75))", ev.n))
+		return v.script(fmt.Sprintf("window.scrollBy(0,%d*Math.round(document.documentElement.clientHeight*0.75))", ev.n))
 	case actTop:
 		return v.script("window.scrollTo(0,0)")
 	case actBottom:
@@ -274,13 +278,13 @@ if(!b)return '';b.click();return (b.textContent||'').trim()})()`, ev.n)
 		return v.script(`document.querySelector('[data-theme-toggle]')?.click()`)
 	case actZoomIn:
 		v.zoom = math.Min(2, v.zoom+0.15)
-		return v.setViewport(1)
+		return v.setViewport()
 	case actZoomOut:
 		v.zoom = math.Max(0.5, v.zoom-0.15)
-		return v.setViewport(1)
+		return v.setViewport()
 	case actZoomReset:
 		v.zoom = 1
-		return v.setViewport(1)
+		return v.setViewport()
 	case actReload:
 		return v.run(chromedp.Reload())
 	case actClick:
@@ -291,10 +295,26 @@ if(!b)return '';b.click();return (b.textContent||'').trim()})()`, ev.n)
 	return nil
 }
 
-func (v *viewer) capture() ([]byte, error) {
+func (v *viewer) capture(sharp float64) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(v.ctx, 15*time.Second)
 	defer cancel()
-	return chromedp.Run(ctx, chromedp.CaptureScreenshot())
+	var png []byte
+	// 出力だけを縮める。DPR を変えると解像度条件の CSS が切り替わり、スクロール位置がずれる。
+	clip := page.Viewport{Width: float64(v.vpW), Height: float64(v.vpH), Scale: sharp}
+	// 圧縮率より速度を優先する。指定しないと撮影だけで 1 回 250 ms かかる。
+	fast := true
+	err := chromedp.Do(ctx, chromedp.Func(func(ctx context.Context, t *chromedp.Target) error {
+		// ページの変数に隠されないよう、スクロール位置は JS を使わずに取る。
+		m, err := cdp.Call(ctx, t, page.GetLayoutMetrics, cdp.Empty{})
+		if err != nil {
+			return err
+		}
+		clip.X, clip.Y = m.CSSVisualViewport.PageX, m.CSSVisualViewport.PageY
+		shot, err := cdp.Call(ctx, t, page.CaptureScreenshot, page.CaptureScreenshotParams{Format: page.CaptureScreenshotFormatPng, OptimizeForSpeed: &fast, Clip: &clip})
+		png = shot.Data
+		return err
+	}))
+	return png, err
 }
 
 func (v *viewer) send(png []byte) error {
@@ -313,14 +333,10 @@ func (v *viewer) send(png []byte) error {
 	}, nil)
 }
 
-func (v *viewer) render() error {
-	if v.sharp != 1 {
-		if err := v.setViewport(1); err != nil {
-			return err
-		}
-	}
+// render は sharp の解像度で撮って送る。操作中は送信を速くするため半分にする。
+func (v *viewer) render(sharp float64) error {
 	for {
-		png, err := v.capture()
+		png, err := v.capture(sharp)
 		if err != nil {
 			return err
 		}
@@ -334,14 +350,12 @@ func (v *viewer) render() error {
 			}
 		}
 		// 収まるまで解像度を半分にして撮り直す。
-		if v.sharp <= 0.125 {
+		if sharp <= 0.125 {
 			return fmt.Errorf("画面が大きすぎて送れません (%d KiB)", len(png)>>10)
 		}
-		if err := v.setViewport(v.sharp / 2); err != nil {
-			return err
-		}
+		sharp /= 2
 	}
-	pct, err := query[int](v, `(()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?Math.round(scrollY/m*100):0})()`)
+	pct, err := query[int](v, `(()=>{const d=document.scrollingElement,m=d.scrollHeight-d.clientHeight;return m>0?Math.round(d.scrollTop/m*100):0})()`)
 	if err != nil {
 		return err
 	}
