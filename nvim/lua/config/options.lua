@@ -59,7 +59,9 @@ opt.undolevels = 10000
 opt.virtualedit = "block"
 opt.wildmode = "longest:full,full"
 opt.winminwidth = 5
-opt.wrap = false
+opt.wrap = true
+opt.breakindent = true
+opt.diffopt:append("followwrap") -- diff 表示は既定で nowrap になるため
 
 -- スペルチェックを無効化
 local opt = vim.opt
