@@ -61,6 +61,8 @@ opt.wildmode = "longest:full,full"
 opt.winminwidth = 5
 opt.wrap = true
 opt.breakindent = true
+-- 折り返し記号は左端の欄に出す。showbreak は本文の外に描かれ、コードブロックの背景が届かない
+opt.statuscolumn = "%C%s%{%(&nu || &rnu) ? (v:virtnum > 0 ? '%=%#MarkdownWrapMarker#>%* ' : '%l ') : ''%}"
 opt.diffopt:append("followwrap") -- diff 表示は既定で nowrap になるため
 
 -- スペルチェックを無効化

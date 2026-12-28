@@ -119,7 +119,6 @@ vim.api.nvim_create_autocmd({ "BufEnter", "BufWinEnter" }, {
       vim.opt_local.wrap = true -- 行折り返しを有効化
       vim.opt_local.linebreak = false -- 画面幅ベースで折り返し（日本語対応）
       vim.opt_local.breakindent = true -- 折り返し行のインデント保持
-      vim.opt_local.showbreak = "> " -- 折り返し行マーカー（日本語対応）
     end
   end,
 })

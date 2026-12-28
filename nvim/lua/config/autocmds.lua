@@ -94,32 +94,18 @@ vim.api.nvim_create_autocmd("BufWritePre", {
   end,
 })
 
--- テキストファイルとMarkdownで折り返しを有効化（スペルチェックなし）
+-- Markdown の折り返し位置の調整
 vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("custom_text_wrap", { clear = true }),
-  pattern = { "text", "plaintex", "markdown", "gitcommit" },
-  callback = function()
-    vim.opt_local.wrap = true           -- 行折り返しを有効化
-    vim.opt_local.linebreak = true      -- 英単語の途中で折り返さない
-    vim.opt_local.breakindent = true    -- 折り返し行のインデント保持
-    vim.opt_local.showbreak = "> "      -- 折り返し行マーカー（日本語対応）
-  end,
-})
-
--- Markdownの折り返し記号は左端の欄に出す。showbreakは本文の外に描かれ、コードブロックの背景が届かない
-vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("markdown_wrap_marker", { clear = true }),
+  group = vim.api.nvim_create_augroup("markdown_wrap", { clear = true }),
   pattern = "markdown",
   callback = function()
     vim.opt_local.linebreak = false -- 空白の少ない日本語がチェックボックスの直後で折り返されるのを防ぐ
-    vim.opt_local.showbreak = "NONE"
     vim.opt_local.breakindent = true
     vim.opt_local.breakindentopt = "list:-1"
     local task_pattern = [[^\s*[-*+]\s\+\[[ xX]\]\s\+\|]]
     if not vim.startswith(vim.bo.formatlistpat, task_pattern) then
       vim.bo.formatlistpat = task_pattern .. vim.bo.formatlistpat
     end
-    vim.opt_local.statuscolumn = "%C%s%{%v:virtnum > 0 ? '%=%#MarkdownWrapMarker#>%* ' : '%l '%}"
   end,
 })
 
