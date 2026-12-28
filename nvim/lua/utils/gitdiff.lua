@@ -54,6 +54,7 @@ function M.jump(path_hex, line, text_hex)
       return "mismatch"
     end
     if _G.gitdiff_hide then _G.gitdiff_hide() end
+    if _G.gitlog_hide then _G.gitlog_hide() end
     local win = normal_window()
     vim.api.nvim_set_current_win(win)
     vim.bo[buf].buflisted = true

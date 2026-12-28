@@ -221,6 +221,42 @@ _G.gitdiff_hide = function()
   if gitdiff:is_open() then gitdiff:close() end
 end
 
+-- gitlog(自作の commit tree ビューア)。q で終了し、float も閉じる
+local gitlog = Terminal:new({
+  cmd = "gitlog",
+  direction = "float",
+  hidden = true,
+  count = 94,
+  env = { NVIM = vim.v.servername }, -- o で該当行を開くために渡す
+  float_opts = {
+    border = "curved",
+    width = function() return math.floor(vim.o.columns * 0.95) end,
+    height = function() return math.floor(vim.o.lines * 0.95) end,
+  },
+  on_open = function()
+    vim.cmd("startinsert!")
+  end,
+})
+
+local gitlog_dir
+
+_G.gitlog_toggle = function()
+  if gitlog:is_open() and gitlog:is_focused() then
+    gitlog:close()
+    return
+  end
+  -- 開いている buffer の repo を対象にする。repo 外の buffer では cwd を使う
+  local dir = vim.fs.root(0, ".git") or vim.fn.getcwd()
+  if gitlog_dir and gitlog_dir ~= dir then gitlog:shutdown() end
+  gitlog_dir = dir
+  gitlog.dir = dir
+  gitlog:toggle()
+end
+
+_G.gitlog_hide = function()
+  if gitlog:is_open() then gitlog:close() end
+end
+
 -- Hunk統合(AIエージェント差分レビュー用TUI)
 local function new_hunk_terminal(cmd, count)
   return Terminal:new({
@@ -430,6 +466,17 @@ vim.keymap.set("n", "<leader>gg", function()
   end
   _G.gitdiff_toggle()
 end, { desc = "gitdiff" })
+
+-- gitlog
+vim.keymap.set("n", "<leader>gl", function()
+  -- oil が残ると `o` が通常ウィンドウを見つけられない
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.api.nvim_win_is_valid(win) and vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "oil" then
+      vim.api.nvim_win_call(win, require("oil").close)
+    end
+  end
+  _G.gitlog_toggle()
+end, { desc = "gitlog" })
 
 -- Hunk (diff review)
 vim.keymap.set("n", "<leader>gr", function()
