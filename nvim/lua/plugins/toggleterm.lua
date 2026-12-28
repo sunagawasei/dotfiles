@@ -422,6 +422,12 @@ vim.keymap.set(
 
 -- gitdiff
 vim.keymap.set("n", "<leader>gg", function()
+  -- oil が残ると gitdiff の `o` が通常ウィンドウを見つけられず、上に分割して開く
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if vim.api.nvim_win_is_valid(win) and vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "oil" then
+      vim.api.nvim_win_call(win, require("oil").close)
+    end
+  end
   _G.gitdiff_toggle()
 end, { desc = "gitdiff" })
 
