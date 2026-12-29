@@ -37,5 +37,7 @@
   "ui-mock-redesign-before": "agents/AGENTS.md",
   "ui-mock-new-landing": "agents/AGENTS.md",
   "skill-deploy-bundled": "AGENTS.md",
-  "skill-deploy-repo": "AGENTS.md"
+  "skill-deploy-repo": "AGENTS.md",
+  "tui-new-icon-options": "agents/AGENTS.md",
+  "tui-specified-icon": "agents/AGENTS.md"
 }
