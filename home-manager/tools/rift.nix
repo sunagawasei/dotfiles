@@ -19,7 +19,7 @@ in
     focus_follows_mouse = false
 
     [settings.ui.menu_bar]
-    enabled = true
+    enabled = false
 
     [settings.ui.mission_control]
     enabled = true
