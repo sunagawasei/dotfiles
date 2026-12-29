@@ -32,6 +32,8 @@ type options struct {
 
 func main() {
 	checkOnly := flag.Bool("check", false, "detect drift without modifying files")
+	allProjects := flag.Bool("all-projects", false, "also sync/check all projects under -project-roots (default: ~/poc,~/work)")
+	projectRootsFlag := flag.String("project-roots", "", "comma-separated project parent directories for -all-projects")
 	repoFlag := flag.String("repo", "", "dotfiles repository root")
 	homeFlag := flag.String("home", "", "user home directory")
 	skipHooks := flag.Bool("skip-hooks", false, "skip Codex hooks parity check")
@@ -66,6 +68,20 @@ func main() {
 	if err := run(os.Stdout, os.Stderr, opts); err != nil {
 		fmt.Fprintln(os.Stderr, "sync-agents:", err)
 		os.Exit(1)
+	}
+	if *allProjects {
+		var roots []string
+		if strings.TrimSpace(*projectRootsFlag) != "" {
+			for p := range strings.SplitSeq(*projectRootsFlag, ",") {
+				if trimmed := strings.TrimSpace(p); trimmed != "" {
+					roots = append(roots, trimmed)
+				}
+			}
+		}
+		if err := runAllProjects(os.Stdout, os.Stderr, opts, roots); err != nil {
+			fmt.Fprintln(os.Stderr, "sync-agents:", err)
+			os.Exit(1)
+		}
 	}
 }
 

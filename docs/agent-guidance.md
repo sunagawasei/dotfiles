@@ -20,7 +20,7 @@ dotfiles 自体は `AGENTS.md → CLAUDE.md` でプロジェクト規約を共�
 
 新規プロジェクトで3ツールの共通規約を置くときはルートの `AGENTS.md` を第一候補にする。Claude Code で `CLAUDE.md` が優先される環境では、そこから `@AGENTS.md` を参照する。既に両方を読み込む環境では重複を確認する。相互参照は作らない。既存リポジトリは読み込み元と個別規約を確認してから移行する。全プロジェクト共通の入口は CLI ごとに確認する。
 
-このリポジトリでは共通スキルの正本を `agents/skills/<name>/`（管理対象一覧は `agents/manifest.json`）に置く。`cd scripts && go run ./cmd/sync-agents`（または `~/.local/bin/sync-agents`）で Claude Code の `claude/skills`（`~/.claude/skills`）、Codex の `$CODEX_HOME/skills`、共有の `~/.agents/skills`、Cursor Agent の `~/.cursor/skills` へ同じ実体をリンクし、`sync-agents -check` で差分と Codex フック整合を検知する。既存の別実体や外部スキルは上書きしない。
+このリポジトリでは共通スキルの正本を `agents/skills/<name>/`（管理対象一覧は `agents/manifest.json`）に置く。`~/.local/bin/sync-agents`（全プロジェクト横断は `-all-projects`）で Claude Code・Codex・Cursor Agent へ同じ実体をリンクし、`-check` で差分と Codex フック整合を検知する。個人プロジェクトのスキルは `<project>/agents/skills/` へ集約し、チーム共有リポは tracked 構成を崩さず `.git/info/exclude` 経由で 3 CLI へ共有する。既存の別実体や外部スキルは上書きしない。
 
 規約は各 CLI の入口から既存の正本を参照する。CLAUDE.md 内の Claude Code 専用の委譲や、Codex の AGENTS.md 内の固有設定まで他ツールに適用しない。リンクの存在、スキル候補への表示、実際の読み込みは別々に確認する。
 

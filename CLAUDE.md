@@ -10,7 +10,7 @@ macOS の開発ツール設定を管理する個人用 dotfiles。stow 等は使
 ## アーキテクチャと単一ソース
 
 - **色**: 正本は `colors/ghost-visor.toml`。派生ファイル（Neovim・home-manager・LazyGit・gh-dash・Vim・statusline・`COLOR-SYSTEM.md`）は直接編集せず `cd scripts && go run ./cmd/generate-colors` で更新（詳細は `COLOR-SYSTEM.md`）。色関連・色参照ファイルの行数が変わる編集後は `.claude/skills/color-validation/SKILL.md` の検証を必ず通す。
-- **共通エージェント設定・スキル**: 正本は `agents/`（一覧は `agents/manifest.json`）。追加・変更時は `cd scripts && go run ./cmd/sync-agents` で Claude Code・Codex・Cursor Agent へ配布し、`sync-agents -check` で差分なしを確認。
+- **共通エージェント設定・スキル**: 正本は `agents/`（一覧は `agents/manifest.json`）。追加・変更時は `sync-agents`（全プロジェクト横断は `sync-agents -all-projects`）で Claude Code・Codex・Cursor Agent へ配布し、`sync-agents -all-projects -check` で差分なしを確認。
 - **herdr ローカルパッチ**: `home-manager/patches/` や `home-manager/herdr.nix` の変更時は `claude/skills/herdr-deploy/SKILL.md` の配備手順を通す（commit だけでは稼働バイナリは変わらない）。
 - **同梱スキル**: `my.skills` の `SKILL.md` は Nix store のコピー参照のため、編集後は `darwin-apply` まで実行。
 - **公開用設定**: 以下の元ファイルは `.gitignore` 対象。変更時は `cd scripts` で再生成して公開版を commit。
