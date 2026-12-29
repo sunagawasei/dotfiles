@@ -68,36 +68,67 @@ goto = "prefix+f"
 # ターミナルのタブ切り替え(macOSデフォルト踏襲)に合わせる
 previous_tab = ["prefix+p", "cmd+shift+[", "ctrl+shift+tab"]
 next_tab = ["prefix+n", "cmd+shift+]", "ctrl+tab"]
-switch_tab = "cmd+1..9"
+# 空にして無効化する。行ごと消すと既定のprefix+1..9が戻りswitch_workspaceと衝突する
+switch_tab = ""
+# 同じキーに割り当てていたcommandを削除したので、既定の入れ替えも無効にする
+swap_pane_right = ""
+resize_pane_left = "prefix+alt+h"
+resize_pane_down = "prefix+alt+j"
+resize_pane_up = "prefix+alt+k"
+resize_pane_right = "prefix+alt+l"
+# prefix+? の一覧から隠す行(表示される説明かキー名と完全一致)。/ 検索では出る
+help_hidden = [
+  "prefix モード",
+  "通知元へ移動",
+  "ペインを順に移動",
+  "workspace を開く",
+  "番号で workspace へ切り替え",
+  "worktree を作成",
+  "worktree を開く",
+  "worktree のチェックアウトを削除",
+  "workspace 名を変更",
+  "前の workspace",
+  "次の workspace",
+  "agent 1-9 へ移動",
+  "タブ名を変更",
+  "タブを左へ移動",
+  "タブを右へ移動",
+  "タブ 1-9 へ切り替え",
+  "ペイン名を変更",
+  "次のペインへ",
+  "前のペインへ",
+  "直前のペインへ",
+  "alt+j",
+  "alt+k",
+  "alt+d",
+  "alt+u",
+  "alt+h",
+  "alt+l",
+]
 
 # herdr plugin install choplin/herdr-quickselect --ref 5e14c0097345adfed51153ec8ab6f3fd85421638
 [[keys.command]]
 key = "ctrl+shift+space"
 type = "plugin_action"
 command = "choplin.quickselect.copy"
-description = "ペインに表示されている候補をコピーする"
+description = "ペインの候補をコピー"
 
 [[keys.command]]
 key = "cmd+t"
 type = "shell"
-description = "現在のworkspaceにタブを作成する"
+description = "現在の workspace にタブを作成"
 command = '"$HERDR_BIN_PATH" tab create --workspace "$HERDR_ACTIVE_WORKSPACE_ID" --focus'
-
-[[keys.command]]
-key = "cmd+j"
-type = "shell"
-description = "作業ペインとタスク一覧タブを切り替える"
-command = "task-board toggle"
 
 [[keys.command]]
 key = "prefix+alt+r"
 type = "shell"
+description = "ペインを左右で入れ替える"
 command = "herdr pane swap --direction right --current | jq -e '.result.swap.changed' >/dev/null || herdr pane swap --direction left --current"
 
 [[keys.command]]
 key = "prefix+i"
 type = "shell"
-description = "現在のシェルペインの右にnvimを開く（左ペインのcwdを継承・フォーカスは元のシェルに戻す）"
+description = "右に nvim を開く"
 command = '''
 CWD=$(herdr pane get "$HERDR_ACTIVE_PANE_ID" | jq -r '.result.pane.cwd // .result.pane.foreground_cwd // empty')
 if [ -n "$CWD" ]; then
@@ -111,28 +142,10 @@ herdr pane focus --direction left
 '''
 
 [[keys.command]]
-key = "prefix+shift+l"
-type = "popup"
-command = "task-board worklog"
-description = "DAILY で worklog の計測先を確認して切り替える"
-width = "72%"
-height = "72%"
-
-[[keys.command]]
 key = "prefix+g"
 type = "popup"
 command = "lazygit"
-description = "lazygitをpopupで開く（oで同spaceのnvimに開く）"
-width = "90%"
-height = "90%"
-
-[[keys.command]]
-key = "prefix+d"
-type = "popup"
-# dotfilesとcontainerregistry-deployでは移設projectを直接開く。他所は選択画面のまま
-# （board内の p でいつでも切り替えられる）。cwdはherdrがpopupへenvで渡す。
-command = 'case "$HERDR_ACTIVE_PANE_CWD" in */containerregistry-deploy*|*/.config*) exec gh-board --owner cycloud-io 30 ;; *) exec gh-board --owner cycloud-io ;; esac'
-description = "gh-boardをpopupで開く（GitHub Projects v2）"
+description = "lazygit を開く"
 width = "90%"
 height = "90%"
 
@@ -141,32 +154,38 @@ height = "90%"
 [[keys.command]]
 key = "alt+j"
 type = "shell"
+description = "Codex / Cursor を1行下へスクロール"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+j'
 
 [[keys.command]]
 key = "alt+k"
 type = "shell"
+description = "Codex / Cursor を1行上へスクロール"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+k'
 
 [[keys.command]]
 key = "alt+d"
 type = "shell"
+description = "Codex / Cursor をページ下へスクロール"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+d'
 
 [[keys.command]]
 key = "alt+u"
 type = "shell"
+description = "Codex / Cursor をページ上へスクロール"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+u'
 
 # Claude Codeの横にはみ出した表をAlt+H/Lで左右に動かす。それ以外は元のAlt+キーを送る
 [[keys.command]]
 key = "alt+h"
 type = "shell"
+description = "Claude の表を左へ動かす"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+h'
 
 [[keys.command]]
 key = "alt+l"
 type = "shell"
+description = "Claude の表を右へ動かす"
 command = '"$HOME/.local/bin/herdr-codex-scroll" alt+l'
 
 [experimental]

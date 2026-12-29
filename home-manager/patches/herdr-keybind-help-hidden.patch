@@ -1,0 +1,491 @@
+diff --git a/src/config/keybinds.rs b/src/config/keybinds.rs
+index 121294af..02133ae7 100644
+--- a/src/config/keybinds.rs
++++ b/src/config/keybinds.rs
+@@ -307,6 +307,7 @@ pub struct NavigateKeybinds {
+ pub struct Keybinds {
+     pub navigate: NavigateKeybinds,
+     pub help: ActionKeybinds,
++    pub help_hidden: Vec<String>,
+     pub settings: ActionKeybinds,
+     pub new_workspace: ActionKeybinds,
+     pub new_worktree: ActionKeybinds,
+@@ -528,6 +529,7 @@ impl Config {
+             resize_pane_right: empty_action!(),
+             toggle_sidebar: empty_action!(),
+             custom_commands: Vec::new(),
++            help_hidden: self.keys.help_hidden.clone(),
+         };
+ 
+         macro_rules! field_source {
+diff --git a/src/config/model.rs b/src/config/model.rs
+index e15ec460..ec7d9904 100644
+--- a/src/config/model.rs
++++ b/src/config/model.rs
+@@ -341,6 +341,9 @@ pub struct LoadedConfig {
+ pub struct KeysConfig {
+     /// Prefix key to enter prefix mode (e.g. "ctrl+b", "f12", "esc").
+     pub prefix: String,
++    /// Rows hidden from keybinding help, matched against the shown description or key.
++    /// Searching with `/` still finds them. Empty by default.
++    pub help_hidden: Vec<String>,
+     /// Open keybinding help. Default: "prefix+?"
+     pub help: BindingConfig,
+     /// Open settings. Default: "prefix+s"
+@@ -476,6 +479,8 @@ pub(crate) struct KeysConfigOverlay {
+     #[serde(skip_serializing_if = "Option::is_none")]
+     help: Option<BindingConfig>,
+     #[serde(skip_serializing_if = "Option::is_none")]
++    help_hidden: Option<Vec<String>>,
++    #[serde(skip_serializing_if = "Option::is_none")]
+     settings: Option<BindingConfig>,
+     #[serde(skip_serializing_if = "Option::is_none")]
+     new_workspace: Option<BindingConfig>,
+@@ -615,6 +620,7 @@ impl<'de> Deserialize<'de> for KeysConfig {
+ 
+         apply_field!(prefix);
+         apply_field!(help);
++        apply_field!(help_hidden);
+         apply_field!(settings);
+         apply_field!(new_workspace);
+         apply_field!(new_worktree);
+@@ -720,6 +726,7 @@ impl KeysConfig {
+ 
+         profile.prefix = Some(self.prefix.clone());
+         copy_effective_action_field!(help, keybinds.help);
++        copy_user_field!(help_hidden);
+         copy_effective_action_field!(settings, keybinds.settings);
+         copy_effective_action_field!(new_workspace, keybinds.new_workspace);
+         copy_effective_action_field!(new_worktree, keybinds.new_worktree);
+@@ -1039,6 +1046,7 @@ impl Default for KeysConfig {
+         Self {
+             prefix: "ctrl+b".into(),
+             help: BindingConfig::one("prefix+?"),
++            help_hidden: Vec::new(),
+             settings: BindingConfig::one("prefix+s"),
+             new_workspace: BindingConfig::one("prefix+shift+n"),
+             new_worktree: BindingConfig::one("prefix+shift+g"),
+diff --git a/src/ui.rs b/src/ui.rs
+index 5a36101f..e1a1fcb2 100644
+--- a/src/ui.rs
++++ b/src/ui.rs
+@@ -1454,47 +1454,47 @@ mod tests {
+ 
+         let workspace_tab = groups
+             .iter()
+-            .find(|(name, _)| *name == "workspaces / tabs")
++            .find(|(name, _)| *name == "workspace / タブ")
+             .expect("workspace tab group")
+             .1
+             .clone();
+         let panes = groups
+             .iter()
+-            .find(|(name, _)| *name == "panes")
++            .find(|(name, _)| *name == "ペイン")
+             .expect("panes group")
+             .1
+             .clone();
+ 
+         assert!(workspace_tab
+             .iter()
+-            .any(|(key, label)| key == "unset" && label.as_ref() == "previous workspace"));
++            .any(|(key, label)| key == "unset" && label.as_ref() == "前の workspace"));
+         assert!(workspace_tab
+             .iter()
+-            .any(|(key, label)| key == "unset" && label.as_ref() == "next workspace"));
++            .any(|(key, label)| key == "unset" && label.as_ref() == "次の workspace"));
+         assert!(workspace_tab
+             .iter()
+-            .any(|(key, label)| key == "unset" && label.as_ref() == "previous agent"));
++            .any(|(key, label)| key == "unset" && label.as_ref() == "前の agent"));
+         assert!(workspace_tab
+             .iter()
+-            .any(|(key, label)| key == "unset" && label.as_ref() == "next agent"));
++            .any(|(key, label)| key == "unset" && label.as_ref() == "次の agent"));
+         assert!(workspace_tab
+             .iter()
+-            .any(|(key, label)| key == "unset" && label.as_ref() == "focus agent 1-9"));
++            .any(|(key, label)| key == "unset" && label.as_ref() == "agent 1-9 へ移動"));
+         assert!(workspace_tab
+             .iter()
+-            .any(|(key, label)| key == "unset" && label.as_ref() == "switch workspace 1-9"));
++            .any(|(key, label)| key == "unset" && label.as_ref() == "workspace 1-9 へ切り替え"));
+         assert!(panes
+             .iter()
+-            .any(|(key, label)| key == "prefix+h" && label.as_ref() == "focus pane left"));
++            .any(|(key, label)| key == "prefix+h" && label.as_ref() == "左のペインへ"));
+         assert!(panes
+             .iter()
+-            .any(|(key, label)| key == "prefix+j" && label.as_ref() == "focus pane down"));
++            .any(|(key, label)| key == "prefix+j" && label.as_ref() == "下のペインへ"));
+         assert!(panes
+             .iter()
+-            .any(|(key, label)| key == "prefix+k" && label.as_ref() == "focus pane up"));
++            .any(|(key, label)| key == "prefix+k" && label.as_ref() == "上のペインへ"));
+         assert!(panes
+             .iter()
+-            .any(|(key, label)| key == "prefix+l" && label.as_ref() == "focus pane right"));
++            .any(|(key, label)| key == "prefix+l" && label.as_ref() == "右のペインへ"));
+     }
+ 
+     #[test]
+@@ -1524,7 +1524,7 @@ mod tests {
+         let groups = keybind_help_groups(&app);
+         let custom = groups
+             .iter()
+-            .find(|(name, _)| *name == "custom")
++            .find(|(name, _)| *name == "カスタム")
+             .expect("custom group")
+             .1
+             .clone();
+@@ -1533,7 +1533,7 @@ mod tests {
+             .any(|(key, label)| key == "prefix+alt+g" && label.as_ref() == "open lazygit"));
+         assert!(custom
+             .iter()
+-            .any(|(key, label)| key == "prefix+alt+h" && label.as_ref() == "custom command"));
++            .any(|(key, label)| key == "prefix+alt+h" && label.as_ref() == "カスタムコマンド"));
+ 
+         let rendered_help = keybind_help_lines(&app)
+             .into_iter()
+@@ -1542,7 +1542,7 @@ mod tests {
+             .collect::<Vec<_>>()
+             .join("");
+         assert!(rendered_help.contains("open lazygit"));
+-        assert!(rendered_help.contains("custom command"));
++        assert!(rendered_help.contains("カスタムコマンド"));
+     }
+ 
+     #[test]
+@@ -1561,18 +1561,18 @@ switch_workspace = "ctrl+1..9"
+ 
+         let workspace_tab = keybind_help_groups(&app)
+             .into_iter()
+-            .find(|(name, _)| *name == "workspaces / tabs")
++            .find(|(name, _)| *name == "workspace / タブ")
+             .expect("workspace tab group")
+             .1;
+ 
+         let switch_tab_key = workspace_tab
+             .iter()
+-            .find(|(_, label)| label.as_ref() == "switch tab 1-9")
++            .find(|(_, label)| label.as_ref() == "タブ 1-9 へ切り替え")
+             .map(|(key, _)| key.as_str())
+             .expect("switch tab help entry");
+         let switch_workspace_key = workspace_tab
+             .iter()
+-            .find(|(_, label)| label.as_ref() == "switch workspace 1-9")
++            .find(|(_, label)| label.as_ref() == "workspace 1-9 へ切り替え")
+             .map(|(key, _)| key.as_str())
+             .expect("switch workspace help entry");
+ 
+diff --git a/src/ui/keybind_help.rs b/src/ui/keybind_help.rs
+index f618bf51..2948c505 100644
+--- a/src/ui/keybind_help.rs
++++ b/src/ui/keybind_help.rs
+@@ -7,6 +7,7 @@ use ratatui::{
+     widgets::{Paragraph, Wrap},
+     Frame,
+ };
++use unicode_width::UnicodeWidthStr;
+ 
+ use super::release_notes::release_notes_close_button_rect;
+ use super::scrollbar::{release_notes_scrollbar_rect, render_scrollbar};
+@@ -64,34 +65,31 @@ pub(super) fn keybind_help_groups(app: &AppState) -> Vec<HelpGroup> {
+     let mut groups = Vec::new();
+ 
+     groups.push((
+-        "global",
++        "全体",
+         vec![
+             help_entry(
+                 crate::config::format_key_combo((app.prefix_code, app.prefix_mods)),
+-                "prefix mode",
+-            ),
+-            help_entry(keybind_label(&kb.help), "keybinds"),
+-            help_entry(keybind_label(&kb.settings), "settings"),
+-            help_entry(keybind_label(&kb.detach), "detach"),
+-            help_entry(keybind_label(&kb.reload_config), "reload config"),
+-            help_entry(
+-                keybind_label(&kb.open_notification_target),
+-                "open notification target",
++                "prefix モード",
+             ),
++            help_entry(keybind_label(&kb.help), "キー一覧"),
++            help_entry(keybind_label(&kb.settings), "設定"),
++            help_entry(keybind_label(&kb.detach), "デタッチ"),
++            help_entry(keybind_label(&kb.reload_config), "設定の再読み込み"),
++            help_entry(keybind_label(&kb.open_notification_target), "通知元へ移動"),
+         ],
+     ));
+ 
+     groups.push((
+-        "navigation",
++        "ナビゲーション",
+         vec![
+-            help_entry("esc", "back"),
++            help_entry("esc", "戻る"),
+             help_entry(
+                 format!(
+                     "{} / {}",
+                     keybind_label(&kb.navigate.workspace_up),
+                     keybind_label(&kb.navigate.workspace_down)
+                 ),
+-                "workspace list",
++                "workspace 一覧の移動",
+             ),
+             help_entry(
+                 format!(
+@@ -101,74 +99,83 @@ pub(super) fn keybind_help_groups(app: &AppState) -> Vec<HelpGroup> {
+                     keybind_label(&kb.navigate.pane_up),
+                     keybind_label(&kb.navigate.pane_right)
+                 ),
+-                "move focus",
++                "フォーカス移動",
+             ),
+-            help_entry("tab / shift+tab", "cycle pane"),
+-            help_entry("enter", "open workspace"),
+-            help_entry("1..9", "switch workspace"),
++            help_entry("tab / shift+tab", "ペインを順に移動"),
++            help_entry("enter", "workspace を開く"),
++            help_entry("1..9", "番号で workspace へ切り替え"),
+         ],
+     ));
+ 
+     let workspace_tab = vec![
+-        help_entry(keybind_label(&kb.workspace_picker), "workspace navigation"),
+-        help_entry(keybind_label(&kb.goto), "session navigator"),
+-        help_entry(keybind_label(&kb.new_workspace), "new workspace"),
+-        help_entry(keybind_label(&kb.new_worktree), "new worktree"),
+-        help_entry(keybind_label(&kb.open_worktree), "open worktree"),
++        help_entry(
++            keybind_label(&kb.workspace_picker),
++            "workspace ナビゲーション",
++        ),
++        help_entry(keybind_label(&kb.goto), "セッションナビゲーター"),
++        help_entry(keybind_label(&kb.new_workspace), "workspace を作成"),
++        help_entry(keybind_label(&kb.new_worktree), "worktree を作成"),
++        help_entry(keybind_label(&kb.open_worktree), "worktree を開く"),
+         help_entry(
+             keybind_label(&kb.remove_worktree),
+-            "delete worktree checkout",
++            "worktree のチェックアウトを削除",
+         ),
+-        help_entry(keybind_label(&kb.rename_workspace), "rename workspace"),
+-        help_entry(keybind_label(&kb.close_workspace), "close workspace"),
+-        help_entry(keybind_label(&kb.previous_workspace), "previous workspace"),
+-        help_entry(keybind_label(&kb.next_workspace), "next workspace"),
+-        help_entry(indexed_label(&kb.switch_workspace), "switch workspace 1-9"),
+-        help_entry(keybind_label(&kb.previous_agent), "previous agent"),
+-        help_entry(keybind_label(&kb.next_agent), "next agent"),
+-        help_entry(indexed_label(&kb.focus_agent), "focus agent 1-9"),
+-        help_entry(keybind_label(&kb.new_tab), "new tab"),
+-        help_entry(keybind_label(&kb.rename_tab), "rename tab"),
+-        help_entry(keybind_label(&kb.previous_tab), "previous tab"),
+-        help_entry(keybind_label(&kb.next_tab), "next tab"),
+-        help_entry(keybind_label(&kb.move_tab_previous), "move tab left"),
+-        help_entry(keybind_label(&kb.move_tab_next), "move tab right"),
+-        help_entry(indexed_label(&kb.switch_tab), "switch tab 1-9"),
+-        help_entry(keybind_label(&kb.close_tab), "close tab"),
++        help_entry(keybind_label(&kb.rename_workspace), "workspace 名を変更"),
++        help_entry(keybind_label(&kb.close_workspace), "workspace を閉じる"),
++        help_entry(keybind_label(&kb.previous_workspace), "前の workspace"),
++        help_entry(keybind_label(&kb.next_workspace), "次の workspace"),
++        help_entry(
++            indexed_label(&kb.switch_workspace),
++            "workspace 1-9 へ切り替え",
++        ),
++        help_entry(keybind_label(&kb.previous_agent), "前の agent"),
++        help_entry(keybind_label(&kb.next_agent), "次の agent"),
++        help_entry(indexed_label(&kb.focus_agent), "agent 1-9 へ移動"),
++        help_entry(keybind_label(&kb.new_tab), "タブを作成"),
++        help_entry(keybind_label(&kb.rename_tab), "タブ名を変更"),
++        help_entry(keybind_label(&kb.previous_tab), "前のタブ"),
++        help_entry(keybind_label(&kb.next_tab), "次のタブ"),
++        help_entry(keybind_label(&kb.move_tab_previous), "タブを左へ移動"),
++        help_entry(keybind_label(&kb.move_tab_next), "タブを右へ移動"),
++        help_entry(indexed_label(&kb.switch_tab), "タブ 1-9 へ切り替え"),
++        help_entry(keybind_label(&kb.close_tab), "タブを閉じる"),
+     ];
+-    groups.push(("workspaces / tabs", workspace_tab));
++    groups.push(("workspace / タブ", workspace_tab));
+ 
+     let panes = vec![
+-        help_entry(keybind_label(&kb.split_vertical), "split vertical"),
+-        help_entry(keybind_label(&kb.split_horizontal), "split horizontal"),
+-        help_entry(keybind_label(&kb.close_pane), "close pane"),
+-        help_entry(keybind_label(&kb.rename_pane), "rename pane"),
+-        help_entry(keybind_label(&kb.edit_scrollback), "edit scrollback"),
+-        help_entry(keybind_label(&kb.copy_mode), "copy mode"),
+-        help_entry(keybind_label(&kb.cycle_pane_tasks), "cycle pane tasks"),
+-        help_entry(keybind_label(&kb.zoom), "zoom pane"),
+-        help_entry(keybind_label(&kb.resize_mode), "resize mode"),
+-        help_entry(keybind_label(&kb.resize_pane_left), "resize pane left"),
+-        help_entry(keybind_label(&kb.resize_pane_down), "resize pane down"),
+-        help_entry(keybind_label(&kb.resize_pane_up), "resize pane up"),
+-        help_entry(keybind_label(&kb.resize_pane_right), "resize pane right"),
+-        help_entry(keybind_label(&kb.toggle_sidebar), "toggle sidebar"),
+-        help_entry(keybind_label(&kb.focus_pane_left), "focus pane left"),
+-        help_entry(keybind_label(&kb.focus_pane_down), "focus pane down"),
+-        help_entry(keybind_label(&kb.focus_pane_up), "focus pane up"),
+-        help_entry(keybind_label(&kb.focus_pane_right), "focus pane right"),
+-        help_entry(keybind_label(&kb.cycle_pane_next), "cycle pane next"),
++        help_entry(keybind_label(&kb.split_vertical), "左右に分割"),
++        help_entry(keybind_label(&kb.split_horizontal), "上下に分割"),
++        help_entry(keybind_label(&kb.close_pane), "ペインを閉じる"),
++        help_entry(keybind_label(&kb.rename_pane), "ペイン名を変更"),
++        help_entry(
++            keybind_label(&kb.edit_scrollback),
++            "scrollback をエディタで開く",
++        ),
++        help_entry(keybind_label(&kb.copy_mode), "コピーモード"),
+         help_entry(
+-            keybind_label(&kb.cycle_pane_previous),
+-            "cycle pane previous",
++            keybind_label(&kb.cycle_pane_tasks),
++            "タスク一覧の表示切り替え",
+         ),
+-        help_entry(keybind_label(&kb.last_pane), "last pane"),
++        help_entry(keybind_label(&kb.zoom), "ペインを zoom"),
++        help_entry(keybind_label(&kb.resize_mode), "resize モード"),
++        help_entry(keybind_label(&kb.resize_pane_left), "ペインを左へ広げる"),
++        help_entry(keybind_label(&kb.resize_pane_down), "ペインを下へ広げる"),
++        help_entry(keybind_label(&kb.resize_pane_up), "ペインを上へ広げる"),
++        help_entry(keybind_label(&kb.resize_pane_right), "ペインを右へ広げる"),
++        help_entry(keybind_label(&kb.toggle_sidebar), "sidebar の開閉"),
++        help_entry(keybind_label(&kb.focus_pane_left), "左のペインへ"),
++        help_entry(keybind_label(&kb.focus_pane_down), "下のペインへ"),
++        help_entry(keybind_label(&kb.focus_pane_up), "上のペインへ"),
++        help_entry(keybind_label(&kb.focus_pane_right), "右のペインへ"),
++        help_entry(keybind_label(&kb.cycle_pane_next), "次のペインへ"),
++        help_entry(keybind_label(&kb.cycle_pane_previous), "前のペインへ"),
++        help_entry(keybind_label(&kb.last_pane), "直前のペインへ"),
+     ];
+-    groups.push(("panes", panes));
++    groups.push(("ペイン", panes));
+ 
+     if !kb.custom_commands.is_empty() {
+         groups.push((
+-            "custom",
++            "カスタム",
+             kb.custom_commands
+                 .iter()
+                 .map(|binding| {
+@@ -178,7 +185,7 @@ pub(super) fn keybind_help_groups(app: &AppState) -> Vec<HelpGroup> {
+                             .description
+                             .clone()
+                             .map(Cow::Owned)
+-                            .unwrap_or(Cow::Borrowed("custom command")),
++                            .unwrap_or(Cow::Borrowed("カスタムコマンド")),
+                     )
+                 })
+                 .collect(),
+@@ -188,9 +195,28 @@ pub(super) fn keybind_help_groups(app: &AppState) -> Vec<HelpGroup> {
+     groups
+ }
+ 
+-fn filter_keybind_help_groups(groups: Vec<HelpGroup>, query: &str) -> Vec<HelpGroup> {
++fn hide_keybind_help_entries(groups: Vec<HelpGroup>, hidden: &[String]) -> Vec<HelpGroup> {
++    groups
++        .into_iter()
++        .filter_map(|(group, mut entries)| {
++            entries.retain(|(key, label)| {
++                !hidden
++                    .iter()
++                    .any(|item| item == key || item.as_str() == label.as_ref())
++            });
++            (!entries.is_empty()).then_some((group, entries))
++        })
++        .collect()
++}
++
++/// An empty query shows the configured subset; a search reaches every row.
++fn filter_keybind_help_groups(
++    groups: Vec<HelpGroup>,
++    query: &str,
++    hidden: &[String],
++) -> Vec<HelpGroup> {
+     if query.is_empty() {
+-        return groups;
++        return hide_keybind_help_entries(groups, hidden);
+     }
+ 
+     let query = query.to_lowercase();
+@@ -217,7 +243,11 @@ pub(crate) fn keybind_help_lines(app: &AppState) -> Vec<(usize, Line<'static>)>
+         .add_modifier(Modifier::BOLD);
+     let label_style = Style::default().fg(app.palette.text);
+ 
+-    let groups = filter_keybind_help_groups(keybind_help_groups(app), &app.keybind_help.query);
++    let groups = filter_keybind_help_groups(
++        keybind_help_groups(app),
++        &app.keybind_help.query,
++        &app.keybinds.help_hidden,
++    );
+     let key_width = groups
+         .iter()
+         .flat_map(|(_, entries)| entries.iter().map(|(key, _)| key.chars().count()))
+@@ -239,12 +269,12 @@ pub(crate) fn keybind_help_lines(app: &AppState) -> Vec<(usize, Line<'static>)>
+ 
+     for (group, entries) in groups {
+         lines.push((
+-            group.len() + 1,
++            group.width() + 1,
+             Line::from(vec![Span::styled(format!(" {group}"), heading_style)]),
+         ));
+         for (key, label) in entries {
+             let padded_key = format!(" {:<width$} ", key, width = key_width);
+-            let width = padded_key.chars().count() + label.chars().count();
++            let width = padded_key.chars().count() + label.width();
+             lines.push((
+                 width,
+                 Line::from(vec![
+@@ -405,7 +435,7 @@ mod tests {
+ 
+     #[test]
+     fn keybind_help_filter_matches_labels_case_insensitively() {
+-        let filtered = filter_keybind_help_groups(groups(), "WoRk");
++        let filtered = filter_keybind_help_groups(groups(), "WoRk", &[]);
+ 
+         assert_eq!(filtered.len(), 1);
+         assert_eq!(filtered[0].0, "workspaces / tabs");
+@@ -415,13 +445,39 @@ mod tests {
+ 
+     #[test]
+     fn keybind_help_filter_matches_shortcuts_without_matching_group_headings() {
+-        let filtered = filter_keybind_help_groups(groups(), "x");
++        let filtered = filter_keybind_help_groups(groups(), "x", &[]);
+ 
+         assert_eq!(filtered.len(), 1);
+         assert_eq!(filtered[0].0, "panes");
+         assert_eq!(filtered[0].1.len(), 1);
+         assert_eq!(filtered[0].1[0].1, "close pane");
+ 
+-        assert!(filter_keybind_help_groups(groups(), "panes").is_empty());
++        assert!(filter_keybind_help_groups(groups(), "panes", &[]).is_empty());
++    }
++
++    #[test]
++    fn keybind_help_hides_rows_by_label_or_key_and_drops_empty_groups() {
++        let hidden = vec!["new tab".to_string(), "v".to_string(), "x".to_string()];
++        let shown = filter_keybind_help_groups(groups(), "", &hidden);
++
++        assert_eq!(shown.len(), 1);
++        assert_eq!(shown[0].1.len(), 1);
++        assert_eq!(shown[0].1[0].1, "workspace navigation");
++    }
++
++    #[test]
++    fn keybind_help_search_reaches_hidden_rows() {
++        let hidden = vec!["new tab".to_string()];
++        let found = filter_keybind_help_groups(groups(), "new tab", &hidden);
++
++        assert_eq!(found[0].1[0].1, "new tab");
++    }
++
++    #[test]
++    fn keybind_help_hidden_is_read_from_config() {
++        let config: crate::config::Config =
++            toml::from_str("[keys]\nhelp_hidden = [\"new tab\"]\n").expect("config parses");
++
++        assert_eq!(config.keybinds().help_hidden, vec!["new tab".to_string()]);
+     }
+ }
