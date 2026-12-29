@@ -25,6 +25,9 @@ cd claude/hooks && go test ./... && go build -o . ./...
 # herdr 用スクロール制御 CLI（~/.local/bin/herdr-codex-scroll）
 cd scripts && go test ./cmd/herdr-codex-scroll && go build -o ~/.local/bin/herdr-codex-scroll ./cmd/herdr-codex-scroll
 
+# Herdr のペイン入れ替え CLI（~/.local/bin/herdr-pane-pick、prefix+alt+s）
+cd scripts && go build -o ~/.local/bin/herdr-pane-pick ./cmd/herdr-pane-pick
+
 # wrapup 用セッション発言取得 CLI（~/.local/bin/wrapup-recall）
 cd scripts && go build -o ~/.local/bin/wrapup-recall ./cmd/wrapup-recall
 

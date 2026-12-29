@@ -172,3 +172,12 @@ command = '"$HOME/.local/bin/herdr-codex-scroll" alt+l'
 [experimental]
 # mdrollの大見出しはherdrペインではDECDHLでなく画像ラスタライズ経路になる。
 kitty_graphics = true
+
+# フォーカス中のペインを、同じ workspace の別のペインと入れ替える
+[[keys.command]]
+key = "prefix+alt+s"
+type = "popup"
+description = "ペインの入れ替え先を選ぶ"
+command = '"$HOME/.local/bin/herdr-pane-pick"'
+width = "50%"
+height = "30%"
