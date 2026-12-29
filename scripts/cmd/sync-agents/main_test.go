@@ -37,8 +37,8 @@ func setupFixture(t *testing.T) (repo, home, codexHome string) {
 	mustWrite(filepath.Join(repo, "agents", "skills", "beta", "SKILL.md"), "---\nname: beta\n---\n")
 	// Unmanaged external skill that must stay untouched.
 	mustWrite(filepath.Join(repo, "agents", "skills", "external-only", "SKILL.md"), "---\nname: external-only\n---\n")
-	mustWrite(filepath.Join(repo, "claude", "CLAUDE.md"), "@AGENTS.md\n")
-	mustWrite(filepath.Join(repo, "codex", "AGENTS.md"), "Read claude-rules.md\n")
+	mustWrite(filepath.Join(repo, "claude", "CLAUDE.md"), "@~/.config/agents/AGENTS.md\n")
+	mustWrite(filepath.Join(repo, "codex", "AGENTS.md"), "Read ~/.config/agents/AGENTS.md\n")
 	mustWrite(filepath.Join(repo, ".cursor", "rules", "personal-agent.mdc"), "Read ~/.config/agents/AGENTS.md\n")
 	mustMkdir(filepath.Join(home, ".cursor", "skills", "agmsg"))
 	mustWrite(filepath.Join(home, ".cursor", "skills", "agmsg", "SKILL.md"), "cursor agmsg\n")

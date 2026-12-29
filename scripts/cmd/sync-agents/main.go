@@ -159,8 +159,6 @@ func run(stdout, stderr io.Writer, opts options) error {
 		link   string
 		target string
 	}{
-		{filepath.Join(opts.repo, "claude", "AGENTS.md"), "../" + m.AgentsMD},
-		{filepath.Join(opts.repo, "codex", "claude-rules.md"), "../" + m.AgentsMD},
 		{filepath.Join(opts.repo, "codex", "skills"), "../claude/skills"},
 	}
 	for _, skill := range m.Skills {
@@ -196,8 +194,8 @@ func run(stdout, stderr io.Writer, opts options) error {
 		path   string
 		marker string
 	}{
-		{filepath.Join(opts.repo, "claude", "CLAUDE.md"), "@AGENTS.md"},
-		{filepath.Join(opts.repo, "codex", "AGENTS.md"), "claude-rules.md"},
+		{filepath.Join(opts.repo, "claude", "CLAUDE.md"), "agents/AGENTS.md"},
+		{filepath.Join(opts.repo, "codex", "AGENTS.md"), "agents/AGENTS.md"},
 		{filepath.Join(opts.repo, ".cursor", "rules", "personal-agent.mdc"), "agents/AGENTS.md"},
 	}
 	for _, mk := range markers {

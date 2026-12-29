@@ -5,7 +5,7 @@ paths:
 
 # Neovim 設定規約
 
-Neovim 0.12 の `vim.pack` によるモジュラー構成。プラグイン一覧と読み込み順は `nvim/lua/config/pack.lua` に集約し、1 プラグイン = 1 ファイル（`nvim/lua/plugins/<name>.lua`、spec を返さない副作用モジュール）で管理する。詳細な運用手順と落とし穴は `nvim/CLAUDE.md` を参照。
+Neovim 0.12 の `vim.pack` によるモジュラー構成。プラグイン一覧と読み込み順は `nvim/lua/config/pack.lua` に集約し、1 プラグイン = 1 ファイル（`nvim/lua/plugins/<name>.lua`、spec を返さない副作用モジュール）で管理する。詳細な運用手順と落とし穴は `nvim/AGENTS.md` を参照。
 
 ## 追加時の作法
 

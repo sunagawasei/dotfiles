@@ -1,6 +1,6 @@
 # Claude Code 固有の手順
 
-@AGENTS.md
+@~/.config/agents/AGENTS.md
 
 選択用ツールには `AskUserQuestion` を使う。以下の委譲フローは Claude Code 専用。
 

@@ -15,7 +15,7 @@ description: dotfiles 設定変更の標準ワークフロー（編集・検証�
 - **Rift の余白**を試すときは、`rift-cli execute config get` で元の値を控え、同じサブコマンドの `get` を `set-inner-gaps <横> <縦>` と `set-outer-gaps <上> <左> <下> <右>` に替えて一時変更する。枠は `borders width=<太さ>` で試せる。
   - 変更直後は配置の途中で窓が重なって見えることがある。`rift-cli query windows` の `frame` が安定してから、隣接する窓の端の座標差で余白を測る。
   - 採用した枠の太さは `home-manager/tools/jankyborders.nix` の起動時と `home-manager/tools/rift.nix` のレイアウト切り替え時の両方に反映する。
-- **Neovim**: `:checkhealth`、`:ConformInfo`、`:messages` でエラーがないか確認。プラグインの build hook が止まった場合は `:PackBuild` を実行（詳細は `nvim/CLAUDE.md`）。
+- **Neovim**: `:checkhealth`、`:ConformInfo`、`:messages` でエラーがないか確認。プラグインの build hook が止まった場合は `:PackBuild` を実行（詳細は `nvim/AGENTS.md`）。
 - **カラーシステム（色参照ファイルの行数変更を含む）**: `.claude/skills/color-validation/SKILL.md` の生成・検証コマンドを通す。
 - **Zsh / Nix（`home-manager/`・`nix-darwin/`）**: 新規ファイルは先に `git add` し、`darwin-rebuild build --flake ~/.config` で事前検証する。反映前に `nix store diff-closures /run/current-system ./result` で、現在のシステムと比べて一緒に適用されるパッケージ更新を確認する。反映には `darwin-apply` を使う。
 - **Raycast 拡張**: `cd raycast/extensions/<name> && npm run lint && npm run build`。
@@ -29,7 +29,7 @@ cd scripts && go run ./cmd/verify-claude-hooks
 
 ## 2. コミットとプッシュ
 
-`CLAUDE.md` の Git 運用に従い、自分で diff をレビューしたうえで自分が変更したファイルだけを pathspec 指定でコミットし、そのまま push まで行う（無関係な既存の未 commit 変更は含めず、`git add .` は使わない）。
+`AGENTS.md` の Git 運用に従い、自分で diff をレビューしたうえで自分が変更したファイルだけを pathspec 指定でコミットし、そのまま push まで行う（無関係な既存の未 commit 変更は含めず、`git add .` は使わない）。
 
 - コミットはメインセッションが直接実行する（専用サブエージェントは使わない）。
 - 形式: Conventional Commits `<type>(<scope>): <subject>`

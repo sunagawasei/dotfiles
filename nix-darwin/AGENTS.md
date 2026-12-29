@@ -9,7 +9,7 @@
 
 ## パッケージの配置基準
 
-- Nix パッケージ（一般ツール・言語） → `../home-manager/`（詳細は `../home-manager/CLAUDE.md`）
+- Nix パッケージ（一般ツール・言語） → `../home-manager/`（詳細は `../home-manager/AGENTS.md`）
 - GUI アプリ → `homebrew.nix` の `casks`
 - nixpkgs にない CLI → `homebrew.nix` の `brews`
 

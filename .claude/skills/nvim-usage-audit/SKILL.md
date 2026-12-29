@@ -57,4 +57,4 @@ DUMP_OUT=/tmp/audit.json TRACKER=~/.local/share/nvim/usage-tracker.json \
 ## 関連
 
 - 経緯と残課題: メモリ `project_nvim_usage_tracker.md`
-- `vim.pack` の運用と罠: `nvim/CLAUDE.md`
+- `vim.pack` の運用と罠: `nvim/AGENTS.md`

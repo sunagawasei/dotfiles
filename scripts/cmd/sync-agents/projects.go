@@ -149,26 +149,51 @@ func syncProject(proj, personalRuleSrc string, checkOnly bool, summary *projectS
 		}
 	}
 
-	// 2. AGENTS.md <-> CLAUDE.md parity (only when exactly one exists).
+	// 2. Project instruction file consolidation:
+	// All 3 CLIs natively read AGENTS.md & CLAUDE.md (Claude via claude-md-and-agents-md,
+	// Codex via project_doc_fallback_filenames=["CLAUDE.md"], Cursor natively).
+	// - Personal projects: unify to AGENTS.md and remove redundant CLAUDE.md symlinks.
+	// - Team repos: keep tracked files untouched and remove redundant untracked cross-symlinks.
 	agentsMD := filepath.Join(proj, "AGENTS.md")
 	claudeMD := filepath.Join(proj, "CLAUDE.md")
-	hasAgents := pathExists(agentsMD)
-	hasClaude := pathExists(claudeMD)
-	if hasClaude && !hasAgents {
-		changed, issue := ensureProjectSymlink(proj, agentsMD, "CLAUDE.md", "/AGENTS.md", isGit, checkOnly)
-		if changed {
-			summary.LinksUpdated++
+	if personal {
+		if isRealFile(claudeMD) && (!pathExists(agentsMD) || isSymlinkTo(agentsMD, "CLAUDE.md")) {
+			if checkOnly {
+				summary.Issues = append(summary.Issues, fmt.Sprintf("%s: personal project still uses CLAUDE.md instead of AGENTS.md", proj))
+			} else {
+				if err := consolidateClaudeMDToAgentsMD(proj, claudeMD, agentsMD, isGit); err != nil {
+					summary.Issues = append(summary.Issues, fmt.Sprintf("%s: consolidate CLAUDE.md: %v", proj, err))
+				} else {
+					summary.LinksUpdated++
+				}
+			}
+		} else if isRealFile(agentsMD) && isSymlinkTo(claudeMD, "AGENTS.md") {
+			if checkOnly {
+				summary.Issues = append(summary.Issues, fmt.Sprintf("%s: redundant CLAUDE.md symlink to AGENTS.md", proj))
+			} else if err := os.Remove(claudeMD); err != nil {
+				summary.Issues = append(summary.Issues, fmt.Sprintf("%s: remove redundant CLAUDE.md: %v", proj, err))
+			} else {
+				summary.LinksUpdated++
+			}
 		}
-		if issue != "" {
-			summary.Issues = append(summary.Issues, issue)
-		}
-	} else if hasAgents && !hasClaude {
-		changed, issue := ensureProjectSymlink(proj, claudeMD, "AGENTS.md", "/CLAUDE.md", isGit, checkOnly)
-		if changed {
-			summary.LinksUpdated++
-		}
-		if issue != "" {
-			summary.Issues = append(summary.Issues, issue)
+	} else {
+		// Remove redundant untracked cross-symlinks previously created for parity.
+		for _, pair := range [][2]string{{agentsMD, "CLAUDE.md"}, {claudeMD, "AGENTS.md"}} {
+			link, target := pair[0], pair[1]
+			if !isSymlinkTo(link, target) {
+				continue
+			}
+			rel := filepath.Base(link)
+			if isGit && exec.Command("git", "-C", proj, "ls-files", "--error-unmatch", "--", rel).Run() == nil {
+				continue // tracked by team repo: leave untouched
+			}
+			if checkOnly {
+				summary.Issues = append(summary.Issues, fmt.Sprintf("%s: redundant untracked %s -> %s symlink", proj, rel, target))
+			} else if err := os.Remove(link); err != nil {
+				summary.Issues = append(summary.Issues, fmt.Sprintf("%s: remove redundant %s: %v", proj, rel, err))
+			} else {
+				summary.LinksUpdated++
+			}
 		}
 	}
 
@@ -372,6 +397,35 @@ func isPersonalProject(proj string, isGit bool) bool {
 func isRealDir(p string) bool {
 	fi, err := os.Lstat(p)
 	return err == nil && fi.IsDir() && fi.Mode()&os.ModeSymlink == 0
+}
+
+func isRealFile(p string) bool {
+	fi, err := os.Lstat(p)
+	return err == nil && fi.Mode().IsRegular()
+}
+
+func isSymlinkTo(p, wantTarget string) bool {
+	fi, err := os.Lstat(p)
+	if err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		return false
+	}
+	got, err := os.Readlink(p)
+	return err == nil && got == wantTarget
+}
+
+func consolidateClaudeMDToAgentsMD(proj, claudeMD, agentsMD string, isGit bool) error {
+	if isSymlinkTo(agentsMD, "CLAUDE.md") {
+		if err := os.Remove(agentsMD); err != nil {
+			return err
+		}
+	}
+	if isGit && exec.Command("git", "-C", proj, "ls-files", "--error-unmatch", "--", "CLAUDE.md").Run() == nil {
+		if out, err := exec.Command("git", "-C", proj, "mv", "CLAUDE.md", "AGENTS.md").CombinedOutput(); err != nil {
+			return fmt.Errorf("git mv CLAUDE.md AGENTS.md: %v (%s)", err, strings.TrimSpace(string(out)))
+		}
+		return nil
+	}
+	return os.Rename(claudeMD, agentsMD)
 }
 
 func pathExists(p string) bool {

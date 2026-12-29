@@ -14,11 +14,11 @@ wrapup で登録するときと agent-audit で見直すときは、まず対象
 
 ## 共通指示の配布
 
-3ツール共通の正本は `~/.config/agents/AGENTS.md`。Claude Code は `claude/AGENTS.md`（`../agents/AGENTS.md` への symlink）経由で `claude/CLAUDE.md` の `@AGENTS.md` から読み、Codex は `$CODEX_HOME/AGENTS.md` から `claude-rules.md`（`../agents/AGENTS.md` への symlink）経由で読む。Cursor Agent ではプロジェクトの `.cursor/rules/personal-agent.mdc` を使う。新しいリポジトリには自動で配布されない。
+3ツール共通の正本は `~/.config/agents/AGENTS.md`。Claude Code は `claude/CLAUDE.md` の `@~/.config/agents/AGENTS.md`、Codex は `$CODEX_HOME/AGENTS.md`、Cursor Agent は `.cursor/rules/personal-agent.mdc` から直接読む（中間 symlink は置かない）。
 
-dotfiles 自体は `AGENTS.md → CLAUDE.md` でプロジェクト規約を共有する。既存の別リポジトリでは、どちらか片方だけが通常ファイルなら不足する側を相対リンクにできる。両方が存在する場合はそれぞれの指示を残す。個人用 Cursor ルールのリンク先は `~/.config/.cursor/rules/personal-agent.mdc`。個人用リンクを追加する前に、Git で追跡されておらず既存ファイルと衝突しないことを確認し、各パスを先頭に `/` を付けて `.git/info/exclude` に登録する。追加後は `git check-ignore` と `git status` で確認する。解除時は自分で追加したリンクと除外行だけを外す。
+プロジェクト指示は Claude Code（`pluginConfigs["cc-plugin-agents-md@builtin"].options.instructionFiles = "claude-md-and-agents-md"`）・Codex（`project_doc_fallback_filenames = ["CLAUDE.md"]`）・Cursor Agent の 3 CLI すべてが `AGENTS.md` / `CLAUDE.md` をネイティブ読込する。個人プロジェクト（dotfiles 含む）は `AGENTS.md` 1 本へ統一し、チーム共有リポは既存の tracked 構成をそのまま使う（`AGENTS.md <-> CLAUDE.md` の相互 symlink は作らない）。個人用 Cursor ルールのリンク先は `~/.config/.cursor/rules/personal-agent.mdc`。個人用リンクを追加する前に、Git で追跡されておらず既存ファイルと衝突しないことを確認し、各パスを先頭に `/` を付けて `.git/info/exclude` に登録する。追加後は `git check-ignore` と `git status` で確認する。解除時は自分で追加したリンクと除外行だけを外す。
 
-新規プロジェクトで3ツールの共通規約を置くときはルートの `AGENTS.md` を第一候補にする。Claude Code で `CLAUDE.md` が優先される環境では、そこから `@AGENTS.md` を参照する。既に両方を読み込む環境では重複を確認する。相互参照は作らない。既存リポジトリは読み込み元と個別規約を確認してから移行する。全プロジェクト共通の入口は CLI ごとに確認する。
+新規プロジェクトで3ツールの共通規約を置くときはルートの `AGENTS.md` のみを置く。相互参照は作らない。全プロジェクト共通の入口は CLI ごとに確認する。
 
 このリポジトリでは共通スキルの正本を `agents/skills/<name>/`（管理対象一覧は `agents/manifest.json`）に置く。`~/.local/bin/sync-agents`（全プロジェクト横断は `-all-projects`）で Claude Code・Codex・Cursor Agent へ同じ実体をリンクし、`-check` で差分と Codex フック整合を検知する。個人プロジェクトのスキルは `<project>/agents/skills/` へ集約し、チーム共有リポは tracked 構成を崩さず `.git/info/exclude` 経由で 3 CLI へ共有する。既存の別実体や外部スキルは上書きしない。
 

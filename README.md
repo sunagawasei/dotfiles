@@ -20,7 +20,7 @@ This repository contains my personal dotfiles for macOS development tools. The c
 - **Plugin manager**: built-in `vim.pack` (versions pinned in `nvim/nvim-pack-lock.json`)
 - **Formatter**: Stylua configured in `nvim/stylua.toml`
 - **Features**: Japanese IME support, performance optimizations, AI integration (Copilot)
-- **Documentation**: `nvim/CLAUDE.md` for detailed configuration
+- **Documentation**: `nvim/AGENTS.md` for detailed configuration
 
 #### Vim (Legacy)
 - **Config**: `vim/vimrc`

@@ -14,7 +14,7 @@ paths:
 Claude Code・Codex・Cursor で共有する定義ファイル（`CLAUDE.md` / `AGENTS.md` / `rules` / `skills` / `agents` / `docs`）を編集するときに適用する。
 
 - グローバル設定（`~/.config/claude/`、`~/.claude` から symlink）は全プロジェクト共通、プロジェクト設定（`<project>/.claude/`）は個別プロジェクト用。
-- 正本は Claude 側に置き、Codex は `$CODEX_HOME/claude-rules.md` と `project_doc_fallback_filenames = ["CLAUDE.md"]`、Cursor は `CLAUDE.md` / `AGENTS.md` 自動読込と `~/.agents/skills/` で共有する。機械置換による複製を作らない。
+- 共通規約の正本は `~/.config/agents/AGENTS.md`、共通スキルの正本は `~/.config/agents/skills/`（`agents/manifest.json`）に置く。Claude Code（`claude/CLAUDE.md`）・Codex（`codex/AGENTS.md`）・Cursor（`.cursor/rules/personal-agent.mdc`）が各固有規約と正本参照を持ち、`sync-agents` で配布・差分検知する。機械置換による複製を作らない。
 
 ## 使い分け基準
 

@@ -8,7 +8,6 @@ Claude Code と同様に、実設定はローカルに置き、公開用の設�
 | `AGENTS.md` | Codex のグローバル指示 |
 | `config.public.toml` | モデル、承認方式、Vim、キーバインドなどの公開用設定 |
 | `hooks.public.json` | Herdr spaces の `$dir` 用ユーザー層フック（`$CODEX_HOME/hooks.json` へマージ） |
-| `claude-rules.md` | `../agents/AGENTS.md` への symlink |
 | `skills` | `../claude/skills` 全体への symlink（各共有スキルは `agents/skills/` への symlink） |
 | `config.toml` | 実際に読み込むローカル設定(Git 管理対象外) |
 | `hooks.json` | 実際に読み込むユーザー層フック(Git 管理対象外) |
@@ -19,29 +18,9 @@ Codex が配置する `.system` スキルは Git 管理対象外。
 
 ## プロジェクト単位の共有
 
-指示の原本は各プロジェクトの `AGENTS.md`、`CLAUDE.md`、`.claude/CLAUDE.md`、`CLAUDE.local.md`、`.claude/rules/` に置く。
-グローバルの `AGENTS.md` で、祖先と作業対象の階層にある原本を読むよう指示している。
-`project_doc_fallback_filenames` だけでは、同じ階層に `AGENTS.md` がある場合の `CLAUDE.md` や、Git ルートより上の共通指示は補えない。
-ルールの `paths` の判定と追加ファイルの読み込みはエージェントが行う。
+個人プロジェクトの指示はルートの `AGENTS.md` へ一本化し、チーム共有リポでは既存の `CLAUDE.md` / `AGENTS.md` をそのまま読む（`project_doc_fallback_filenames = ["CLAUDE.md"]`）。`.claude/CLAUDE.md`・`CLAUDE.local.md`・`.claude/rules/` がある場合はグローバル `AGENTS.md` の指示で補完する。
 
-スキルは `.agents/skills -> ../.claude/skills` の相対リンクで共有する。
-新しいプロジェクトも Codex のタスク開始時に設定する。初回の入力前から候補に出したい場合は、先に次を実行する。
-
-```sh
-go -C ~/.config/scripts run ./cmd/share-project-skills /path/to/project
-```
-
-既存の `.agents/skills` が実ディレクトリなら、Claude 側の各スキルへのリンクだけを追加する。
-同名の別設定や別のディレクトリへのリンクは上書きせず、エラーとして報告する。
-原本の更新はそのまま反映される。実ディレクトリへ新しいスキルを追加した場合はコマンドを再実行する。
-リンクの削除や既存ファイルの変更は行わない。既存の `.agents/skills` が実ディレクトリなら、Codex 専用スキルも保持する。
-
-```sh
-# 配下のプロジェクトをまとめて設定する
-go -C ~/.config/scripts run ./cmd/share-project-skills --recursive /path/to/projects
-# 変更せずに検査する
-go -C ~/.config/scripts run ./cmd/share-project-skills --recursive --check /path/to/projects
-```
+プロジェクトスキルの 3 CLI 共有は `~/.local/bin/sync-agents -all-projects` で管理する（個人プロジェクトは `<project>/agents/skills/` へ集約、チーム共有リポは `.git/info/exclude` 付きでリンク）。
 
 `settings.json` の権限、hooks、MCP 接続設定、エージェント定義はツールごとに管理する。
 この共有は、Claude Code 専用の実行機能を Codex に追加するものではない。

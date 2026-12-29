@@ -36,4 +36,4 @@ Conventional Commits（`<type>(<scope>): <description>`）。type は `feat` / `
 - `AGENTS.md` — 全AIエージェント共通の指針
 - `CLAUDE.md` — Claude Code向けの指針
 - `COLOR-SYSTEM.md` — カラーシステムの詳細
-- `nvim/CLAUDE.md` — Neovim設定の詳細
+- `nvim/AGENTS.md` — Neovim設定の詳細

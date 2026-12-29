@@ -76,8 +76,11 @@ func TestRunAllProjectsConsolidatesPersonalAndMirrorsTeam(t *testing.T) {
 			t.Fatalf("personal %s -> %q (err=%v), want ../agents/skills", rel, target, err)
 		}
 	}
-	if _, err := os.Readlink(filepath.Join(personal, "AGENTS.md")); err != nil {
-		t.Fatalf("personal AGENTS.md symlink missing: %v", err)
+	if !isRealFile(filepath.Join(personal, "AGENTS.md")) {
+		t.Fatal("personal CLAUDE.md was not consolidated to real AGENTS.md")
+	}
+	if pathExists(filepath.Join(personal, "CLAUDE.md")) {
+		t.Fatal("personal redundant CLAUDE.md should be removed")
 	}
 
 	// Verify team repo kept .claude/skills untouched, mirrored to .agents/skills & .cursor/skills, and kept git status clean.
@@ -86,6 +89,9 @@ func TestRunAllProjectsConsolidatesPersonalAndMirrorsTeam(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(team, ".cursor", "skills", "lint", "SKILL.md")); err != nil {
 		t.Fatalf("team .cursor/skills mirror missing: %v", err)
+	}
+	if pathExists(filepath.Join(team, "AGENTS.md")) {
+		t.Fatal("team repo should not get redundant AGENTS.md symlink")
 	}
 	statusOut, err := exec.Command("git", "-C", team, "status", "--porcelain").Output()
 	if err != nil {
