@@ -36,9 +36,14 @@ func main() {
 	validate := flag.Bool("validate", false, "check inputs without creating a project")
 	monthly := flag.Bool("monthly", false, "run local static audit only")
 	weekly := flag.Bool("weekly", false, "evaluate prunable AGENTS.md lines and optionally remove passing ones")
-	apply := flag.Bool("apply", false, "with -weekly, remove passing lines from agents/AGENTS.md")
-	weeklyAgent := flag.String("weekly-agent", "auto", "CLI for -weekly: auto, claude, codex, cursor")
-	weeklyModel := flag.String("weekly-model", "", "optional model override for -weekly")
+	slimAll := flag.Bool("slim-all", false, "slim personal/local AGENTS.md and CLAUDE.md across all projects")
+	allProjects := flag.Bool("all-projects", false, "with -weekly, also run -slim-all across ~/.config, ~/poc, ~/work")
+	rootsFlag := flag.String("roots", "", "comma-separated root directories for -slim-all (default: ~/.config,~/poc,~/work)")
+	concurrency := flag.Int("concurrency", 4, "parallel workers for -slim-all")
+	minLines := flag.Int("min-lines", 15, "minimum line count to consider in -slim-all")
+	apply := flag.Bool("apply", false, "with -weekly or -slim-all, write changes to files")
+	weeklyAgent := flag.String("weekly-agent", "auto", "CLI for -weekly/-slim-all: auto, claude, codex, cursor")
+	weeklyModel := flag.String("weekly-model", "", "optional model override for -weekly/-slim-all")
 	flag.Parse()
 	if *monthly {
 		if len(os.Args) != 2 {
@@ -52,6 +57,31 @@ func main() {
 			apply: *apply,
 			agent: *weeklyAgent,
 			model: *weeklyModel,
+		}); err != nil {
+			log.Fatal(err)
+		}
+		if *allProjects {
+			if err := runSlimAll(slimAllOptions{
+				roots:       parseRoots(*rootsFlag),
+				agent:       *weeklyAgent,
+				model:       *weeklyModel,
+				apply:       *apply,
+				concurrency: *concurrency,
+				minLines:    *minLines,
+			}); err != nil {
+				log.Fatal(err)
+			}
+		}
+		return
+	}
+	if *slimAll {
+		if err := runSlimAll(slimAllOptions{
+			roots:       parseRoots(*rootsFlag),
+			agent:       *weeklyAgent,
+			model:       *weeklyModel,
+			apply:       *apply,
+			concurrency: *concurrency,
+			minLines:    *minLines,
 		}); err != nil {
 			log.Fatal(err)
 		}

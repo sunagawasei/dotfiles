@@ -143,11 +143,11 @@ launchctl bootstrap "gui/$(id -u)" "$plist"
 )
 ```
 
-## 週次の自動スリム化 (`-weekly`)
+## 週次の自動スリム化 (`-weekly` / `-slim-all`)
 
-毎週日曜 8:00 に LaunchAgent (`local.dotfiles.agent-weekly-slim`) から `~/.local/bin/agent-evals -weekly -apply` を起動する。
+毎週日曜 8:00 に LaunchAgent (`local.dotfiles.agent-weekly-slim`) から `~/.local/bin/agent-evals -weekly -all-projects -apply` を起動する。
 
-- 対象は `agents/AGENTS.md` の `<!-- agent-evals:prunable-start -->` 〜 `<!-- agent-evals:prunable-end -->` 内の行と `agent-evals/prunable.json` に登録した候補のみ。保護領域には触らない。
-- 候補行を抜いた一時環境で入力を流し、期待パターンを満たせば自動削減する。未コミット変更がある間は上書きをスキップする。
-- 実行結果と削減した行の原文は `~/.local/state/agent-audit/weekly-*.json` に残るため、再発時はそのまま戻せる。
-- 手動ドライラン: `~/.local/bin/agent-evals -weekly`（`-apply` を付けなければ `AGENTS.md` を変更しない）。
+- `-weekly`: `agents/AGENTS.md` の `<!-- agent-evals:prunable-start -->` 〜 `<!-- agent-evals:prunable-end -->` 内の行と `agent-evals/prunable.json` の候補を評価し、外しても通れば自動削減する。
+- `-slim-all`（または `-weekly -all-projects`）: `~/.config`・`~/poc`・`~/work` 配下の個人管理およびローカル配置（`CLAUDE.local.md`・未追跡）の `AGENTS.md` / `CLAUDE.md` を並列スリム化する。チーム共有の tracked ファイル・symlink・外部プラグインは自動除外し、書き換え前の原本は `~/.local/state/agent-audit/slim-backups/` へ退避する。
+- 実行結果と削減前後の行数は `~/.local/state/agent-audit/{weekly,slim-all}-*.json` に残る。
+- 手動ドライラン: `~/.local/bin/agent-evals -slim-all`（`-apply` を付けなければファイルを変更しない）。
