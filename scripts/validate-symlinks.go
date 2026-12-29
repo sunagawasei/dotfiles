@@ -16,9 +16,12 @@ func main() {
 	}
 
 	dirs := []string{
+		filepath.Join(home, ".config/agents/skills"),
 		filepath.Join(home, ".config/codex/skills"),
 		filepath.Join(home, ".config/claude/skills"),
 		filepath.Join(home, ".config/claude/agents"),
+		filepath.Join(home, ".agents/skills"),
+		filepath.Join(home, ".cursor/skills"),
 	}
 
 	broken := []string{}

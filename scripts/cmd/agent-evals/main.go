@@ -35,12 +35,26 @@ func main() {
 	trust := flag.Bool("trust-fixture", false, "trust only this generated Cursor workspace")
 	validate := flag.Bool("validate", false, "check inputs without creating a project")
 	monthly := flag.Bool("monthly", false, "run local static audit only")
+	weekly := flag.Bool("weekly", false, "evaluate prunable AGENTS.md lines and optionally remove passing ones")
+	apply := flag.Bool("apply", false, "with -weekly, remove passing lines from agents/AGENTS.md")
+	weeklyAgent := flag.String("weekly-agent", "auto", "CLI for -weekly: auto, claude, codex, cursor")
+	weeklyModel := flag.String("weekly-model", "", "optional model override for -weekly")
 	flag.Parse()
 	if *monthly {
 		if len(os.Args) != 2 {
 			log.Fatal("use -monthly alone")
 		}
 		audit()
+		return
+	}
+	if *weekly {
+		if err := runWeekly(weeklyOptions{
+			apply: *apply,
+			agent: *weeklyAgent,
+			model: *weeklyModel,
+		}); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *validate && *run {
@@ -56,7 +70,7 @@ func main() {
 	var targets map[string]string
 	check(json.Unmarshal([]byte(read("agent-evals/targets.json")), &targets))
 	source := targets[*id]
-	allowed := regexp.MustCompile(`^(agent-evals/fixtures/(month|weekly)/AGENTS\.md|(claude/)?(CLAUDE|AGENTS)\.md|codex/AGENTS\.md|\.?claude/rules/[a-z0-9-]+\.md|claude/skills/[a-z0-9-]+/SKILL\.md)$`)
+	allowed := regexp.MustCompile(`^(agent-evals/fixtures/(month|weekly)/AGENTS\.md|(agents/|claude/)?(CLAUDE|AGENTS)\.md|codex/AGENTS\.md|\.?claude/rules/[a-z0-9-]+\.md|(agents|claude)/skills/[a-z0-9-]+/SKILL\.md)$`)
 	if !allowed.MatchString(source) || regexp.MustCompile("token|credential|private|secrets").MatchString(*id+source) {
 		log.Fatal("unknown case or unsupported target")
 	}
@@ -86,7 +100,12 @@ func main() {
 	}
 	files := map[string]string{}
 	target := doc
-	if relative, ok := strings.CutPrefix(source, "claude/skills/"); ok {
+	if relative, ok := strings.CutPrefix(source, "agents/skills/"); ok {
+		target = skills + relative
+		for _, s := range []string{"slack-draft", "eli10", "issue-draft", "japanese-tech-writing", "cognitive-rhythm-writing", "handoff"} {
+			files[skills+s+"/SKILL.md"] = read("agents/skills/" + s + "/SKILL.md")
+		}
+	} else if relative, ok := strings.CutPrefix(source, "claude/skills/"); ok {
 		target = skills + relative
 		for _, s := range []string{"slack-draft", "eli10", "issue-draft", "japanese-tech-writing", "cognitive-rhythm-writing", "handoff"} {
 			files[skills+s+"/SKILL.md"] = read("claude/skills/" + s + "/SKILL.md")

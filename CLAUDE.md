@@ -10,6 +10,7 @@ macOS 上の開発ツール設定を管理する個人用 dotfiles リポジト�
 ## アーキテクチャと単一ソース
 
 - **カラーシステム**: `colors/ghost-visor.toml` を唯一の正本とし、派生ファイル（Neovim・home-manager・LazyGit・gh-dash・Vim・statusline・`COLOR-SYSTEM.md`）は`cd scripts && go run ./cmd/generate-colors` で更新し、直接編集しない（詳細は `COLOR-SYSTEM.md`）。色関連ファイル、または色を参照するファイルの行数が変わる編集をしたら `.claude/skills/color-validation/SKILL.md` の検証を必ず通す。
+- **共通エージェント設定・スキル**: 3 ツール共通の `AGENTS.md` と共有スキルの正本は `agents/`（一覧は `agents/manifest.json`）。追加・変更時は `cd scripts && go run ./cmd/sync-agents` で Claude Code・Codex・Cursor Agent へ配布し、`sync-agents -check` で差分がないことを確認する。
 - **herdr ローカルパッチ**: `home-manager/patches/` や `home-manager/herdr.nix` を変更するときは `claude/skills/herdr-deploy/SKILL.md` の配備手順を通す（commit しただけでは稼働バイナリは変わらない）。
 - **同梱スキル**: `my.skills` の `SKILL.md` は Nix store へのコピーを参照するので、編集したら `darwin-apply` まで実行する(commit だけでは反映されない)。
 - **公開用設定の再生成**:
@@ -19,6 +20,12 @@ macOS 上の開発ツール設定を管理する個人用 dotfiles リポジト�
 ## 開発・配備コマンド
 
 ```bash
+# 共通エージェント設定・スキルの同期・差分検知（~/.local/bin/sync-agents）
+cd scripts && go test ./cmd/sync-agents && go build -o ~/.local/bin/sync-agents ./cmd/sync-agents
+
+# エージェント回帰評価・定期監査・週次自動スリム化 CLI（~/.local/bin/agent-evals）
+cd scripts && go test ./cmd/agent-evals && go build -o ~/.local/bin/agent-evals ./cmd/agent-evals
+
 # Claude Code hooks（Go ソース変更後はテストとビルドの両方）
 cd claude/hooks && go test ./... && go build -o . ./...
 

@@ -17,6 +17,7 @@ const herdrTaskLabelCmd = "~/.config/claude/hooks/herdr-task-label"
 
 const herdrTitleCmd = "~/.config/claude/hooks/herdr-title --workspace-only"
 const nvimContextCmd = "~/.config/codex/bin/nvim-context"
+const taskBoardStartCmd = "~/.config/claude/hooks/task-board-start"
 
 var managedHooks = []struct {
 	event   string
@@ -26,6 +27,7 @@ var managedHooks = []struct {
 	{"Stop", herdrTaskLabelCmd},
 	{"UserPromptSubmit", herdrTitleCmd},
 	{"UserPromptSubmit", nvimContextCmd},
+	{"UserPromptSubmit", taskBoardStartCmd},
 }
 
 func main() {

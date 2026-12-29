@@ -1,5 +1,5 @@
-// verify-codex-hooks checks $CODEX_HOME/hooks.json registers herdr-task-label on
-// SessionStart and Stop, plus herdr-title on UserPromptSubmit.
+// verify-codex-hooks checks $CODEX_HOME/hooks.json against codex/hooks.public.json
+// and ensures all managed hook binaries exist and are executable.
 package main
 
 import (
@@ -20,6 +20,8 @@ const (
 
 	herdrTaskLabelCmd = "~/.config/claude/hooks/herdr-task-label"
 	herdrTitleCmd     = "~/.config/claude/hooks/herdr-title --workspace-only"
+	nvimContextCmd    = "~/.config/codex/bin/nvim-context"
+	taskBoardStartCmd = "~/.config/claude/hooks/task-board-start"
 )
 
 var requiredEvents = []string{"SessionStart", "Stop"}
@@ -36,6 +38,7 @@ type matcherGroup struct {
 type hookCmd struct {
 	Type    string `json:"type"`
 	Command string `json:"command"`
+	Timeout int    `json:"timeout"`
 }
 
 func main() {
@@ -82,23 +85,34 @@ func run(writer io.Writer, hooksPath, home string) int {
 		stdout.Println("ng: hooks.SessionEnd に herdr-task-label が載っている ($dir 再報告は Stop のみ)")
 		ng++
 	}
-	if !eventHasCommand(doc.Hooks["UserPromptSubmit"], herdrTitleCmd, true) {
-		stdout.Printf("ng: hooks.UserPromptSubmit に command %q が無い\n", herdrTitleCmd)
-		stdout.Println("  次の操作: cd scripts && go run ./cmd/install-codex-hooks")
-		ng++
+	for _, cmd := range []string{herdrTitleCmd, nvimContextCmd, taskBoardStartCmd} {
+		if !eventHasCommand(doc.Hooks["UserPromptSubmit"], cmd, true) {
+			stdout.Printf("ng: hooks.UserPromptSubmit に command %q が無い\n", cmd)
+			stdout.Println("  次の操作: cd scripts && go run ./cmd/install-codex-hooks")
+			ng++
+		}
 	}
-	for _, name := range []string{"herdr-task-label", "herdr-title"} {
-		bin := filepath.Join(home, ".config", "claude", "hooks", name)
-		if st, err := os.Stat(bin); err != nil || !st.Mode().IsRegular() || st.Mode()&0o111 == 0 {
-			stdout.Printf("ng: %s が無いか実行不可\n", bin)
-			stdout.Println("  次の操作: cd claude/hooks && go build -o . ./...")
+
+	bins := []struct {
+		path    string
+		fixHint string
+	}{
+		{filepath.Join(home, ".config", "claude", "hooks", "herdr-task-label"), "cd claude/hooks && go build -o . ./..."},
+		{filepath.Join(home, ".config", "claude", "hooks", "herdr-title"), "cd claude/hooks && go build -o . ./..."},
+		{filepath.Join(home, ".config", "claude", "hooks", "task-board-start"), "cd claude/hooks && go build -o . ./..."},
+		{filepath.Join(home, ".config", "codex", "bin", "nvim-context"), "cd scripts && go build -o ../codex/bin/nvim-context ./cmd/codex-nvim-context"},
+	}
+	for _, b := range bins {
+		if st, err := os.Stat(b.path); err != nil || !st.Mode().IsRegular() || st.Mode()&0o111 == 0 {
+			stdout.Printf("ng: %s が無いか実行不可\n", b.path)
+			stdout.Printf("  次の操作: %s\n", b.fixHint)
 			ng++
 		}
 	}
 	if ng > 0 {
 		return exitPolicy
 	}
-	stdout.Println("ok: Codex user hooks — SessionStart/Stop → herdr-task-label, UserPromptSubmit → herdr-title")
+	stdout.Println("ok: Codex user hooks — SessionStart/Stop → herdr-task-label, UserPromptSubmit → herdr-title / nvim-context / task-board-start")
 	stdout.Println("注意: Herdr の spaces $dir は HERDR_WORKSPACE_ID が付いたペイン内の Codex でのみ更新されます。")
 	stdout.Println("注意: features.hooks を有効にし、/hooks で user 層のコマンドを信頼してください。")
 	if stdout.Err() != nil {

@@ -36,7 +36,7 @@ in
     };
     # .zshenv の分岐より前で読む。人間にも AI にも届く
     env = strs;
-    # ツール同梱の SKILL.md を Claude Code と Codex 等の両方へリンクする
+    # ツール同梱の SKILL.md を Claude Code・Codex・Cursor Agent のすべてへリンクする
     skills = mkOption {
       type = types.attrsOf types.path;
       default = { };
@@ -51,6 +51,7 @@ in
     home.file = lib.concatMapAttrs (name: path: {
       ".claude/skills/${name}".source = path;
       ".agents/skills/${name}".source = path;
+      ".cursor/skills/${name}".source = path;
     }) cfg.skills;
   };
 }

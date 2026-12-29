@@ -19,7 +19,7 @@ Claude Code、Codex、Cursor Agent から共通で使う。Claude Code で委譲
 
 ## 棚卸しの対象
 
-1. **グローバル**: `~/.config/claude/{AGENTS.md,CLAUDE.md,rules/,skills/,agents/,commands/}`、`~/.config/codex/{AGENTS.md,rules/,memories/}`、`~/.agents/skills/`、`~/.cursor/skills/`、dotfiles 自体のプロジェクトメモリ。
+1. **グローバル**: `~/.config/agents/{AGENTS.md,manifest.json,skills/}`、`~/.config/claude/{CLAUDE.md,rules/,skills/,agents/,commands/}`、`~/.config/codex/{AGENTS.md,rules/,memories/}`、`~/.agents/skills/`、`~/.cursor/skills/`、dotfiles 自体のプロジェクトメモリ。
 2. **プロジェクト別メモリ**: `~/.config/claude/projects/` 配下のメモリを列挙し、対応する実ディレクトリを `~/work`・`~/poc`・`~/.config` と突き合わせる（スラッグは `_` や `/` も `-` に変わるため機械判定で即断しない）。消滅済み・一時 worktree 由来のメモリは退避候補として報告し、無断削除しない。
 3. **プロジェクト定義**: 各実在プロジェクトの `CLAUDE.md` / `CLAUDE.local.md` / `AGENTS.md` / `.claude/` / `.cursor/rules/`。チーム共有・上流リポジトリの tracked ファイルは方針確認なしに書き換えない。
 
@@ -84,4 +84,4 @@ for d in ~/.config/claude/projects/*/memory; do echo "## $d"; memcheck check "$d
 ## 運用メモ
 
 - 手動実行は `/agent-audit`、`/wrapup` 段 5 からは `memory <絶対dir>` 付きで自動起動される。
-- グローバル（`~/.config/claude/skills/`）に置く。同名スキルをプロジェクトの `.claude/skills/` に置くと個人側が優先されて隠れるため注意する。
+- グローバル正本（`~/.config/agents/skills/`）に置き、`sync-agents` で配布する。同名スキルをプロジェクトの `.claude/skills/` に置くと個人側が優先されて隠れるため注意する。

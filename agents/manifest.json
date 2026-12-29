@@ -1,0 +1,32 @@
+{
+  "agents_md": "agents/AGENTS.md",
+  "skills_dir": "agents/skills",
+  "skills": [
+    "agent-audit",
+    "agent-evals",
+    "autorun",
+    "chief-of-staff",
+    "cognitive-rhythm-writing",
+    "commit",
+    "cursor-delegate",
+    "ebook",
+    "eli10",
+    "finish-stalled-work",
+    "handoff",
+    "herdr",
+    "herdr-deploy",
+    "issue-draft",
+    "japanese-tech-writing",
+    "log-work-and-review",
+    "orchestrate-agents",
+    "parallel-handoff",
+    "playwright",
+    "report-note",
+    "session-verify",
+    "slack-draft",
+    "slack-session-bridge",
+    "split-commits",
+    "task-board",
+    "wrapup"
+  ]
+}

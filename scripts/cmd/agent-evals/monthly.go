@@ -28,12 +28,16 @@ func audit() {
 		check(err)
 	}
 	check(os.Chdir(filepath.Join(home, ".config")))
-	for _, pair := range [][2]string{{"claude/AGENTS.md", "codex/claude-rules.md"}, {"CLAUDE.md", "AGENTS.md"}} {
+	for _, pair := range [][2]string{
+		{"agents/AGENTS.md", "claude/AGENTS.md"},
+		{"agents/AGENTS.md", "codex/claude-rules.md"},
+		{"CLAUDE.md", "AGENTS.md"},
+	} {
 		a, e := os.Stat(pair[0])
 		b, f := os.Stat(pair[1])
 		record(pair[1], e == nil && f == nil && os.SameFile(a, b))
 	}
-	for file, marker := range map[string]string{"claude/CLAUDE.md": "\n@AGENTS.md\n", ".cursor/rules/personal-agent.mdc": "~/.config/claude/AGENTS.md", "codex/AGENTS.md": "claude-rules.md"} {
+	for file, marker := range map[string]string{"claude/CLAUDE.md": "\n@AGENTS.md\n", ".cursor/rules/personal-agent.mdc": "~/.config/agents/AGENTS.md", "codex/AGENTS.md": "claude-rules.md"} {
 		b, e := os.ReadFile(file)
 		record(file, e == nil && strings.Contains(string(b), marker))
 	}

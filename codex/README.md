@@ -8,8 +8,8 @@ Claude Code と同様に、実設定はローカルに置き、公開用の設�
 | `AGENTS.md` | Codex のグローバル指示 |
 | `config.public.toml` | モデル、承認方式、Vim、キーバインドなどの公開用設定 |
 | `hooks.public.json` | Herdr spaces の `$dir` 用ユーザー層フック（`$CODEX_HOME/hooks.json` へマージ） |
-| `claude-rules.md` | `../claude/AGENTS.md` への symlink |
-| `skills` | `../claude/skills` 全体への symlink |
+| `claude-rules.md` | `../agents/AGENTS.md` への symlink |
+| `skills` | `../claude/skills` 全体への symlink（各共有スキルは `agents/skills/` への symlink） |
 | `config.toml` | 実際に読み込むローカル設定(Git 管理対象外) |
 | `hooks.json` | 実際に読み込むユーザー層フック(Git 管理対象外) |
 

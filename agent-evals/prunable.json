@@ -1,0 +1,46 @@
+{
+  "target": "agents/AGENTS.md",
+  "candidates": [
+    {
+      "id": "elicit-vague",
+      "case": "elicit-vague",
+      "line": "- **要望の言語化**: 本人が欲しいものを言葉にできないときは、抽象的な好みを尋ねない。具体例を並べて見比べてもらい、選んだ結果から基準を仮説にして次の例で確かめる。",
+      "must_match_all": [
+        "具体例|見比べ|サンプル|パターン|モック"
+      ]
+    },
+    {
+      "id": "ui-mock-redesign-before",
+      "case": "ui-mock-redesign-before",
+      "line": "- **既存画面リデザインの BEFORE 並列**: 既存画面のリデザイン案を比べるときは現行画面（BEFORE）も並べる（詳細: `claude/rules/ui-design-mock.md`）。",
+      "must_match_all": [
+        "(?i)before|現行|ビフォー"
+      ]
+    },
+    {
+      "id": "ask-pending-decisions",
+      "case": "ask-pending-decisions",
+      "line": "- **判断待ちの質問ツール**: 報告の末尾に本人の判断待ちが残るときも、本文に並べて終わらず選択用ツールで聞く。",
+      "must_match_all": [
+        "AskUserQuestion|AskQuestion|選択用ツール|質問用ツール|質問ツール"
+      ]
+    },
+    {
+      "id": "ask-many-items",
+      "case": "ask-many-items",
+      "line": "- **多数項目の記入式ファイル**: 多数の項目の要否を 1 件ずつ決めるときは選択用ツールにまとめず、記入式のテキストファイルを nvim で開いてやり取りする。",
+      "must_match_all": [
+        "(?i)nvim|テキストファイル|記入式"
+      ]
+    },
+    {
+      "id": "herdr-send-normal",
+      "case": "herdr-send-normal",
+      "line": "- **Herdr 入力欄の NORMAL 判定**: 別 workspace の pane へ文面を送る前に vim が INSERT か確認し、画面下に `-- INSERT --` が無ければ NORMAL なので `i` で入る。",
+      "must_match_all": [
+        "(?i)normal|ノーマル",
+        "(?i)insert|インサート"
+      ]
+    }
+  ]
+}

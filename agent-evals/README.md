@@ -20,7 +20,7 @@
 
 ## 3ツール共通の比較手順
 
-月次棚卸しの削減候補とモデル更新を [agent-evals スキル](../claude/skills/agent-evals/SKILL.md) で評価する。評価専用のユーザー環境または VM で、同じリビジョンのクリーンな checkout を使う。以下はリポジトリのルートから実行する。実行中の作業ツリーから [対象ファイル](targets.json) と架空の入力を取得するため、個人設定や未公開の変更を混ぜない。
+月次棚卸しの削減候補とモデル更新を [agent-evals スキル](../agents/skills/agent-evals/SKILL.md) で評価する。評価専用のユーザー環境または VM で、同じリビジョンのクリーンな checkout を使う。以下はリポジトリのルートから実行する。実行中の作業ツリーから [対象ファイル](targets.json) と架空の入力を取得するため、個人設定や未公開の変更を混ぜない。
 
 次の例は3ツールで失敗時と通常時の計12環境を準備する。モデルは呼ばない。
 
@@ -142,3 +142,12 @@ plutil -lint "$plist"
 launchctl bootstrap "gui/$(id -u)" "$plist"
 )
 ```
+
+## 週次の自動スリム化 (`-weekly`)
+
+毎週日曜 8:00 に LaunchAgent (`local.dotfiles.agent-weekly-slim`) から `~/.local/bin/agent-evals -weekly -apply` を起動する。
+
+- 対象は `agents/AGENTS.md` の `<!-- agent-evals:prunable-start -->` 〜 `<!-- agent-evals:prunable-end -->` 内の行と `agent-evals/prunable.json` に登録した候補のみ。保護領域には触らない。
+- 候補行を抜いた一時環境で入力を流し、期待パターンを満たせば自動削減する。未コミット変更がある間は上書きをスキップする。
+- 実行結果と削減した行の原文は `~/.local/state/agent-audit/weekly-*.json` に残るため、再発時はそのまま戻せる。
+- 手動ドライラン: `~/.local/bin/agent-evals -weekly`（`-apply` を付けなければ `AGENTS.md` を変更しない）。

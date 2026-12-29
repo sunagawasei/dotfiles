@@ -72,6 +72,9 @@ func TestMergePreservesAgmsgAndAddsHerdr(t *testing.T) {
 	if !strings.Contains(string(raw), herdrTitleCmd) {
 		t.Fatal("workspace title hook is missing")
 	}
+	if !strings.Contains(string(raw), taskBoardStartCmd) {
+		t.Fatal("task-board-start hook is missing")
+	}
 }
 
 func TestMergeIdempotent(t *testing.T) {
@@ -435,6 +438,9 @@ func publicHooksJSONWithTimeout(sec int) string {
       "hooks": [{ "type": "command", "command": "~/.config/claude/hooks/herdr-title --workspace-only", "timeout": 5 }]
     }, {
       "hooks": [{ "type": "command", "command": "~/.config/codex/bin/nvim-context", "timeout": 2 }]
+    }, {
+      "matcher": "",
+      "hooks": [{ "type": "command", "command": "~/.config/claude/hooks/task-board-start", "timeout": 5 }]
     }],
     "Stop": [{
       "matcher": "",
