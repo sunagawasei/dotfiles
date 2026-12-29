@@ -24,11 +24,11 @@ task-board add --list .claude/tasks/feature.json T1 '入力を検証する'
 task-board attach --list .claude/tasks/feature.json
 ```
 
-- 概要には直近の完了1件と、進行中を先にした未完了の上位5件を表示する。表示しきれない件数は `… +N pending` に出る。高さが足りないペインでは集計行だけになる。
+- 概要には直近の完了1件と、未完了の上位5件を進行中 `◼`、待機 `◷`、未着手 `◻` の順に表示する。未着手があれば最低1行を残す。表示しきれない件数は `… +N pending` に出る。高さが足りないペインでは集計行だけになる。
 - 概要は Codex、Claude Code、Cursor Agent が動くペインにだけ出る。`[ui] pane_tasks` が `footer` なら PTY の行を空けて下部に、`overlay` なら右下に重ねて描く。
 - `prefix+t` でフォーカス中のペインを 下部 → 重ね表示 → 非表示 の順に切り替える。切り替えは Herdr サーバーの再起動で戻る。
 - 概要をクリックするか `⌘J` を押すと全件タブへ移り、全件からは `⌘J` または `Esc` で作業ペインに戻る。
-- 全件タブでは `j` / `k` で選択し、`1` / `2` / `3` で未着手、進行中、完了に更新する。未着手のタスクは `u` / `d` で順序を変更できる。
+- 全件タブでは `j` / `k` で選択し、`1` / `2` / `3` で未着手、進行中、完了に更新する。待機は CLI で設定し、黄色の `◷` と理由で表示する。未着手と待機のタスクは、それぞれの中で `u` / `d` により順序を変更できる。
 - `task-board detach` は接続を外し、全件タブを閉じる。
 - remote / direct attach とモバイル表示には対応しない。
 
@@ -53,3 +53,15 @@ task-board move --list .claude/tasks/feature.json T2 up
 ```
 
 共有一覧の状態変更と並べ替えには、各エージェントとも CLI または全件タブを使う。完了の判断は、作業結果を確認したエージェントか利用者が行う。
+
+共有一覧の改名、削除、一括置換には次を使う。`sync` は `list` が返した revision と一致するときだけ書き込む。空の配列は `--allow-empty` がなければ拒否する。
+
+```sh
+task-board edit --list .claude/tasks/feature.json T1 '新しい題名'
+task-board remove --list .claude/tasks/feature.json T2
+task-board list --list .claude/tasks/feature.json --json
+task-board sync --list .claude/tasks/feature.json --if-revision "$rev" --from tasks.json
+task-board status --pane "$HERDR_PANE_ID" --json
+```
+
+`status --json` は未接続なら `{"attached":false}` を返す。Herdr との通信、接続情報、一覧のいずれかが壊れている場合は失敗する。

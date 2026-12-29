@@ -2,9 +2,11 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 )
@@ -13,6 +15,11 @@ const usage = `task-board init|share|attach --list FILE
 task-board add --list FILE ID TITLE
 task-board set [--if-open] --list FILE ID STATUS
 task-board move --list FILE ID up|down
+task-board edit --list FILE ID TITLE
+task-board remove --list FILE ID
+task-board list --list FILE [--json]
+task-board sync --list FILE --if-revision REV [--from FILE|-] [--allow-empty]
+task-board status [--pane ID] [--json]
 task-board toggle|detach|visible [--pane ID]
 task-board connect --pane ID --list FILE
 task-board footer
@@ -73,18 +80,25 @@ func run(args []string) (err error) {
 	file := flags.String("list", "", "task list file")
 	pane := flags.String("pane", "", "owner pane")
 	ifOpen := flags.Bool("if-open", false, "preserve completed tasks")
+	asJSON := flags.Bool("json", false, "print JSON")
+	revision := flags.String("if-revision", "", "revision from list")
+	from := flags.String("from", "-", "task input for sync")
+	allowEmpty := flags.Bool("allow-empty", false, "let sync remove every task")
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
 	if command == "toggle" || command == "detach" || command == "visible" || command == "full" {
 		return runHerdr(command, *pane)
 	}
+	if command == "status" && flags.NArg() == 0 {
+		return runStatus(os.Stdout, *pane, *asJSON)
+	}
 	path, err := listPath(*file)
 	if err != nil {
 		return err
 	}
 	rest := flags.Args()
-	expected, ok := map[string]int{"connect": 0, "init": 0, "share": 0, "attach": 0, "add": 2, "set": 2, "move": 2}[command]
+	expected, ok := map[string]int{"connect": 0, "init": 0, "share": 0, "attach": 0, "add": 2, "set": 2, "move": 2, "edit": 2, "remove": 1, "list": 0, "sync": 0}[command]
 	if !ok || len(rest) != expected {
 		return errors.New(usage)
 	}
@@ -137,6 +151,21 @@ func run(args []string) (err error) {
 		})
 	case "set":
 		return setStatus(path, rest[0], rest[1], *ifOpen)
+	case "edit":
+		return updateBoard(path, func(b *board) (bool, error) {
+			return b.editTask(rest[0], rest[1])
+		})
+	case "remove":
+		return updateBoard(path, func(b *board) (bool, error) {
+			return b.removeTask(rest[0])
+		})
+	case "list":
+		return listTasks(os.Stdout, path, *asJSON)
+	case "sync":
+		if *revision == "" {
+			return errors.New("sync requires --if-revision from list")
+		}
+		return syncList(path, *revision, *from, *allowEmpty)
 	case "move":
 		switch rest[1] {
 		case "up":
@@ -153,6 +182,60 @@ func run(args []string) (err error) {
 		return attach(path, ownerPane(*pane))
 	}
 	return errors.New(usage)
+}
+
+func writableList(path string, b board) bool {
+	return b.Shared && b.Session == "" && !autoList(listName(path))
+}
+
+func listTasks(out io.Writer, path string, asJSON bool) error {
+	b, err := loadBoard(path)
+	if err != nil {
+		return err
+	}
+	if !writableList(path, b) {
+		return errors.New("list supports shared lists only")
+	}
+	if asJSON {
+		return json.NewEncoder(out).Encode(struct {
+			Revision  string                       `json:"revision"`
+			UpdatedAt string                       `json:"updated_at"`
+			Tasks     []map[string]json.RawMessage `json:"tasks"`
+		}{b.revision, stringField(b.fields, "updated_at"), b.entries()})
+	}
+	for _, t := range b.Tasks {
+		if _, err := fmt.Fprintf(out, "%s\t%s\t%s\n", terminalText(t.ID, 200), terminalText(t.Status, 200), terminalText(t.Title, 200)); err != nil {
+			return err
+		}
+	}
+	_, err = fmt.Fprintln(out, "revision: "+b.revision)
+	return err
+}
+
+func syncList(path, revision, from string, allowEmpty bool) error {
+	var raw []byte
+	var err error
+	if from == "-" {
+		raw, err = io.ReadAll(os.Stdin)
+	} else {
+		raw, err = os.ReadFile(from)
+	}
+	if err != nil {
+		return err
+	}
+	entries, err := parseEntries(raw)
+	if err != nil {
+		return err
+	}
+	if len(entries) == 0 && !allowEmpty {
+		return errors.New("sync would remove every task; pass --allow-empty")
+	}
+	return updateBoard(path, func(b *board) (bool, error) {
+		if b.revision != revision {
+			return false, errors.New("the list changed; run list again")
+		}
+		return b.syncTasks(entries)
+	})
 }
 
 func main() {

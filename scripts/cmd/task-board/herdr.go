@@ -34,6 +34,8 @@ type binding struct {
 	Full  paneInfo
 }
 
+var errNotAttached = errors.New("no task board attached; use task-board attach --list FILE")
+
 func ownerPane(explicit string) string {
 	for _, id := range []string{explicit, os.Getenv("HERDR_ACTIVE_PANE_ID"), os.Getenv("HERDR_PANE_ID")} {
 		if id != "" {
@@ -254,7 +256,7 @@ func (h herdr) findBinding(pane string) (binding, string, error) {
 			}
 		}
 	}
-	return binding{}, "", errors.New("no task board attached; use task-board attach --list FILE")
+	return binding{}, "", errNotAttached
 }
 
 func (h herdr) update(owner string, change func(*binding) error) error {

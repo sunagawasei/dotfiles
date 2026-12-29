@@ -87,7 +87,7 @@ func durationText(seconds float64) string {
 }
 
 func dailySummary(b board) string {
-	done, _, _ := splitTasks(b.Tasks)
+	done := splitTasks(b.Tasks).Done
 	return fmt.Sprintf("%02d tasks · %d left", len(b.Tasks), len(b.Tasks)-len(done))
 }
 

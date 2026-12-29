@@ -177,3 +177,29 @@ func TestCheckCodexHooksParity(t *testing.T) {
 		t.Fatalf("expected no drift, got: %v", issues)
 	}
 }
+
+func TestCursorHooksParity(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) string {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	pub := write("pub.json", `{"hooks":{"sessionStart":[{"command":"a","timeout":5}]}}`)
+	user := write("user.json", `{"hooks":{"sessionStart":[{"command":"other"},{"command":"a","timeout":5}]}}`)
+	if got := checkCursorHooksParity(pub, user); len(got) != 0 {
+		t.Errorf("unmanaged hooks must be kept: %v", got)
+	}
+	if got := checkCursorHooksParity(pub, write("none.json", `{"hooks":{}}`)); len(got) != 1 {
+		t.Errorf("missing hook: %v", got)
+	}
+	narrowed := write("narrow.json", `{"hooks":{"sessionStart":[{"command":"a","timeout":5,"matcher":"x"}]}}`)
+	if got := checkCursorHooksParity(pub, narrowed); len(got) != 1 {
+		t.Errorf("matcher drift: %v", got)
+	}
+	if got := checkCursorHooksParity(filepath.Join(dir, "absent.json"), user); len(got) != 1 {
+		t.Errorf("missing public template: %v", got)
+	}
+}

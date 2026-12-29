@@ -9,7 +9,10 @@ import (
 	"time"
 )
 
-const dailyInterval = 15 * time.Second
+const (
+	dailyInterval = 15 * time.Second
+	footerRows    = 5
+)
 
 type footerEntry struct {
 	Terminal string   `json:"terminal_id"`
@@ -18,11 +21,11 @@ type footerEntry struct {
 
 // footerLines is plain text: Herdr picks the style from each line's leading mark.
 func footerLines(b board) []string {
-	done, active, open := splitTasks(b.Tasks)
-	lines := []string{strings.TrimSpace(countLine(done, active, open))}
+	groups := splitTasks(b.Tasks)
+	lines := []string{strings.TrimSpace(countLine(groups))}
 	row := func(mark string, t task) string { return terminalText(mark+" "+t.ID+": "+t.Title, 200) }
 	var recent task
-	for _, t := range done {
+	for _, t := range groups.Done {
 		if !t.CompletedAt.Before(recent.CompletedAt) {
 			recent = t
 		}
@@ -30,16 +33,25 @@ func footerLines(b board) []string {
 	if recent.ID != "" {
 		lines = append(lines, row("✔", recent))
 	}
-	remaining := append(active, open...)
-	visible := min(len(remaining), 5)
-	for i, t := range remaining[:visible] {
-		mark := "◻"
-		if i < len(active) {
-			mark = "◼"
-		}
-		lines = append(lines, row(mark, t))
+	// One row stays reserved for open work, so the next task is not hidden behind the rest.
+	limit := footerRows - min(1, len(groups.Open))
+	shown := 0
+	for _, t := range groups.Active[:min(len(groups.Active), limit)] {
+		lines = append(lines, row("◼", t))
+		shown++
 	}
-	if omitted := len(remaining) - visible; omitted > 0 {
+	for _, t := range groups.Waiting[:min(len(groups.Waiting), limit-shown)] {
+		if note := statusNote(t.Status); note != "" {
+			t.Title += " (" + note + ")"
+		}
+		lines = append(lines, row("◷", t))
+		shown++
+	}
+	for _, t := range groups.Open[:min(len(groups.Open), footerRows-shown)] {
+		lines = append(lines, row("◻", t))
+		shown++
+	}
+	if omitted := len(groups.Active) + len(groups.Waiting) + len(groups.Open) - shown; omitted > 0 {
 		lines = append(lines, fmt.Sprintf("… +%d pending", omitted))
 	}
 	return lines

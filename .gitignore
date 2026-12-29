@@ -200,8 +200,9 @@ herdr/*
 # herdrのdebugビルドが実行時に使う設定ディレクトリ(cargo testが書き込む)
 /herdr-dev/
 
-# Cursor CLI (local configuration)
-cursor/
+# Cursor CLI (local configuration; only the public hook template is tracked)
+/cursor/*
+!/cursor/hooks.public.json
 
 # Gemini CLI (local configuration)
 gemini/

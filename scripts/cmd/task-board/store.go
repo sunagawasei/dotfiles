@@ -2,11 +2,14 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -24,10 +27,11 @@ type task struct {
 }
 
 type board struct {
-	Shared  bool
-	Session string
-	Tasks   []task
-	fields  map[string]json.RawMessage
+	Shared   bool
+	Session  string
+	Tasks    []task
+	fields   map[string]json.RawMessage
+	revision string // hash of the file as loaded
 }
 
 func emptyFields() map[string]json.RawMessage {
@@ -59,9 +63,34 @@ func kind(status string) string {
 		return "done"
 	case "implementing", "fixing", "running":
 		return "active"
+	case "waiting":
+		return "waiting"
 	default:
 		return "open"
 	}
+}
+
+// statusNote returns the reason written after the status word, without its one outer pair of parentheses.
+func statusNote(status string) string {
+	note := strings.TrimLeft(strings.TrimPrefix(status, statusWord(status)), " \t:：")
+	note = strings.TrimSpace(note)
+	runes := []rune(note)
+	if len(runes) < 2 || !strings.ContainsRune("(（", runes[0]) || !strings.ContainsRune(")）", runes[len(runes)-1]) {
+		return note
+	}
+	depth := 0
+	for i, r := range runes {
+		switch r {
+		case '(', '（':
+			depth++
+		case ')', '）':
+			depth--
+			if depth == 0 && i != len(runes)-1 {
+				return note
+			}
+		}
+	}
+	return strings.TrimSpace(string(runes[1 : len(runes)-1]))
 }
 
 func loadBoard(path string) (board, error) {
@@ -69,7 +98,7 @@ func loadBoard(path string) (board, error) {
 	if err != nil {
 		return board{}, err
 	}
-	var b board
+	b := board{revision: fmt.Sprintf("%x", sha256.Sum256(raw))}
 	if err := json.Unmarshal(raw, &b.fields); err != nil {
 		return b, err
 	}
@@ -144,9 +173,12 @@ func (b *board) readLegacyOverlays(path string) {
 	}
 }
 
-func (b board) save(path string) error {
+// entries writes each task's typed values back into its fields, which keep unknown keys.
+func (b board) entries() []map[string]json.RawMessage {
 	entries := make([]map[string]json.RawMessage, 0, len(b.Tasks))
 	for _, t := range b.Tasks {
+		put(t.fields, "id", t.ID)
+		put(t.fields, "title", t.Title)
 		put(t.fields, "status", t.Status)
 		if t.CompletedAt.IsZero() || kind(t.Status) != "done" {
 			delete(t.fields, "completed_at")
@@ -155,7 +187,11 @@ func (b board) save(path string) error {
 		}
 		entries = append(entries, t.fields)
 	}
-	b.fields["tasks"], _ = json.Marshal(entries)
+	return entries
+}
+
+func (b board) save(path string) error {
+	b.fields["tasks"], _ = json.Marshal(b.entries())
 	b.fields["task_board_shared"] = json.RawMessage("true")
 	put(b.fields, "updated_at", time.Now().UTC().Format(time.RFC3339Nano))
 	return writeJSON(path, b.fields, 0644)
@@ -256,11 +292,110 @@ func (b *board) addTask(id, title string) (bool, error) {
 	return true, nil
 }
 
-func (b *board) setStatus(id, status string, ifOpen bool) (bool, error) {
+func checkStatus(status string) error {
 	switch statusWord(status) {
 	case "queued", "waiting", "implementing", "fixing", "running", "done", "merged":
-	default:
-		return false, fmt.Errorf("unknown task status %q", status)
+		return nil
+	}
+	return fmt.Errorf("unknown task status %q", status)
+}
+
+func (b *board) editTask(id, title string) (bool, error) {
+	if strings.TrimSpace(title) == "" {
+		return false, errors.New("task title must not be empty")
+	}
+	i := indexOf(b.Tasks, id)
+	if i < 0 {
+		return false, fmt.Errorf("task %q not found", id)
+	}
+	if b.Tasks[i].Title == title {
+		return false, nil
+	}
+	b.Tasks[i].Title = title
+	return true, nil
+}
+
+func (b *board) removeTask(id string) (bool, error) {
+	i := indexOf(b.Tasks, id)
+	if i < 0 {
+		return false, fmt.Errorf("task %q not found", id)
+	}
+	b.Tasks = slices.Delete(b.Tasks, i, i+1)
+	return true, nil
+}
+
+// parseEntries accepts the output of `list --json` or a bare task array.
+func parseEntries(raw []byte) ([]map[string]json.RawMessage, error) {
+	var entries []map[string]json.RawMessage
+	if json.Unmarshal(raw, &entries) == nil && entries != nil {
+		return entries, nil
+	}
+	var doc struct {
+		Tasks []map[string]json.RawMessage `json:"tasks"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil || doc.Tasks == nil {
+		return nil, errors.New("input must be a task array or an object with a tasks array")
+	}
+	return doc.Tasks, nil
+}
+
+// syncTasks replaces the list with entries, keeping what an existing ID already recorded.
+func (b *board) syncTasks(entries []map[string]json.RawMessage) (bool, error) {
+	before, err := json.Marshal(b.entries())
+	if err != nil {
+		return false, err
+	}
+	tasks := make([]task, 0, len(entries))
+	for _, input := range entries {
+		id := stringField(input, "id")
+		if strings.TrimSpace(id) == "" || indexOf(tasks, id) != -1 {
+			return false, fmt.Errorf("missing or duplicate task ID %q", id)
+		}
+		t := task{ID: id, Status: "queued", fields: emptyFields()}
+		i := indexOf(b.Tasks, id)
+		if i >= 0 {
+			t = b.Tasks[i]
+			t.fields = maps.Clone(t.fields)
+		}
+		maps.Copy(t.fields, input)
+		if _, ok := input["title"]; ok {
+			t.Title = stringField(input, "title")
+		}
+		if strings.TrimSpace(t.Title) == "" {
+			return false, fmt.Errorf("task %q needs a title", id)
+		}
+		wasDone := i >= 0 && kind(t.Status) == "done"
+		if _, ok := input["status"]; ok {
+			t.Status = stringField(input, "status")
+			// A stored status this version does not know may be sent back unchanged.
+			if i < 0 || t.Status != b.Tasks[i].Status {
+				if err := checkStatus(t.Status); err != nil {
+					return false, err
+				}
+			}
+		}
+		if i < 0 {
+			t.CompletedAt, _ = time.Parse(time.RFC3339Nano, stringField(input, "completed_at"))
+		}
+		if !wasDone && kind(t.Status) == "done" && t.CompletedAt.IsZero() {
+			t.CompletedAt = time.Now().UTC()
+		}
+		if kind(t.Status) != "done" {
+			t.CompletedAt = time.Time{}
+		}
+		tasks = append(tasks, t)
+	}
+	b.Tasks = tasks
+	after, err := json.Marshal(b.entries())
+	if err != nil {
+		return false, err
+	}
+	return !bytes.Equal(before, after), nil
+}
+
+func (b *board) setStatus(id, status string, ifOpen bool) (bool, error) {
+	if err := checkStatus(status); err != nil {
+		return false, err
 	}
 	i := indexOf(b.Tasks, id)
 	if i < 0 {
@@ -286,11 +421,12 @@ func (b *board) moveTask(id string, step int) (bool, error) {
 	if i < 0 {
 		return false, fmt.Errorf("task %q not found", id)
 	}
-	if kind(b.Tasks[i].Status) != "open" {
-		return false, errors.New("only open tasks can be reordered")
+	group := kind(b.Tasks[i].Status)
+	if group != "open" && group != "waiting" {
+		return false, errors.New("only open or waiting tasks can be reordered")
 	}
 	for j := i + step; j >= 0 && j < len(b.Tasks); j += step {
-		if kind(b.Tasks[j].Status) == "open" {
+		if kind(b.Tasks[j].Status) == group {
 			b.Tasks[i], b.Tasks[j] = b.Tasks[j], b.Tasks[i]
 			return true, nil
 		}

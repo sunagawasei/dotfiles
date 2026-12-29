@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -220,13 +221,15 @@ func run(stdout, stderr io.Writer, opts options) error {
 		issues = append(issues, findBrokenSymlinks(dir)...)
 	}
 
-	// 6. Verify Codex hooks parity with codex/hooks.public.json.
+	// 6. Verify Codex and Cursor hooks parity with their public templates.
 	if opts.checkHooks {
 		pubPath := filepath.Join(opts.repo, "codex", "hooks.public.json")
 		userPath := filepath.Join(opts.codexHome, "hooks.json")
 		if _, err := os.Stat(pubPath); err == nil {
 			issues = append(issues, checkCodexHooksParity(pubPath, userPath)...)
 		}
+		issues = append(issues, checkCursorHooksParity(
+			filepath.Join(opts.repo, "cursor", "hooks.public.json"), filepath.Join(opts.home, ".cursor", "hooks.json"))...)
 	}
 
 	if len(issues) > 0 {
@@ -393,6 +396,45 @@ func checkCodexHooksParity(publicPath, userPath string) []string {
 				if !matched {
 					issues = append(issues, fmt.Sprintf("codex hooks.%s missing/drifted %q (matcher=%q timeout=%d) — run cd scripts && go run ./cmd/install-codex-hooks", ev, wantCmd, pg.Matcher, ph.Timeout))
 				}
+			}
+		}
+	}
+	return issues
+}
+
+type cursorHooks struct {
+	Hooks map[string][]cursorHook `json:"hooks"`
+}
+
+type cursorHook struct {
+	Matcher string `json:"matcher"`
+	Command string `json:"command"`
+	Timeout int    `json:"timeout"`
+}
+
+// checkCursorHooksParity requires every public hook in the user file; other hooks there are left alone.
+func checkCursorHooksParity(publicPath, userPath string) []string {
+	var pub, user cursorHooks
+	for _, f := range []struct {
+		path string
+		doc  *cursorHooks
+	}{{publicPath, &pub}, {userPath, &user}} {
+		raw, err := os.ReadFile(f.path)
+		if err == nil {
+			err = json.Unmarshal(raw, f.doc)
+		}
+		if err != nil {
+			return []string{fmt.Sprintf("cursor hooks %s: %v", f.path, err)}
+		}
+	}
+	if len(pub.Hooks) == 0 {
+		return []string{fmt.Sprintf("cursor hooks %s: no hooks defined", publicPath)}
+	}
+	var issues []string
+	for _, event := range slices.Sorted(maps.Keys(pub.Hooks)) {
+		for _, want := range pub.Hooks[event] {
+			if !slices.Contains(user.Hooks[event], want) {
+				issues = append(issues, fmt.Sprintf("cursor hooks.%s missing/drifted %q (matcher=%q timeout=%d) in %s", event, want.Command, want.Matcher, want.Timeout, userPath))
 			}
 		}
 	}

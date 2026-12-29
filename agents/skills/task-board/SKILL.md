@@ -17,7 +17,7 @@ Codex の入力フックが示すペイン ID は照合用の候補として使�
 
 1. 依頼で指定された一覧を優先する。Herdr の作業ペインとサーバーを特定し、`herdr pane get "$owner"` とレイアウトで作業内容を照合する。環境に `HERDR_ACTIVE_PANE_ID` と `HERDR_PANE_ID` がなく `run this from a Herdr pane` が出た場合も、Herdr スキルで実際の作業ペインを特定する。フォーカスだけで推測しない。特定できなければ一覧の記録だけ進め、未接続と報告する。
 2. `task-board visible --pane "$owner"` で接続先を確認する。同じ作業なら引き継ぎ、別作業なら切り替えの明示依頼がない限り保持する。非表示に切り替えても接続と全件タブは残る。通信エラーを未接続と扱わない。
-3. 作業ごとに一意な一覧を選ぶ。以下の各操作は**別々に実行**する。既存の一覧は今回のものと確認してから読み、一覧がなければ init、ID がなければ add、着手前なら set だけを行う。既存 ID のタイトルが異なる場合は停止する。already exists でも保存内容を再確認し、完了や待機を上書きしない。
+3. 一覧はセッション全体のテーマ名にし、分かっている後続の作業も着手前に先に積む。作業ごとに一意な一覧を選ぶ。以下の各操作は**別々に実行**する。既存の一覧は今回のものと確認してから読み、一覧がなければ init、ID がなければ add、着手前なら set だけを行う。既存 ID のタイトルが異なる場合は停止する。already exists でも保存内容を再確認し、完了や待機を上書きしない。
 
 ```sh
 task-board init --list .claude/tasks/feature.json
@@ -45,11 +45,23 @@ go -C ~/.config/scripts run ./cmd/task-board connect --pane "$owner" --list "$li
 
 現在のゴールと一覧を照合し、新たに必要な作業を追加する。取りやめた作業は完了扱いにせず一覧から外す。方針が変わったら残りの項目を書き換え、実行順に並べ直す。会話内の一覧や Codex の `update_plan` にも同じ変更を反映する。
 
-`task-board` では追加に `add`、未着手の項目の並べ替えに `move` を使う。削除や改名が必要なら、同じ作業用に新しい一覧を作り、引き継ぐ項目の進捗と待機理由を保つ。Herdr では `visible` で今回専用の一覧だと確認できた場合だけ、`task-board detach --pane "$owner"` で旧一覧の表示を外し、上の手順で新しい一覧を接続して確認する。共有中の表示は保ち、最新の一覧を会話内に示す。
+同じセッションで後から頼まれた作業や途中の割り込みも、同じ一覧に `add` で足す。全件が `done` になった後に次の作業へ入るときは、始める前に積み増す。
+
+追加は `add`、改名は `edit`、削除は `remove`、未着手または待機の項目の並べ替えは `move` を使う。まとめて書き換えるときは `list --json` の `revision` を `sync` に渡す。`sync` は入力にない項目を削除するので、残す項目をすべて含める。revision が変わって失敗した場合は `list` からやり直す。
+
+```sh
+task-board edit --list .claude/tasks/feature.json T1 '新しい題名'
+task-board remove --list .claude/tasks/feature.json T2
+task-board list --list .claude/tasks/feature.json --json
+task-board sync --list .claude/tasks/feature.json --if-revision "$rev" --from tasks.json
+task-board status --pane "$owner" --json
+```
+
+接続状態と件数の確認には `status` を使う。`{"attached":false}` は未接続を表し、エラー終了は未接続とは扱わない。書き込めない一覧と別作業の一覧は保持する。
 
 ## 状態を更新する
 
-着手時に `implementing`、待ちが発生したら理由付きの `waiting`、成果を確認したら `done` を記録する。commit、PR、査読、デプロイなどの節目では、該当タスクの行が実態と合っているか確認する。
+着手時に `implementing`、待ちが発生したら理由付きの `waiting`（本人に判断を求める場合は質問する前に記録する）、成果を確認したら `done` を記録する。commit、PR、査読、デプロイなどの節目では、該当タスクの行が実態と合っているか確認する。
 
 ```sh
 task-board set --list .claude/tasks/feature.json T1 implementing
@@ -57,5 +69,7 @@ task-board set --list .claude/tasks/feature.json T1 'waiting (レビュー待ち
 task-board set --list .claude/tasks/feature.json T1 'done (動作確認済み)'
 task-board move --list .claude/tasks/feature.json T2 up
 ```
+
+Cursor Agent は、ツールを呼ばずに続くターンには hook の案内が届かない。そのターンでも作業が増減したり待ちに入ったりしたら、この手順で一覧を更新する。
 
 状態と順序は CLI で保存する。従来のセッション付き一覧は Herdr で閲覧できる。共有して更新を続ける場合は、新しい一覧に必要な作業を引き継ぐ。手書きでセッション指定のない一覧は `task-board share --list <一覧>` で共有へ切り替えられる。

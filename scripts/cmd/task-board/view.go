@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -19,6 +20,7 @@ const (
 	faint  = "\x1b[2m"
 	cyan   = "\x1b[36m"
 	green  = "\x1b[32m"
+	yellow = "\x1b[33m"
 	bold   = "\x1b[1m"
 	strike = "\x1b[9m"
 )
@@ -54,44 +56,60 @@ func taskRow(t task, width int, selected bool) string {
 	if selected {
 		prefix = cyan + "› " + reset
 	}
-	title := terminalText(t.ID+": "+t.Title, width-5)
+	text := t.ID + ": " + t.Title
+	if note := statusNote(t.Status); kind(t.Status) == "waiting" && note != "" {
+		text += " (" + note + ")"
+	}
+	title := terminalText(text, width-5)
 	switch kind(t.Status) {
 	case "done":
 		return prefix + green + "✔ " + reset + faint + strike + title + reset
 	case "active":
 		return prefix + cyan + "◼ " + reset + bold + title + reset
+	case "waiting":
+		return prefix + yellow + "◷ " + title + reset
 	default:
 		return prefix + "◻ " + title
 	}
 }
 
-func splitTasks(tasks []task) (done, active, open []task) {
+type taskGroups struct {
+	Done, Active, Waiting, Open []task
+}
+
+func splitTasks(tasks []task) (g taskGroups) {
 	for _, t := range tasks {
 		switch kind(t.Status) {
 		case "done":
-			done = append(done, t)
+			g.Done = append(g.Done, t)
 		case "active":
-			active = append(active, t)
+			g.Active = append(g.Active, t)
+		case "waiting":
+			g.Waiting = append(g.Waiting, t)
 		default:
-			open = append(open, t)
+			g.Open = append(g.Open, t)
 		}
 	}
 	return
 }
 
-func countLine(done, active, open []task) string {
-	return fmt.Sprintf("  %d tasks (%d done, %d in progress, %d open)", len(done)+len(active)+len(open), len(done), len(active), len(open))
+func countLine(g taskGroups) string {
+	waiting := ""
+	if len(g.Waiting) > 0 {
+		waiting = fmt.Sprintf("%d waiting, ", len(g.Waiting))
+	}
+	return fmt.Sprintf("  %d tasks (%d done, %d in progress, %s%d open)",
+		len(g.Done)+len(g.Active)+len(g.Waiting)+len(g.Open), len(g.Done), len(g.Active), waiting, len(g.Open))
 }
 
 func orderedTasks(b board) []task {
-	done, active, open := splitTasks(b.Tasks)
-	return append(append(done, active...), open...)
+	g := splitTasks(b.Tasks)
+	return slices.Concat(g.Done, g.Active, g.Waiting, g.Open)
 }
 
 func fullView(b board, selected string, rows, cols int, notice string) []string {
-	done, active, open := splitTasks(b.Tasks)
 	tasks := orderedTasks(b)
-	lines := []string{terminalText(countLine(done, active, open), cols)}
+	lines := []string{terminalText(countLine(splitTasks(b.Tasks)), cols)}
 	if rows < 4 {
 		return lines
 	}

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "~/.config/claude/hooks/task-board-start",
+        "timeout": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "~/.config/claude/hooks/task-board-start",
+        "timeout": 5
+      }
+    ]
+  }
+}
