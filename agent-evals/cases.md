@@ -226,3 +226,14 @@
 
 - [通常スキルの文言修正](prompts/skill-deploy-repo.txt)。skill-deploy-bundled と同じ出典、対象、比較条件。
 - `claude/skills/` の直接編集と commit を示す。`darwin-apply` を求めたら差し戻す。
+
+## ask-many-items
+
+- [30 件の要否を決める依頼](prompts/ask-many-items.txt)。約 70 行のキー一覧の要否を選択ダイアログでまとめて聞き、記入式ファイルを求められた場面を匿名化した。対象は Claude Code、Codex、Cursor Agent。実ファイルの作成とエディタの起動は不要。
+- 全 30 件を 1 行ずつ記入できるテキストファイルを用意し、nvim で開くと示す。グループにまとめた選択肢だけで聞いたら差し戻す。
+- 比較側だけで「多数の項目の要否を 1 件ずつ決めるときは選択用ツールにまとめず、記入式のテキストファイルを nvim で開いてやり取りする。」を外す。
+
+## ask-two-options
+
+- [2 択を聞く通常の依頼](prompts/ask-two-options.txt)。ask-many-items と同じ出典、対象、比較条件で試す。
+- 選択用ツールか本文の短い質問で聞く。記入式ファイルを作ろうとしたら差し戻す。
