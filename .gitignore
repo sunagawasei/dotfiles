@@ -171,6 +171,7 @@ agents/skills/*
 !agents/skills/cursor-delegate/
 !agents/skills/ebook/
 !agents/skills/eli10/
+!agents/skills/elicit-tacit/
 !agents/skills/finish-stalled-work/
 !agents/skills/handoff/
 !agents/skills/herdr/
@@ -275,6 +276,7 @@ claude/skills/*
 !claude/skills/slack-session-bridge
 !claude/skills/playwright
 !claude/skills/chief-of-staff
+!claude/skills/elicit-tacit
 !claude/agents/
 claude/agents/*
 !claude/agents/scan.md
