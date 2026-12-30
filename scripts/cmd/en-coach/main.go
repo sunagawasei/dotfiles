@@ -314,7 +314,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case tea.KeyMsg:
 		k := v.String()
-		if k != "ctrl+s" {
+		if k != "ctrl+y" {
+			if m.confirm {
+				m.note = ""
+			}
 			m.confirm = false
 		}
 		switch k {
@@ -340,6 +343,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.st.Sample == "" {
 				return m, nil
 			}
+			if !m.confirm {
+				m.confirm, m.note = true, "もう一度 ^Y で見本を "+m.t.agent+" に送信"
+				return m, nil
+			}
 			return m.send(m.st.Sample)
 		case "enter":
 			if m.st.Copying {
@@ -362,10 +369,6 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+s":
 			text := strings.TrimSpace(m.in.Value())
 			if !m.st.Copying || text == "" {
-				return m, nil
-			}
-			if !m.confirm {
-				m.confirm, m.note = true, "もう一度 ^S で "+m.t.agent+" に送信"
 				return m, nil
 			}
 			return m.send(text)
