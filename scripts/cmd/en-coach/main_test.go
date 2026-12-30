@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	tea "github.com/charmbracelet/bubbletea"
+
 	"github.com/charmbracelet/bubbles/textarea"
 )
 
@@ -106,24 +108,48 @@ func TestReset(t *testing.T) {
 	}
 }
 
-func TestSetModeKeepsDrafts(t *testing.T) {
+func TestModeSwitchKeepsInput(t *testing.T) {
+	m := model{dir: t.TempDir(), in: textarea.New(), st: state{Sample: "hi"}}
+	m.in.Focus()
+	m.in.SetValue("書きかけ")
+	for _, copying := range []bool{true, false} {
+		next, _ := m.Update(tea.KeyMsg{Type: tea.KeyCtrlQ})
+		m = next.(model)
+		if m.st.Copying != copying || m.in.Value() != "書きかけ" {
+			t.Fatalf("copying=%v input=%q", m.st.Copying, m.in.Value())
+		}
+	}
+	m.receive("request_or_question", result{Text: "<sample>new one</sample>"})
+	if m.in.Value() != "書きかけ" || !m.st.Copying {
+		t.Fatalf("回答で消えた: %q", m.in.Value())
+	}
+}
+
+func TestDeleteLine(t *testing.T) {
 	m := model{in: textarea.New()}
-	m.in.SetValue("質問の書きかけ")
-	for _, step := range []struct {
-		copying      bool
-		before, want string
-	}{
-		{true, "", ""},
-		{false, "写本の書きかけ", "質問の書きかけ"},
-		{true, "", "写本の書きかけ"},
-	} {
-		if step.before != "" {
-			m.in.SetValue(step.before)
-		}
-		m.setMode(step.copying)
-		if got := m.in.Value(); got != step.want {
-			t.Fatalf("got %q, want %q", got, step.want)
-		}
+	m.in.Focus()
+	m.in.SetValue("a\nb\nc")
+	m.in.CursorUp()
+	m.deleteLine()
+	if m.in.Value() != "a\nc" || m.in.Line() != 1 {
+		t.Fatalf("got %q line %d", m.in.Value(), m.in.Line())
+	}
+	m.deleteLine()
+	m.deleteLine()
+	m.deleteLine()
+	if m.in.Value() != "" {
+		t.Fatalf("got %q", m.in.Value())
+	}
+}
+
+func TestCoachChatKeepsAllRequests(t *testing.T) {
+	h := []entry{{"agent", "返信"}, {"me", "最初の依頼"}, {"coach", "古い返答"}}
+	for range 10 {
+		h = append(h, entry{"me", "依頼"}, entry{"coach", "返答"})
+	}
+	got := coachChat(h)
+	if !strings.Contains(got, "me: 最初の依頼") || strings.Contains(got, "古い返答") || strings.Contains(got, "返信") {
+		t.Fatalf("got %s", got)
 	}
 }
 
@@ -149,12 +175,6 @@ func TestStash(t *testing.T) {
 	if m.in.Value() != "" || m.st.Stash != "長い質問" {
 		t.Fatalf("退避できていない: %q %q", m.in.Value(), m.st.Stash)
 	}
-	m.setMode(true)
-	m.stash()
-	if m.in.Value() != "" {
-		t.Fatalf("別のモードの退避が戻った: %q", m.in.Value())
-	}
-	m.setMode(false)
 	m.in.SetValue("割り込み")
 	m.stash()
 	if m.in.Value() != "長い質問" || m.st.Stash != "割り込み" {

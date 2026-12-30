@@ -24,9 +24,8 @@ type entry struct{ Who, Text string } // Who: agent, me, coach, sent
 
 type state struct {
 	Sample, Literal, Input string
-	Other                  string // 今のモードではない方の書きかけ
 	CursorModel            string // 直近の回答に使われたモデル
-	Stash, OtherStash      string // 退避した書きかけ(Other と同じくモードごと)
+	Stash                  string // 退避した書きかけ
 	Copying                bool
 	History                []entry
 	Pending                *job
@@ -123,11 +122,11 @@ func (m model) chat() string {
 		title, color, right := "◎ コーチ", cyan, false
 		switch e.Who {
 		case "agent":
-			title, color = "⏺ "+m.t.agent+"(直近の返信)", dimC
+			title, color = "⏺ "+m.t.agent+" の返信", dimC
 		case "me":
 			title, color, right = "あなた", violet, true
 		case "sent":
-			title, color, right = "➤ あなた → "+m.t.agent+" に送信", violet, true
+			title, color, right = "➤ "+m.t.agent+" に送ったよ", violet, true
 		}
 		text := e.Text
 		if !right {
@@ -149,7 +148,7 @@ func (m model) sampleBox() string {
 	}
 	text := lipgloss.NewStyle().Foreground(cyan).Bold(true).Width(m.w - 4).Render(m.st.Sample)
 	if m.st.Literal != "" {
-		text += "\n" + dim.Width(m.w-4).Render("直訳: "+m.st.Literal)
+		text += "\n" + dim.Width(m.w-4).Render("直訳 "+m.st.Literal)
 	}
 	return lipgloss.NewStyle().Border(lipgloss.ThickBorder(), false, false, false, true).BorderForeground(cyan).PaddingLeft(1).Render(text)
 }
@@ -162,7 +161,7 @@ func (m *model) layout() {
 	m.in.SetWidth(m.w - 4)
 	rows := inputRows(m.in.Value(), m.in.Width())
 	m.in.SetHeight(rows)
-	used := rows + 6 // 見出し、入力欄のラベルと枠、状態とキー
+	used := rows + 7 // 見出し、入力欄のラベルと枠、状態、キー(2 行まで)
 	if s := m.sampleBox(); s != "" {
 		used += lipgloss.Height(s) + 1
 	}
@@ -209,18 +208,6 @@ func (m *model) reset(msgs []string) {
 	m.showLatest(msgs)
 }
 
-// setMode は聞く欄と写本欄を切り替える。書きかけはそれぞれ残す。
-func (m *model) setMode(copying bool) {
-	if copying == m.st.Copying {
-		return
-	}
-	other := m.st.Other
-	m.st.Other = m.in.Value()
-	m.in.SetValue(other)
-	m.st.Stash, m.st.OtherStash = m.st.OtherStash, m.st.Stash
-	m.st.Copying = copying
-}
-
 // stash は書きかけを退避する。入力欄が空なら戻し、両方にあれば入れ替える。
 func (m *model) stash() {
 	v := m.st.Stash
@@ -228,32 +215,40 @@ func (m *model) stash() {
 	m.in.SetValue(v)
 }
 
-// send は text をエージェントに送り、聞く欄の書きかけだけを残す。
+// deleteLine はカーソルのある行を丸ごと消す。
+func (m *model) deleteLine() {
+	lines := strings.Split(m.in.Value(), "\n")
+	row := min(m.in.Line(), len(lines)-1)
+	lines = slices.Delete(lines, row, row+1)
+	m.in.SetValue(strings.Join(lines, "\n"))
+	for m.in.Line() > row {
+		m.in.CursorUp()
+	}
+	m.in.CursorStart()
+}
+
+// send は text をエージェントに送る。写している途中の文は用済みなので消し、質問の書きかけは残す。
 func (m model) send(text string) (tea.Model, tea.Cmd) {
 	if out, err := herdr("agent", "prompt", m.t.pane, text); err != nil {
-		m.note = "送信失敗: " + string(out)
+		m.note = "送れませんでした: " + string(out)
 		return m, nil
 	}
 	m.add("sent", text)
-	m.setMode(false)
-	m.st.Sample, m.st.Literal, m.st.Other, m.st.OtherStash = "", "", "", ""
+	if m.st.Copying {
+		m.in.Reset()
+	}
+	m.st.Sample, m.st.Literal, m.st.Copying = "", "", false
 	m.save()
 	return m, tea.Quit
 }
 
 // submit は自分の発言を会話に足し、問い合わせを始める。
 func (m model) submit(kind, said, text string) (tea.Model, tea.Cmd) {
-	var h []string
-	for _, e := range last(m.st.History, 10) {
-		if e.Who != "agent" {
-			h = append(h, e.Who+": "+e.Text)
-		}
-	}
 	p := fmt.Sprintf("<agent_conversation>\n%s\n</agent_conversation>\n<coach_chat>\n%s\n</coach_chat>\n<current_sample>\n%s\n</current_sample>\n<%s>\n%s\n</%s>",
-		m.ctx, strings.Join(h, "\n"), m.st.Sample, kind, text, kind)
+		m.ctx, coachChat(m.st.History), m.st.Sample, kind, text, kind)
 	j, err := startJob(m.dir, kind, p)
 	if err != nil {
-		m.note = "失敗: " + err.Error()
+		m.note = "問い合わせできませんでした: " + err.Error()
 		return m, nil
 	}
 	m.add("me", said)
@@ -268,7 +263,7 @@ func (m *model) receive(kind string, r result) {
 	m.st.Pending = nil
 	m.st.CursorModel = cmp.Or(r.Model, m.st.CursorModel)
 	if r.Error != "" {
-		m.note = "失敗: " + r.Error
+		m.note = "回答を取れませんでした: " + r.Error
 		m.save()
 		return
 	}
@@ -279,11 +274,8 @@ func (m *model) receive(kind string, r result) {
 	// 確認の返答や同じ見本では、書きかけの写本を消さない。
 	if kind != "check" && sample != "" && plain(sample) != m.st.Sample {
 		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
-		m.setMode(true)
-		// 前の見本の写本は使えないので消す。
-		m.in.Reset()
-		m.st.Stash = ""
-		rest = strings.TrimSpace("見本を下に出したよ。\n" + rest)
+		// 書きかけは消さない。
+		m.st.Copying = true
 	}
 	if rest != "" {
 		m.add("coach", rest)
@@ -342,13 +334,23 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "pgdown", "ctrl+d":
 			m.vp.HalfPageDown()
 			return m, nil
+		case "alt+k":
+			m.vp.ScrollUp(1)
+			return m, nil
+		case "alt+j":
+			m.vp.ScrollDown(1)
+			return m, nil
+		case "ctrl+x":
+			m.deleteLine()
+			m.save()
+			return m, nil
 		case "ctrl+n":
 			m.reset(recent(m.t))
 			m.layout()
 			m.save()
 			return m, nil
 		case "ctrl+q":
-			m.setMode(!m.st.Copying && m.st.Sample != "")
+			m.st.Copying = !m.st.Copying && m.st.Sample != ""
 			m.save()
 			return m, nil
 		case "ctrl+y":
@@ -356,7 +358,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			if !m.confirm {
-				m.confirm, m.note = true, "もう一度 ^Y で見本を "+m.t.agent+" に送信"
+				m.confirm, m.note = true, "^Y をもう一度押すと、見本を "+m.t.agent+" に送ります"
 				return m, nil
 			}
 			return m.send(m.st.Sample)
@@ -409,14 +411,14 @@ func (m model) View() string {
 	}
 	s := shimmer("✦ 英語コーチ", m.frame) + dim.MaxWidth(max(m.w-12, 1)).Render(" → "+m.t.agent+"  ·  "+provider+" / "+cmp.Or(m.st.CursorModel, modelAlias)+" / effort "+effort) + "\n" + m.vp.View() + "\n"
 	if box := m.sampleBox(); box != "" {
-		s += dim.Render("写す見本") + "\n" + box + "\n"
+		s += dim.Render("見本") + "\n" + box + "\n"
 	}
-	label, color, keys := "聞く(日本語 OK)", violet, "Enter 送る  ^J 改行"
+	label, color, keys := "質問(日本語でOK)", violet, "Enter 質問  ^J 改行"
 	if m.st.Copying {
-		label, color, keys = "写本", cyan, "Enter 改行  ^K 確認  ^S 送信"
+		label, color, keys = "見本を写す", cyan, "Enter 改行  ^K 添削  ^S 送信"
 	}
 	if m.st.Sample != "" {
-		keys += "  ^Y 見本を送る"
+		keys += "  ^Y 見本を送信"
 	}
 	s += lipgloss.NewStyle().Foreground(color).Bold(true).Render("❯ "+label) + "\n"
 	s += lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(color).Width(m.w-2).Render(m.in.View()) + "\n"
@@ -425,9 +427,9 @@ func (m model) View() string {
 		status = lipgloss.NewStyle().Foreground(cyan).Render(frames[m.frame%len(frames)]) + " " + shimmer("考え中…", m.frame*2)
 	}
 	if m.st.Stash != "" {
-		status = strings.TrimSpace(status + "  " + dim.Render("退避中(^Z で戻す)"))
+		status = strings.TrimSpace(status + "  " + dim.Render("退避あり(^Z で戻す)"))
 	}
-	return s + status + "\n" + dim.MaxWidth(m.w).Render(keys+"  ^Z 退避  ^Q 切替  ^U/^D 履歴  ^N 新規  Esc 閉じる")
+	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^Z 退避  ^Q 質問⇔写す  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
 }
 
 func main() {
