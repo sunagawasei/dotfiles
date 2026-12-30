@@ -18,25 +18,74 @@ Tone of the suggested English: very casual, like someone in their 20s chatting w
 When you suggest or revise English to type, put ONLY that English inside <sample></sample> (1-3 short lines). Right after it, put a literal Japanese translation inside <literal></literal>: line by line, following the English structure closely even if the Japanese sounds a bit stiff. Outside the tags write short, friendly Japanese: a gloss of hard words, or the answer to their question. No markdown headings or tables.
 For a check: compare the typed text with the current sample and point out mistakes briefly. Different wording that is correct and natural is fine.`
 
-const answerTimeout = 2 * time.Minute
+const (
+	answerTimeout = 2 * time.Minute
+	modelAlias    = "sonnet"
+	effort        = "medium"
+)
 
-func ask(prompt string) (string, error) {
+// provider は claude -p の接続先。環境変数で切り替わる。
+func provider() string {
+	for _, p := range []struct{ env, name string }{
+		{"CLAUDE_CODE_USE_BEDROCK", "Amazon Bedrock"},
+		{"CLAUDE_CODE_USE_VERTEX", "Google Vertex AI"},
+		{"CLAUDE_CODE_USE_FOUNDRY", "Microsoft Foundry"},
+	} {
+		if v := os.Getenv(p.env); v != "" && v != "0" && v != "false" {
+			return p.name
+		}
+	}
+	return "Anthropic"
+}
+
+// parseAnswer は claude -p の JSON 出力から回答と実際に使われたモデルを取り出す。
+func parseAnswer(out []byte) (result, error) {
+	var v struct {
+		Result     string
+		IsError    bool `json:"is_error"`
+		ModelUsage map[string]struct{ OutputTokens int }
+	}
+	if err := json.Unmarshal(out, &v); err != nil {
+		return result{}, err
+	}
+	if v.IsError {
+		return result{}, errors.New(v.Result)
+	}
+	r, most := result{Text: strings.TrimSpace(v.Result)}, -1
+	// 補助モデルが混ざる場合に備え、出力の多いものを回答したモデルとみなす。
+	for name, u := range v.ModelUsage {
+		if u.OutputTokens > most {
+			r.Model, most = name, u.OutputTokens
+		}
+	}
+	return r, nil
+}
+
+func ask(prompt string) (result, error) {
 	bin, err := exec.LookPath("claude")
 	if err != nil {
 		bin = filepath.Join(home, ".local/bin/claude")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), answerTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, "-p", "--model", "sonnet", "--tools", "", "--safe-mode", "--no-session-persistence", "--system-prompt", system)
+	cmd := exec.CommandContext(ctx, bin, "-p", "--model", modelAlias, "--effort", effort, "--output-format", "json", "--tools", "", "--safe-mode", "--no-session-persistence", "--system-prompt", system)
 	cmd.Stdin = strings.NewReader(prompt)
 	cmd.Dir = os.TempDir()
-	cmd.Env = append(os.Environ(), "CLAUDE_CONFIG_DIR="+configDir("CLAUDE_CONFIG_DIR", "claude"))
+	cmd.Env = append(os.Environ(), "CLAUDE_CONFIG_DIR="+configDir("CLAUDE_CONFIG_DIR", "claude"), "CLAUDE_CODE_EFFORT_LEVEL="+effort)
 	out, err := cmd.Output()
+	r, perr := parseAnswer(out)
 	if exit, ok := errors.AsType[*exec.ExitError](err); ok {
 		// claude -p は失敗理由を stdout に出すことがある。
-		return "", errors.New(strings.TrimSpace(string(exit.Stderr) + " " + string(out)))
+		detail := string(exit.Stderr)
+		if perr != nil {
+			detail += " " + perr.Error()
+		}
+		return result{}, errors.New(strings.TrimSpace(detail))
 	}
-	return strings.TrimSpace(string(out)), err
+	if err != nil {
+		return result{}, err
+	}
+	return r, perr
 }
 
 // job は popup を閉じても回答を受け取れるように、別セッションの子プロセスへ渡す問い合わせ。
@@ -46,7 +95,7 @@ type job struct {
 	Started time.Time
 }
 
-type result struct{ Text, Error string }
+type result struct{ Text, Model, Error string }
 
 func (j job) path(dir, ext string) string { return filepath.Join(dir, "job-"+j.ID+ext) }
 
@@ -84,7 +133,7 @@ func runWorker(base string) error {
 		return err
 	}
 	var r result
-	if r.Text, err = ask(string(prompt)); err != nil {
+	if r, err = ask(string(prompt)); err != nil {
 		r.Error = err.Error()
 	}
 	return writeJSON(base+".result", r)

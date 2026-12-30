@@ -105,3 +105,34 @@ func TestReset(t *testing.T) {
 		t.Fatalf("got %+v", m.st.History)
 	}
 }
+
+func TestSetModeKeepsDrafts(t *testing.T) {
+	m := model{in: textarea.New()}
+	m.in.SetValue("質問の書きかけ")
+	for _, step := range []struct {
+		copying      bool
+		before, want string
+	}{
+		{true, "", ""},
+		{false, "写本の書きかけ", "質問の書きかけ"},
+		{true, "", "写本の書きかけ"},
+	} {
+		if step.before != "" {
+			m.in.SetValue(step.before)
+		}
+		m.setMode(step.copying)
+		if got := m.in.Value(); got != step.want {
+			t.Fatalf("got %q, want %q", got, step.want)
+		}
+	}
+}
+
+func TestParseAnswer(t *testing.T) {
+	r, err := parseAnswer([]byte(`{"result":"ok\n","modelUsage":{"small":{"outputTokens":1},"main":{"outputTokens":9}}}`))
+	if err != nil || r.Text != "ok" || r.Model != "main" {
+		t.Fatalf("got %+v %v", r, err)
+	}
+	if _, err := parseAnswer([]byte(`{"is_error":true,"result":"期限切れ"}`)); err == nil || err.Error() != "期限切れ" {
+		t.Fatalf("got %v", err)
+	}
+}

@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -23,6 +24,8 @@ type entry struct{ Who, Text string } // Who: agent, me, coach, sent
 
 type state struct {
 	Sample, Literal, Input string
+	Other                  string // 今のモードではない方の書きかけ
+	Model                  string // 直近の回答に使われたモデル
 	Copying                bool
 	History                []entry
 	Pending                *job
@@ -205,6 +208,30 @@ func (m *model) reset(msgs []string) {
 	m.showLatest(msgs)
 }
 
+// setMode は聞く欄と写本欄を切り替える。書きかけはそれぞれ残す。
+func (m *model) setMode(copying bool) {
+	if copying == m.st.Copying {
+		return
+	}
+	other := m.st.Other
+	m.st.Other = m.in.Value()
+	m.in.SetValue(other)
+	m.st.Copying = copying
+}
+
+// send は text をエージェントに送り、聞く欄の書きかけだけを残す。
+func (m model) send(text string) (tea.Model, tea.Cmd) {
+	if out, err := herdr("agent", "prompt", m.t.pane, text); err != nil {
+		m.note = "送信失敗: " + string(out)
+		return m, nil
+	}
+	m.add("sent", text)
+	m.setMode(false)
+	m.st.Sample, m.st.Literal, m.st.Other = "", "", ""
+	m.save()
+	return m, tea.Quit
+}
+
 // submit は自分の発言を会話に足し、問い合わせを始める。
 func (m model) submit(kind, said, text string) (tea.Model, tea.Cmd) {
 	var h []string
@@ -230,6 +257,7 @@ func (m model) submit(kind, said, text string) (tea.Model, tea.Cmd) {
 
 func (m *model) receive(kind string, r result) {
 	m.st.Pending = nil
+	m.st.Model = cmp.Or(r.Model, m.st.Model)
 	if r.Error != "" {
 		m.note = "失敗: " + r.Error
 		m.save()
@@ -239,7 +267,9 @@ func (m *model) receive(kind string, r result) {
 	literal, rest := split(rest, "literal")
 	// 確認の返答や同じ見本では、書きかけの写本を消さない。
 	if kind != "check" && sample != "" && plain(sample) != m.st.Sample {
-		m.st.Sample, m.st.Literal, m.st.Copying = plain(sample), plain(literal), true
+		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
+		m.setMode(true)
+		// 前の見本の写本は使えないので消す。
 		m.in.Reset()
 		rest = strings.TrimSpace("見本を下に出したよ。\n" + rest)
 	}
@@ -303,10 +333,14 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.save()
 			return m, nil
 		case "ctrl+q":
-			m.st.Copying = !m.st.Copying && m.st.Sample != ""
-			m.in.Reset()
+			m.setMode(!m.st.Copying && m.st.Sample != "")
 			m.save()
 			return m, nil
+		case "ctrl+y":
+			if m.st.Sample == "" {
+				return m, nil
+			}
+			return m.send(m.st.Sample)
 		case "enter":
 			if m.st.Copying {
 				m.in.InsertString("\n")
@@ -334,15 +368,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.confirm, m.note = true, "もう一度 ^S で "+m.t.agent+" に送信"
 				return m, nil
 			}
-			if out, err := herdr("agent", "prompt", m.t.pane, text); err != nil {
-				m.note = "送信失敗: " + string(out)
-				return m, nil
-			}
-			m.add("sent", text)
-			m.st.Sample, m.st.Literal, m.st.Copying = "", "", false
-			m.in.Reset()
-			m.save()
-			return m, tea.Quit
+			return m.send(text)
 		}
 	}
 	var cmd tea.Cmd
@@ -358,13 +384,16 @@ func (m model) View() string {
 	if m.w == 0 {
 		return ""
 	}
-	s := shimmer("✦ 英語コーチ", m.frame) + dim.Render(" → "+m.t.agent+"") + "\n" + m.vp.View() + "\n"
+	s := shimmer("✦ 英語コーチ", m.frame) + dim.MaxWidth(max(m.w-12, 1)).Render(" → "+m.t.agent+"  ·  "+provider()+" / "+cmp.Or(m.st.Model, modelAlias)+" / effort "+effort) + "\n" + m.vp.View() + "\n"
 	if box := m.sampleBox(); box != "" {
 		s += dim.Render("写す見本") + "\n" + box + "\n"
 	}
 	label, color, keys := "聞く(日本語 OK)", violet, "Enter 送る  ^J 改行"
 	if m.st.Copying {
 		label, color, keys = "写本", cyan, "Enter 改行  ^K 確認  ^S 送信"
+	}
+	if m.st.Sample != "" {
+		keys += "  ^Y 見本を送る"
 	}
 	s += lipgloss.NewStyle().Foreground(color).Bold(true).Render("❯ "+label) + "\n"
 	s += lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(color).Width(m.w-2).Render(m.in.View()) + "\n"
