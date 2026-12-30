@@ -8,6 +8,7 @@ import (
 )
 
 var (
+	blankRun = regexp.MustCompile(`\n\s*\n`)
 	boldMark = regexp.MustCompile(`\*\*([^*\n]+)\*\*`)
 	codeMark = regexp.MustCompile("`([^`\n]+)`")
 )

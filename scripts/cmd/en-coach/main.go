@@ -274,6 +274,8 @@ func (m *model) receive(kind string, r result) {
 	}
 	sample, rest := split(r.Text, "sample")
 	literal, rest := split(rest, "literal")
+	// タグを抜いた跡の空行を詰める。
+	rest = strings.TrimSpace(blankRun.ReplaceAllString(rest, "\n\n"))
 	// 確認の返答や同じ見本では、書きかけの写本を消さない。
 	if kind != "check" && sample != "" && plain(sample) != m.st.Sample {
 		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
