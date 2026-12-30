@@ -136,3 +136,23 @@ func TestParseAnswer(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func TestStash(t *testing.T) {
+	m := model{in: textarea.New()}
+	m.in.SetValue("長い質問")
+	m.stash()
+	if m.in.Value() != "" || m.st.Stash != "長い質問" {
+		t.Fatalf("退避できていない: %q %q", m.in.Value(), m.st.Stash)
+	}
+	m.setMode(true)
+	m.stash()
+	if m.in.Value() != "" {
+		t.Fatalf("別のモードの退避が戻った: %q", m.in.Value())
+	}
+	m.setMode(false)
+	m.in.SetValue("割り込み")
+	m.stash()
+	if m.in.Value() != "長い質問" || m.st.Stash != "割り込み" {
+		t.Fatalf("入れ替わらない: %q %q", m.in.Value(), m.st.Stash)
+	}
+}

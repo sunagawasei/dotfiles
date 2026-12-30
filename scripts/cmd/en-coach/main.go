@@ -26,6 +26,7 @@ type state struct {
 	Sample, Literal, Input string
 	Other                  string // 今のモードではない方の書きかけ
 	Model                  string // 直近の回答に使われたモデル
+	Stash, OtherStash      string // 退避した書きかけ(Other と同じくモードごと)
 	Copying                bool
 	History                []entry
 	Pending                *job
@@ -216,7 +217,15 @@ func (m *model) setMode(copying bool) {
 	other := m.st.Other
 	m.st.Other = m.in.Value()
 	m.in.SetValue(other)
+	m.st.Stash, m.st.OtherStash = m.st.OtherStash, m.st.Stash
 	m.st.Copying = copying
+}
+
+// stash は書きかけを退避する。入力欄が空なら戻し、両方にあれば入れ替える。
+func (m *model) stash() {
+	v := m.st.Stash
+	m.st.Stash = m.in.Value()
+	m.in.SetValue(v)
 }
 
 // send は text をエージェントに送り、聞く欄の書きかけだけを残す。
@@ -227,7 +236,7 @@ func (m model) send(text string) (tea.Model, tea.Cmd) {
 	}
 	m.add("sent", text)
 	m.setMode(false)
-	m.st.Sample, m.st.Literal, m.st.Other = "", "", ""
+	m.st.Sample, m.st.Literal, m.st.Other, m.st.OtherStash = "", "", "", ""
 	m.save()
 	return m, tea.Quit
 }
@@ -271,6 +280,7 @@ func (m *model) receive(kind string, r result) {
 		m.setMode(true)
 		// 前の見本の写本は使えないので消す。
 		m.in.Reset()
+		m.st.Stash = ""
 		rest = strings.TrimSpace("見本を下に出したよ。\n" + rest)
 	}
 	if rest != "" {
@@ -348,6 +358,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			return m.send(m.st.Sample)
+		case "ctrl+z":
+			m.stash()
+			m.save()
+			return m, nil
 		case "enter":
 			if m.st.Copying {
 				m.in.InsertString("\n")
@@ -358,7 +372,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.st.Pending != nil || text == "" {
 				return m, nil
 			}
+			// 退避した書きかけは、次の発言を送ったら戻す。
 			m.in.Reset()
+			if m.st.Stash != "" {
+				m.stash()
+			}
 			return m.submit("request_or_question", text, text)
 		case "ctrl+k":
 			text := strings.TrimSpace(m.in.Value())
@@ -404,7 +422,10 @@ func (m model) View() string {
 	if m.st.Pending != nil {
 		status = lipgloss.NewStyle().Foreground(cyan).Render(frames[m.frame%len(frames)]) + " " + shimmer("考え中…", m.frame*2)
 	}
-	return s + status + "\n" + dim.MaxWidth(m.w).Render(keys+"  ^Q 切替  ^U/^D 履歴  ^N 新規  Esc 閉じる")
+	if m.st.Stash != "" {
+		status = strings.TrimSpace(status + "  " + dim.Render("退避中(^Z で戻す)"))
+	}
+	return s + status + "\n" + dim.MaxWidth(m.w).Render(keys+"  ^Z 退避  ^Q 切替  ^U/^D 履歴  ^N 新規  Esc 閉じる")
 }
 
 func main() {
