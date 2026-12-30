@@ -56,7 +56,7 @@ require("blink.cmp").setup({
     ghost_text = { enabled = true },
   },
   sources = {
-    default = { "lsp", "path", "snippets", "buffer", "copilot" },
+    default = { "lsp", "path", "snippets", "buffer" },
     per_filetype = {
       lua = { inherit_defaults = true, "lazydev" },
     },
@@ -65,12 +65,6 @@ require("blink.cmp").setup({
         name = "LazyDev",
         module = "lazydev.integrations.blink",
         score_offset = 100, -- lsp より上に出す
-      },
-      copilot = {
-        name = "copilot",
-        module = "blink-copilot",
-        score_offset = 100,
-        async = true,
       },
     },
   },

@@ -19,7 +19,7 @@ This repository contains my personal dotfiles for macOS development tools. The c
 - **Config**: `nvim/init.lua` and `nvim/lua/`
 - **Plugin manager**: built-in `vim.pack` (versions pinned in `nvim/nvim-pack-lock.json`)
 - **Formatter**: Stylua configured in `nvim/stylua.toml`
-- **Features**: Japanese IME support, performance optimizations, AI integration (Copilot)
+- **Features**: Japanese IME support, performance optimizations, AI integration (Claude Code, Codex)
 - **Documentation**: `nvim/AGENTS.md` for detailed configuration
 
 #### Vim (Legacy)
@@ -89,7 +89,7 @@ As this is a manually managed dotfiles repository:
 - **Japanese Language Support**: Full Japanese input method support in Neovim and terminals
 - **Performance Optimized**: Configurations tuned for fast startup and responsive interaction
 - **Modular Structure**: Each tool's configuration is self-contained
-- **AI Integration**: Claude Code and GitHub Copilot support
+- **AI Integration**: Claude Code support
 - **Version Controlled**: Git managed with descriptive commit messages
 
 ## Directory Structure

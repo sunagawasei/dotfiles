@@ -21,7 +21,6 @@ return {
     Constant = "\u{f03ff} ",
     Constructor = "\u{f423} ",
     Control = "\u{ea68} ",
-    Copilot = "\u{f4b8} ",
     Enum = "\u{f15d} ",
     EnumMember = "\u{f15d} ",
     Event = "\u{ea86} ",

@@ -228,7 +228,6 @@ local plugins = {
   { "choplin/code-review.nvim" },
   { "coder/claudecode.nvim" },
   { "dmtrKovalenko/fff.nvim", version = range("^0.10.6") },
-  { "fang2hou/blink-copilot" },
   { "folke/lazydev.nvim" },
   { "folke/noice.nvim" },
   { "ibhagwan/fzf-lua" },
@@ -272,7 +271,6 @@ local plugins = {
   { "tadmccorkle/markdown.nvim" },
   { "topaxi/pipeline.nvim" },
   { "willothy/flatten.nvim", version = "d92ca41e9c330f45c1b854a80c89c8488a9d730c" },
-  { "zbirenbaum/copilot.lua" },
 }
 
 local specs = vim.tbl_map(function(p)
@@ -413,7 +411,6 @@ local modules = {
   "lint", -- mason の後(リンタの実行ファイル)
   "schemastore", -- lsp の before_init が実行時に require する
   "lazydev", -- lua_ls への型情報。blink-cmp の source から参照される
-  "copilot", -- blink-cmp の source から参照される
   "helm-ls",
   "csvview",
   -- 編集・移動・git・ツール
@@ -450,7 +447,7 @@ local modules = {
 -- module が設定するプラグイン。既定は "<module>.nvim"(下の表は名前が違う・複数を設定するもの)
 -- どれかの checkout が lockfile と違うと、その module は設定しない(版違いのコードを設定しない)
 local module_plugins = {
-  ["blink-cmp"] = { "blink.cmp", "blink-copilot", "friendly-snippets" },
+  ["blink-cmp"] = { "blink.cmp", "friendly-snippets" },
   ["codex-context"] = { "codex.nvim" },
   ["mini-ai"] = { "mini.ai" },
   ["mini-bufremove"] = { "mini.bufremove" },
@@ -459,7 +456,6 @@ local module_plugins = {
   ["mini-misc"] = { "mini.misc" },
   ["mini-pairs"] = { "mini.pairs" },
   colorizer = { "nvim-colorizer.lua" },
-  copilot = { "copilot.lua" },
   dap = { "nvim-dap", "nvim-dap-ui", "nvim-dap-go", "nvim-nio" },
   lint = { "nvim-lint" },
   lsp = { "nvim-lspconfig" },
