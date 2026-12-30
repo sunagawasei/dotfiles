@@ -125,7 +125,11 @@ func (m model) chat() string {
 		case "sent":
 			title, color, right = "➤ あなた → "+m.t.agent+" に送信", violet, true
 		}
-		c := card(title, e.Text, color, bw)
+		text := e.Text
+		if !right {
+			text = inline(text)
+		}
+		c := card(title, text, color, bw)
 		if right {
 			block := lipgloss.JoinVertical(lipgloss.Right, strings.Split(c, "\n")[0], strings.Join(strings.Split(c, "\n")[1:], "\n"))
 			c = lipgloss.PlaceHorizontal(m.w, lipgloss.Right, block)
@@ -152,7 +156,9 @@ func (m *model) layout() {
 		return
 	}
 	m.in.SetWidth(m.w - 4)
-	used := 1 + 1 + 6 + 2 // 見出し、入力欄のラベル、入力欄、状態とキー
+	rows := inputRows(m.in.Value(), m.in.Width())
+	m.in.SetHeight(rows)
+	used := rows + 6 // 見出し、入力欄のラベルと枠、状態とキー
 	if s := m.sampleBox(); s != "" {
 		used += lipgloss.Height(s) + 1
 	}
@@ -162,6 +168,41 @@ func (m *model) layout() {
 	if bottom {
 		m.vp.GotoBottom()
 	}
+}
+
+const contextMessages = 8
+
+func recent(t target) []string { return last(messages(transcript(t)), contextMessages) }
+
+// showLatest はエージェントの直近の返信を、まだ出していなければ会話に足す。
+func (m *model) showLatest(msgs []string) {
+	for _, msg := range slices.Backward(msgs) {
+		text, ok := strings.CutPrefix(msg, "assistant: ")
+		if !ok {
+			continue
+		}
+		if r := []rune(text); len(r) > 300 {
+			text = "…" + string(r[len(r)-300:])
+		}
+		prev := ""
+		for _, e := range m.st.History {
+			if e.Who == "agent" {
+				prev = e.Text
+			}
+		}
+		if prev != text {
+			m.add("agent", text)
+		}
+		return
+	}
+}
+
+// reset は会話と見本を捨て、文脈を読み直して開いた直後の状態に戻す。
+func (m *model) reset(msgs []string) {
+	m.st, m.note = state{}, ""
+	m.in.Reset()
+	m.ctx = strings.Join(msgs, "\n")
+	m.showLatest(msgs)
 }
 
 // submit は自分の発言を会話に足し、問い合わせを始める。
@@ -197,8 +238,8 @@ func (m *model) receive(kind string, r result) {
 	sample, rest := split(r.Text, "sample")
 	literal, rest := split(rest, "literal")
 	// 確認の返答や同じ見本では、書きかけの写本を消さない。
-	if kind != "check" && sample != "" && sample != m.st.Sample {
-		m.st.Sample, m.st.Literal, m.st.Copying = sample, literal, true
+	if kind != "check" && sample != "" && plain(sample) != m.st.Sample {
+		m.st.Sample, m.st.Literal, m.st.Copying = plain(sample), plain(literal), true
 		m.in.Reset()
 		rest = strings.TrimSpace("見本を下に出したよ。\n" + rest)
 	}
@@ -210,7 +251,19 @@ func (m *model) receive(kind string, r result) {
 	m.save()
 }
 
+// Update は入力のたびに入力欄の高さを行数に合わせる。
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	// 低いまま改行すると先頭行がスクロールで隠れるため、処理中は上限まで広げておく。
+	if _, ok := msg.(tea.KeyMsg); ok {
+		m.in.SetHeight(maxInputRows)
+	}
+	next, cmd := m.update(msg)
+	n := next.(model)
+	n.layout()
+	return n, cmd
+}
+
+func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch v := msg.(type) {
 	case tick:
 		m.frame++
@@ -245,9 +298,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.vp.HalfPageDown()
 			return m, nil
 		case "ctrl+n":
-			m.st.Sample, m.st.Literal, m.st.Copying, m.note = "", "", false, ""
-			m.st.Pending = nil
-			m.in.Reset()
+			m.reset(recent(m.t))
 			m.layout()
 			m.save()
 			return m, nil
@@ -346,14 +397,14 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	msgs := last(messages(transcript(t)), 8)
+	msgs := recent(t)
 	if *check {
 		fmt.Printf("agent=%s messages=%d\n", t.agent, len(msgs))
 		return
 	}
 	in := textarea.New()
 	in.ShowLineNumbers, in.CharLimit, in.Prompt = false, 0, ""
-	in.SetHeight(4)
+	in.SetHeight(1)
 	in.FocusedStyle.CursorLine = lipgloss.NewStyle()
 	in.KeyMap.InsertNewline = key.NewBinding(key.WithKeys("ctrl+j", "alt+enter"))
 	in.Focus()
@@ -361,23 +412,7 @@ func main() {
 	if b, err := os.ReadFile(statePath(dir, t)); err == nil && json.Unmarshal(b, &m.st) == nil {
 		m.in.SetValue(m.st.Input)
 	}
-	for _, msg := range slices.Backward(msgs) {
-		if text, ok := strings.CutPrefix(msg, "assistant: "); ok {
-			if r := []rune(text); len(r) > 300 {
-				text = "…" + string(r[len(r)-300:])
-			}
-			prev := ""
-			for _, e := range m.st.History {
-				if e.Who == "agent" {
-					prev = e.Text
-				}
-			}
-			if prev != text {
-				m.add("agent", text)
-			}
-			break
-		}
-	}
+	m.showLatest(msgs)
 	if _, err := tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion()).Run(); err != nil {
 		fmt.Println(err)
 		os.Exit(1)

@@ -4,8 +4,11 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
+
+	"github.com/charmbracelet/bubbles/textarea"
 )
 
 func TestSplit(t *testing.T) {
@@ -60,5 +63,45 @@ func TestJobPoll(t *testing.T) {
 	j.Started = time.Now().Add(-time.Hour)
 	if r, ok := j.poll(dir); !ok || r.Error == "" {
 		t.Fatalf("期限切れを検出しない: %+v %v", r, ok)
+	}
+}
+
+func TestMarkdown(t *testing.T) {
+	const in = "**直前の `that bug` のこと**"
+	if got := plain(in); got != "直前の that bug のこと" {
+		t.Fatalf("got %q", got)
+	}
+	if got := inline(in); strings.ContainsAny(got, "*`") || !strings.Contains(got, "that bug") {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestInputRows(t *testing.T) {
+	tests := []struct {
+		value string
+		want  int
+	}{
+		{"", 1}, {"a", 1}, {"a\nb", 2}, {"a\n", 2},
+		{strings.Repeat("a", 30), 2}, {strings.Repeat("\n", 30), maxInputRows},
+	}
+	for _, tt := range tests {
+		if got := inputRows(tt.value, 20); got != tt.want {
+			t.Errorf("%q: got %d, want %d", tt.value, got, tt.want)
+		}
+	}
+}
+
+func TestReset(t *testing.T) {
+	m := model{in: textarea.New(), st: state{
+		Sample: "hi", Copying: true, Pending: &job{},
+		History: []entry{{"me", "古い質問"}},
+	}}
+	m.in.SetValue("書きかけ")
+	m.reset([]string{"user: 直して", "assistant: 直した"})
+	if m.st.Sample != "" || m.st.Copying || m.st.Pending != nil || m.in.Value() != "" {
+		t.Fatalf("残っている: %+v %q", m.st, m.in.Value())
+	}
+	if want := []entry{{"agent", "直した"}}; !slices.Equal(m.st.History, want) {
+		t.Fatalf("got %+v", m.st.History)
 	}
 }
