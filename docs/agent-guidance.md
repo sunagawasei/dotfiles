@@ -82,6 +82,8 @@ Cursor の通知先が `blocked` で理由が `herdr_list_failed:spawn_failed:EN
 3つとも利用できるシェルで `agmsg daemon enable` を実行すると、常駐サービスが使うパスを再登録できる。
 数秒後に `agmsg daemon status --all` で対象の通知先を再確認する。
 
+Cursor Agent の Shell ツールから `agmsg` の headless `codex` ワーカー（`ensure-headless.sh`）を呼ぶときは、`ensure-headless.sh` だけを単独の Shell 呼び出しで終了させない（Shell 終了時に子プロセス `codex-bridge` が回収され、別 Shell から送った `send.sh` を受信できなくなる）。同一の Shell 呼び出し内で `ensure-headless.sh` → `[agmsg-work:<uuid>:request]` 付きの `send.sh` → `inbox.sh` 待機まで一気通貫で実行するか、Herdr の独立ペインで常駐起動した Codex を相手にする。
+
 ## プロジェクトごとのメモリ
 
 1. 対象リポジトリを実パスと Git の作業ツリー情報で確認する。保存先の名前だけで同一プロジェクトと決めない。Claude はプロジェクト別の索引、Codex は作業場所と適用範囲、Cursor Agent は確認できた記憶領域を使う。会話履歴をメモリとして数えない。

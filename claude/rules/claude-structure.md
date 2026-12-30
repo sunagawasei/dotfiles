@@ -36,8 +36,8 @@ Claude Code・Codex・Cursor で共有する定義ファイル（`CLAUDE.md` / `
 
 ## グローバルスキルの追跡と同期
 
-- `claude/skills/` へ新規追加・改名・削除するときは、ルート `.gitignore` の allowlist（`!claude/skills/<name>/`）を必ず更新する（既定 ignore のため未登録だと追跡漏れになる）。
-- 3 エージェントで共有するグローバルスキルは `~/.agents/skills/<name>` からも symlink する。
+- グローバルスキルの正本は `agents/skills/<name>/` に置き、`agents/manifest.json` に登録する。
+- 新規追加・改名・削除するときは、ルート `.gitignore` の両方の allowlist（`!agents/skills/<name>/` と `!claude/skills/<name>`）を更新し、`~/.local/bin/sync-agents` で Claude Code・Codex・Cursor Agent の 3 CLI へリンク配布して `sync-agents -check` で差分 0 を確認する。
 
 ## フックの登録検査（`~/.config` 限定）
 
