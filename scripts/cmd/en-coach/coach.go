@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -20,72 +23,101 @@ For a check: compare the typed text with the current sample and point out mistak
 
 const (
 	answerTimeout = 2 * time.Minute
-	modelAlias    = "sonnet"
-	effort        = "medium"
+	provider      = "Cursor"
+	modelID       = "gemini-4-neon-low"
+	modelAlias    = "gemini-4-neon"
+	effort        = "low"
 )
 
-// provider は claude -p の接続先。環境変数で切り替わる。
-func provider() string {
-	for _, p := range []struct{ env, name string }{
-		{"CLAUDE_CODE_USE_BEDROCK", "Amazon Bedrock"},
-		{"CLAUDE_CODE_USE_VERTEX", "Google Vertex AI"},
-		{"CLAUDE_CODE_USE_FOUNDRY", "Microsoft Foundry"},
-	} {
-		if v := os.Getenv(p.env); v != "" && v != "0" && v != "false" {
-			return p.name
-		}
-	}
-	return "Anthropic"
+// cursor-agent はツールを外せないので、使い捨ての workspace ですべて拒否する。
+// permissions の Read 拒否は grep と glob に効かないため、preToolUse hook で止める。
+var workspaceFiles = map[string]string{
+	"hooks.json": `{"version":1,"hooks":{"preToolUse":[{"command":"printf '{\\"permission\\":\\"deny\\"}'","failClosed":true}]}}`,
+	"cli.json":   `{"permissions":{"allow":[],"deny":["Shell(*)","Read(/**)","Write(/**)","WebFetch(*)","Mcp(*:*)"]}}`,
 }
 
-// parseAnswer は claude -p の JSON 出力から回答と実際に使われたモデルを取り出す。
-func parseAnswer(out []byte) (result, error) {
-	var v struct {
-		Result     string
-		IsError    bool `json:"is_error"`
-		ModelUsage map[string]struct{ OutputTokens int }
+func prepareWorkspace(dir string) (string, error) {
+	ws := filepath.Join(dir, "cursor-workspace")
+	if err := os.MkdirAll(filepath.Join(ws, ".cursor"), 0o700); err != nil {
+		return "", err
 	}
-	if err := json.Unmarshal(out, &v); err != nil {
-		return result{}, err
-	}
-	if v.IsError {
-		return result{}, errors.New(v.Result)
-	}
-	r, most := result{Text: strings.TrimSpace(v.Result)}, -1
-	// 補助モデルが混ざる場合に備え、出力の多いものを回答したモデルとみなす。
-	for name, u := range v.ModelUsage {
-		if u.OutputTokens > most {
-			r.Model, most = name, u.OutputTokens
+	for name, body := range workspaceFiles {
+		if err := os.WriteFile(filepath.Join(ws, ".cursor", name), []byte(body), 0o600); err != nil {
+			return "", err
 		}
+	}
+	return ws, nil
+}
+
+// withoutHerdr は利用者の hook が coach の会話を pane のエージェントとして登録しないようにする。
+func withoutHerdr(env []string) []string {
+	return slices.DeleteFunc(env, func(v string) bool { return strings.HasPrefix(v, "HERDR_") })
+}
+
+// parseAnswer は cursor-agent の stream-json から回答とモデル名を取り出す。
+func parseAnswer(out []byte) (result, error) {
+	var r result
+	done := false
+	for line := range bytes.Lines(out) {
+		var v struct {
+			Type, Subtype, Model, Result string
+			IsError                      bool                       `json:"is_error"`
+			ToolCall                     map[string]json.RawMessage `json:"tool_call"`
+		}
+		if json.Unmarshal(line, &v) != nil {
+			continue
+		}
+		switch v.Type {
+		case "system":
+			r.Model = cmp.Or(v.Model, r.Model)
+		case "tool_call":
+			// hook が効かなくなった場合は、読み取った内容を含み得る回答を捨てる。
+			for _, raw := range v.ToolCall {
+				var call struct {
+					Result map[string]json.RawMessage
+				}
+				if json.Unmarshal(raw, &call) == nil && call.Result["success"] != nil {
+					return result{}, errors.New("ツールが実行されたため回答を破棄しました")
+				}
+			}
+		case "result":
+			if v.IsError {
+				return result{}, errors.New(v.Result)
+			}
+			r.Text, done = strings.TrimSpace(v.Result), true
+		}
+	}
+	if !done {
+		// 利用上限などは JSON でない文を出して終了コード 0 になる。
+		return result{}, errors.New("回答を読めません: " + strings.TrimSpace(string(out)))
 	}
 	return r, nil
 }
 
-func ask(prompt string) (result, error) {
-	bin, err := exec.LookPath("claude")
+func ask(dir, prompt string) (result, error) {
+	ws, err := prepareWorkspace(dir)
 	if err != nil {
-		bin = filepath.Join(home, ".local/bin/claude")
+		return result{}, err
+	}
+	bin, err := exec.LookPath("cursor-agent")
+	if err != nil {
+		return result{}, err
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), answerTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, bin, "-p", "--model", modelAlias, "--effort", effort, "--output-format", "json", "--tools", "", "--safe-mode", "--no-session-persistence", "--system-prompt", system)
-	cmd.Stdin = strings.NewReader(prompt)
-	cmd.Dir = os.TempDir()
-	cmd.Env = append(os.Environ(), "CLAUDE_CONFIG_DIR="+configDir("CLAUDE_CONFIG_DIR", "claude"), "CLAUDE_CODE_EFFORT_LEVEL="+effort)
+	cmd := exec.CommandContext(ctx, bin, "-p", "--mode", "ask", "--trust", "--workspace", ws, "--model", modelID, "--output-format", "stream-json")
+	// 指示を渡すオプションがないので、本文の先頭に置く。
+	cmd.Stdin = strings.NewReader(system + "\n\n" + prompt)
+	cmd.Dir = ws
+	cmd.Env = withoutHerdr(os.Environ())
 	out, err := cmd.Output()
-	r, perr := parseAnswer(out)
 	if exit, ok := errors.AsType[*exec.ExitError](err); ok {
-		// claude -p は失敗理由を stdout に出すことがある。
-		detail := string(exit.Stderr)
-		if perr != nil {
-			detail += " " + perr.Error()
-		}
-		return result{}, errors.New(strings.TrimSpace(detail))
+		return result{}, errors.New(strings.TrimSpace(string(exit.Stderr) + " " + string(out)))
 	}
 	if err != nil {
 		return result{}, err
 	}
-	return r, perr
+	return parseAnswer(out)
 }
 
 // job は popup を閉じても回答を受け取れるように、別セッションの子プロセスへ渡す問い合わせ。
@@ -133,7 +165,7 @@ func runWorker(base string) error {
 		return err
 	}
 	var r result
-	if r, err = ask(string(prompt)); err != nil {
+	if r, err = ask(filepath.Dir(base), string(prompt)); err != nil {
 		r.Error = err.Error()
 	}
 	return writeJSON(base+".result", r)

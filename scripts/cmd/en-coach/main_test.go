@@ -128,15 +128,20 @@ func TestSetModeKeepsDrafts(t *testing.T) {
 }
 
 func TestParseAnswer(t *testing.T) {
-	r, err := parseAnswer([]byte(`{"result":"ok\n","modelUsage":{"small":{"outputTokens":1},"main":{"outputTokens":9}}}`))
-	if err != nil || r.Text != "ok" || r.Model != "main" {
+	const init = `{"type":"system","subtype":"init","model":"Gemini"}` + "\n"
+	const blocked = `{"type":"tool_call","subtype":"completed","tool_call":{"readToolCall":{"result":{"error":{}}}}}` + "\n"
+	const ran = `{"type":"tool_call","subtype":"completed","tool_call":{"grepToolCall":{"result":{"success":{}}}}}` + "\n"
+	const done = `{"type":"result","is_error":false,"result":"ok\n"}` + "\n"
+	r, err := parseAnswer([]byte(init + blocked + done))
+	if err != nil || r.Text != "ok" || r.Model != "Gemini" {
 		t.Fatalf("got %+v %v", r, err)
 	}
-	if _, err := parseAnswer([]byte(`{"is_error":true,"result":"期限切れ"}`)); err == nil || err.Error() != "期限切れ" {
-		t.Fatalf("got %v", err)
+	for _, out := range []string{init + ran + done, "ActionRequiredError: usage limit", `{"type":"result","is_error":true,"result":"失敗"}`} {
+		if _, err := parseAnswer([]byte(out)); err == nil {
+			t.Fatalf("エラーにならない: %s", out)
+		}
 	}
 }
-
 func TestStash(t *testing.T) {
 	m := model{in: textarea.New()}
 	m.in.SetValue("長い質問")

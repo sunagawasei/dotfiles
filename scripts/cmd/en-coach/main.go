@@ -25,7 +25,7 @@ type entry struct{ Who, Text string } // Who: agent, me, coach, sent
 type state struct {
 	Sample, Literal, Input string
 	Other                  string // 今のモードではない方の書きかけ
-	Model                  string // 直近の回答に使われたモデル
+	CursorModel            string // 直近の回答に使われたモデル
 	Stash, OtherStash      string // 退避した書きかけ(Other と同じくモードごと)
 	Copying                bool
 	History                []entry
@@ -266,7 +266,7 @@ func (m model) submit(kind, said, text string) (tea.Model, tea.Cmd) {
 
 func (m *model) receive(kind string, r result) {
 	m.st.Pending = nil
-	m.st.Model = cmp.Or(r.Model, m.st.Model)
+	m.st.CursorModel = cmp.Or(r.Model, m.st.CursorModel)
 	if r.Error != "" {
 		m.note = "失敗: " + r.Error
 		m.save()
@@ -405,7 +405,7 @@ func (m model) View() string {
 	if m.w == 0 {
 		return ""
 	}
-	s := shimmer("✦ 英語コーチ", m.frame) + dim.MaxWidth(max(m.w-12, 1)).Render(" → "+m.t.agent+"  ·  "+provider()+" / "+cmp.Or(m.st.Model, modelAlias)+" / effort "+effort) + "\n" + m.vp.View() + "\n"
+	s := shimmer("✦ 英語コーチ", m.frame) + dim.MaxWidth(max(m.w-12, 1)).Render(" → "+m.t.agent+"  ·  "+provider+" / "+cmp.Or(m.st.CursorModel, modelAlias)+" / effort "+effort) + "\n" + m.vp.View() + "\n"
 	if box := m.sampleBox(); box != "" {
 		s += dim.Render("写す見本") + "\n" + box + "\n"
 	}
