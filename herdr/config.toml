@@ -200,3 +200,12 @@ description = "ペインの入れ替え先を選ぶ"
 command = '"$HOME/.local/bin/herdr-pane-pick"'
 width = "50%"
 height = "30%"
+
+# 送る英語を写本しながら組み立てる。会話の抜粋は claude -p に送られる
+[[keys.command]]
+key = "prefix+a"
+type = "popup"
+description = "英語コーチを開く"
+command = "en-coach"
+width = "80%"
+height = "80%"

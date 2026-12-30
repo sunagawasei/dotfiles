@@ -1,0 +1,148 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+var home, _ = os.UserHomeDir()
+
+type target struct{ pane, agent, session string }
+
+func herdr(args ...string) ([]byte, error) {
+	bin := os.Getenv("HERDR_BIN_PATH")
+	if bin == "" {
+		bin = "herdr"
+	}
+	return exec.Command(bin, args...).CombinedOutput()
+}
+
+func findTarget(pane string) (target, error) {
+	out, err := herdr("pane", "get", pane)
+	if err != nil {
+		return target{}, fmt.Errorf("pane get: %w", err)
+	}
+	var r struct {
+		Result struct {
+			Pane struct {
+				Agent   string `json:"agent"`
+				Session struct {
+					Value string `json:"value"`
+				} `json:"agent_session"`
+			} `json:"pane"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(out, &r); err != nil {
+		return target{}, err
+	}
+	return target{pane, r.Result.Pane.Agent, r.Result.Pane.Session.Value}, nil
+}
+
+func transcript(t target) string {
+	var root, suffix string
+	switch t.agent {
+	case "claude":
+		root, suffix = filepath.Join(configDir("CLAUDE_CONFIG_DIR", "claude"), "projects"), t.session+".jsonl"
+	case "codex":
+		root, suffix = filepath.Join(configDir("CODEX_HOME", "codex"), "sessions"), "-"+t.session+".jsonl"
+	case "cursor":
+		root, suffix = filepath.Join(home, ".cursor/projects"), t.session+".jsonl"
+	}
+	if root == "" || t.session == "" {
+		return ""
+	}
+	found := ""
+	// 読めないディレクトリは飛ばし、見つからなければ文脈なしで動く。
+	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, suffix) && !strings.Contains(p, "/subagents/") {
+			found = p
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
+}
+
+type block struct {
+	Type string `json:"type"`
+	Text string `json:"text"`
+}
+
+// 本人とエージェントの発言だけを拾い、ツールの入出力は読まない。
+func messages(path string) []string {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = f.Close() }()
+	var out []string
+	rd := bufio.NewReader(f)
+	for {
+		line, err := rd.ReadBytes('\n')
+		var e struct {
+			Type, Role string
+			IsMeta     bool `json:"isMeta"`
+			Message    struct {
+				Content json.RawMessage `json:"content"`
+			} `json:"message"`
+			Payload struct {
+				Type, Role string
+				Content    json.RawMessage `json:"content"`
+			} `json:"payload"`
+		}
+		if json.Unmarshal(line, &e) == nil && !e.IsMeta {
+			role, raw := "", e.Message.Content
+			switch {
+			case e.Type == "user" || e.Type == "assistant":
+				role = e.Type
+			case e.Type == "response_item" && e.Payload.Type == "message":
+				role, raw = e.Payload.Role, e.Payload.Content
+			case e.Role != "":
+				role = e.Role
+			}
+			if role == "user" || role == "assistant" {
+				var text string
+				if json.Unmarshal(raw, &text) != nil {
+					var bs []block
+					_ = json.Unmarshal(raw, &bs)
+					for _, b := range bs {
+						if strings.HasSuffix(b.Type, "text") {
+							text += b.Text
+						}
+					}
+				}
+				text = strings.TrimSpace(text)
+				if text != "" && !strings.HasPrefix(text, "<") {
+					if r := []rune(text); len(r) > 1500 {
+						text = string(r[:1500])
+					}
+					out = append(out, role+": "+text)
+				}
+			}
+		}
+		if err != nil {
+			break
+		}
+	}
+	return out
+}
+
+func last[T any](s []T, n int) []T {
+	if len(s) > n {
+		return s[len(s)-n:]
+	}
+	return s
+}
+
+func configDir(env, name string) string {
+	if d := os.Getenv(env); d != "" {
+		return d
+	}
+	return filepath.Join(home, ".config", name)
+}
