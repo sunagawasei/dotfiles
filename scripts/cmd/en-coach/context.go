@@ -8,7 +8,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
+	"time"
 )
 
 var home, _ = os.UserHomeDir()
@@ -41,8 +44,62 @@ func findTarget(pane string) (target, error) {
 	if err := json.Unmarshal(out, &r); err != nil {
 		return target{}, err
 	}
-	return target{pane, r.Result.Pane.Agent, r.Result.Pane.Session.Value}, nil
+	t := target{pane, r.Result.Pane.Agent, r.Result.Pane.Session.Value}
+	if t.agent == "cursor" && t.session == "" {
+		t.session = cursorSession(pane)
+	}
+	return t, nil
 }
+
+// cursor-agent resume は sessionStart hook を呼ばないので、開いているチャット DB から ID を得る。
+func cursorSession(pane string) string {
+	out, err := herdr("pane", "process-info", "--pane", pane)
+	if err != nil {
+		return ""
+	}
+	var r struct {
+		Result struct {
+			Info struct {
+				Processes []struct {
+					PID int `json:"pid"`
+				} `json:"foreground_processes"`
+			} `json:"process_info"`
+		} `json:"result"`
+	}
+	if json.Unmarshal(out, &r) != nil || len(r.Result.Info.Processes) == 0 {
+		return ""
+	}
+	pids := make([]string, len(r.Result.Info.Processes))
+	for i, p := range r.Result.Info.Processes {
+		pids[i] = strconv.Itoa(p.PID)
+	}
+	// 一部の pid が終了していると非 0 で返るため、終了コードは見ない。
+	files, _ := exec.Command("/usr/sbin/lsof", "-p", strings.Join(pids, ","), "-Fn").Output()
+	return chatSession(string(files))
+}
+
+// chatSession は lsof -Fn の出力から、最後に更新されたチャットの ID を返す。
+func chatSession(lsof string) string {
+	id, newest := "", time.Time{}
+	for line := range strings.Lines(lsof) {
+		m := chatDB.FindStringSubmatch(strings.TrimSpace(line))
+		if m == nil {
+			continue
+		}
+		var mod time.Time
+		for _, f := range []string{m[1], m[1] + "-wal"} {
+			if fi, err := os.Stat(f); err == nil && fi.ModTime().After(mod) {
+				mod = fi.ModTime()
+			}
+		}
+		if id == "" || mod.After(newest) {
+			id, newest = m[2], mod
+		}
+	}
+	return id
+}
+
+var chatDB = regexp.MustCompile(`^n(.*/chats/[^/]+/([^/]+)/store\.db)$`)
 
 func transcript(t target) string {
 	var root, suffix string
