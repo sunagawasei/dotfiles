@@ -204,8 +204,6 @@ height = "30%"
 # 送る英語を写本しながら組み立てる。会話の抜粋は cursor-agent (Gemini) に送られる
 [[keys.command]]
 key = "prefix+a"
-type = "popup"
+type = "pane"
 description = "英語コーチを開く"
 command = "en-coach"
-width = "80%"
-height = "80%"
