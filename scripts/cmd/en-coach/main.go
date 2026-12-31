@@ -362,7 +362,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			return m.send(m.st.Sample)
-		case "ctrl+z":
+		case "ctrl+g":
 			m.stash()
 			m.save()
 			return m, nil
@@ -427,9 +427,9 @@ func (m model) View() string {
 		status = lipgloss.NewStyle().Foreground(cyan).Render(frames[m.frame%len(frames)]) + " " + shimmer("考え中…", m.frame*2)
 	}
 	if m.st.Stash != "" {
-		status = strings.TrimSpace(status + "  " + dim.Render("退避あり(^Z で戻す)"))
+		status = strings.TrimSpace(status + "  " + dim.Render("退避あり(^G で戻す)"))
 	}
-	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^Z 退避  ^Q 質問⇔写す  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
+	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^G 退避  ^Q 質問⇔写す  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
 }
 
 func main() {
