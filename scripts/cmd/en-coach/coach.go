@@ -26,9 +26,9 @@ For a check: compare the typed text with the current sample and point out mistak
 const (
 	answerTimeout = 2 * time.Minute
 	provider      = "Cursor"
-	modelID       = "gemini-4-neon-low"
-	modelAlias    = "gemini-4-neon"
-	effort        = "low"
+	modelID       = "gemini-helium-minimal"
+	modelAlias    = "gemini-helium"
+	effort        = "minimal"
 )
 
 // cursor-agent はツールを外せないので、使い捨ての workspace ですべて拒否する。
