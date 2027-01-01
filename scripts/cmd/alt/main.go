@@ -354,7 +354,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, cmd
 	case tea.KeyMsg:
 		k := v.String()
-		if k != "ctrl+y" {
+		if k != "ctrl+n" {
 			if m.confirm {
 				m.note = ""
 			}
@@ -381,6 +381,11 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.save()
 			return m, nil
 		case "ctrl+n":
+			if !m.confirm {
+				m.confirm, m.note = true, "^N をもう一度押すと、会話と書きかけを消します"
+				return m, nil
+			}
+			m.confirm = false
 			m.reset(recent(m.t))
 			m.layout()
 			m.save()
@@ -393,11 +398,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.st.Sample == "" {
 				return m, nil
 			}
-			if !m.confirm {
-				m.confirm, m.note = true, "^Y をもう一度押すと、見本を "+m.t.agent+" に送ります"
-				return m, nil
-			}
-			return m.send(m.st.Sample, true)
+			return m.send(m.st.Sample, false)
 		case "ctrl+g":
 			m.stash()
 			m.save()
@@ -488,7 +489,7 @@ func (m model) View() string {
 		label, color, keys = "英作文: 英語で書く", cyan, "Enter 改行  ^K 添削  ^O 入力欄へ  ^S 送信  空欄でBS 日本語を直す"
 	}
 	if m.st.Sample != "" {
-		keys += "  ^Y 見本を送信"
+		keys += "  ^Y 見本を入力欄へ"
 	}
 	s += lipgloss.NewStyle().Foreground(color).Bold(true).Render("❯ "+label) + "\n"
 	s += lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(color).Width(m.w-2).Render(m.in.View()) + "\n"

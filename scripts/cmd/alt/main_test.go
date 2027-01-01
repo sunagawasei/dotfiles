@@ -207,3 +207,16 @@ func TestSend(t *testing.T) {
 		})
 	}
 }
+
+func TestResetNeedsTwoPresses(t *testing.T) {
+	var m tea.Model = model{dir: t.TempDir(), in: textarea.New(), st: state{Sample: "keep"}}
+	key := tea.KeyMsg{Type: tea.KeyCtrlN}
+	m, _ = m.Update(key)
+	if got := m.(model).st.Sample; got != "keep" {
+		t.Fatalf("1 回目で消えた: %q", got)
+	}
+	m, _ = m.Update(key)
+	if got := m.(model).st.Sample; got != "" {
+		t.Fatalf("2 回目で消えない: %q", got)
+	}
+}
