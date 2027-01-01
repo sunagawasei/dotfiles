@@ -52,6 +52,31 @@ func statePath(dir string, t target) string {
 	return filepath.Join(dir, "state-"+t.agent+"-"+filepath.Base(id)+".json")
 }
 
+// mode は入力欄の役割。保存済みの state を読めるよう、Writing などのフィールドから導く。
+type mode int
+
+const (
+	modeAsk     mode = iota // 質問する
+	modeIntent              // 英作文: 送りたい文を日本語で入れる
+	modeEnglish             // 英作文: 英語で書く
+	modeCopy                // 見本を写す
+)
+
+func (s state) mode() mode {
+	switch {
+	case s.Writing && s.Intent == "":
+		return modeIntent
+	case s.Writing:
+		return modeEnglish
+	case s.Copying:
+		return modeCopy
+	}
+	return modeAsk
+}
+
+// english は入力欄の文が、エージェントに送れる英文かを返す。
+func (m mode) english() bool { return m == modeEnglish || m == modeCopy }
+
 type model struct {
 	dir         string
 	t           target
@@ -156,7 +181,7 @@ func (m model) sampleBox() string {
 }
 
 func (m model) intentBox() string {
-	if !m.st.Writing || m.st.Intent == "" {
+	if m.st.mode() != modeEnglish {
 		return ""
 	}
 	text := lipgloss.NewStyle().Foreground(violet).Width(m.w - 4).Render(m.st.Intent)
@@ -165,12 +190,12 @@ func (m model) intentBox() string {
 
 // cycleMode は 質問 → 英作文 → 写す(見本があるとき) の順に切り替える。
 func (m *model) cycleMode() {
-	switch {
-	case m.st.Writing:
+	switch m.st.mode() {
+	case modeIntent, modeEnglish:
 		m.st.Writing, m.st.Copying = false, m.st.Sample != ""
-	case m.st.Copying:
+	case modeCopy:
 		m.st.Copying = false
-	default:
+	case modeAsk:
 		m.st.Writing = true
 	}
 }
@@ -265,7 +290,7 @@ func (m model) send(text string, run bool) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.add("sent", text)
-	if m.st.Copying || m.st.Writing && m.st.Intent != "" {
+	if m.st.mode().english() {
 		m.in.Reset()
 		m.st.Intent, m.st.Writing = "", false
 	}
@@ -405,54 +430,19 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		case "backspace":
 			// 英文が空のときは、日本語の文を入力欄に戻して直せるようにする。
-			if m.st.Writing && m.st.Intent != "" && m.in.Value() == "" {
+			if m.st.mode() == modeEnglish && m.in.Value() == "" {
 				m.in.SetValue(m.st.Intent)
 				m.st.Intent = ""
 				m.save()
 				return m, nil
 			}
 		case "enter":
-			if m.st.Writing && m.st.Intent == "" {
-				if text := strings.TrimSpace(m.in.Value()); text != "" {
-					// 前の見本が答えに見えたり送れたりしないよう消す。
-					m.st.Intent, m.st.Sample, m.st.Literal = text, "", ""
-					m.in.Reset()
-					m.save()
-				}
-				return m, nil
-			}
-			if m.st.Copying || m.st.Writing {
-				m.in.InsertString("\n")
-				m.save()
-				return m, nil
-			}
-			text := strings.TrimSpace(m.in.Value())
-			if m.st.Pending != nil || text == "" {
-				return m, nil
-			}
-			// 退避した書きかけは、次の発言を送ったら戻す。
-			m.in.Reset()
-			if m.st.Stash != "" {
-				m.stash()
-			}
-			return m.submit("request_or_question", text, text)
+			return m.enter()
 		case "ctrl+k":
-			text := strings.TrimSpace(m.in.Value())
-			if m.st.Pending != nil || text == "" {
-				return m, nil
-			}
-			if m.st.Writing && m.st.Intent != "" {
-				said := "添削して\n日本語: " + m.st.Intent + "\n英語: " + text
-				return m.submit("translate", said, "japanese: "+m.st.Intent+"\nenglish: "+text)
-			}
-			if !m.st.Copying {
-				return m, nil
-			}
-			return m.submit("check", "これで合ってる?\n"+text, text)
+			return m.check()
 		case "ctrl+s", "ctrl+o":
 			text := strings.TrimSpace(m.in.Value())
-			english := m.st.Copying || m.st.Writing && m.st.Intent != ""
-			if !english || text == "" {
+			if !m.st.mode().english() || text == "" {
 				return m, nil
 			}
 			return m.send(text, k == "ctrl+s")
@@ -467,6 +457,50 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
+// enter はモードごとに、質問する・日本語の文を決める・改行する。
+func (m model) enter() (tea.Model, tea.Cmd) {
+	text := strings.TrimSpace(m.in.Value())
+	switch m.st.mode() {
+	case modeIntent:
+		if text != "" {
+			// 前の見本が答えに見えたり送れたりしないよう消す。
+			m.st.Intent, m.st.Sample, m.st.Literal = text, "", ""
+			m.in.Reset()
+			m.save()
+		}
+	case modeEnglish, modeCopy:
+		m.in.InsertString("\n")
+		m.save()
+	case modeAsk:
+		if m.st.Pending != nil || text == "" {
+			break
+		}
+		// 退避した書きかけは、次の発言を送ったら戻す。
+		m.in.Reset()
+		if m.st.Stash != "" {
+			m.stash()
+		}
+		return m.submit("request_or_question", text, text)
+	}
+	return m, nil
+}
+
+// check は書いた英文を添削に出す。
+func (m model) check() (tea.Model, tea.Cmd) {
+	text := strings.TrimSpace(m.in.Value())
+	if m.st.Pending != nil || text == "" {
+		return m, nil
+	}
+	switch m.st.mode() {
+	case modeEnglish:
+		said := "添削して\n日本語: " + m.st.Intent + "\n英語: " + text
+		return m.submit("translate", said, "japanese: "+m.st.Intent+"\nenglish: "+text)
+	case modeCopy:
+		return m.submit("check", "これで合ってる?\n"+text, text)
+	}
+	return m, nil
+}
+
 func (m model) View() string {
 	if m.w == 0 {
 		return ""
@@ -478,15 +512,18 @@ func (m model) View() string {
 	if box := m.sampleBox(); box != "" {
 		s += dim.Render("見本") + "\n" + box + "\n"
 	}
-	label, color, keys := "質問(日本語でOK)", violet, "Enter 質問  ^J 改行"
-	if m.st.Copying {
-		label, color, keys = "見本を写す", cyan, "Enter 改行  ^K 添削  ^O 入力欄へ  ^S 送信"
-	}
-	switch {
-	case m.st.Writing && m.st.Intent == "":
+	const englishKeys = "Enter 改行  ^K 添削  ^O 入力欄へ  ^S 送信"
+	var label, keys string
+	color := violet
+	switch m.st.mode() {
+	case modeAsk:
+		label, keys = "質問(日本語でOK)", "Enter 質問  ^J 改行"
+	case modeIntent:
 		label, keys = "英作文: 送りたい文を日本語で", "Enter 決定  ^J 改行"
-	case m.st.Writing:
-		label, color, keys = "英作文: 英語で書く", cyan, "Enter 改行  ^K 添削  ^O 入力欄へ  ^S 送信  空欄でBS 日本語を直す"
+	case modeEnglish:
+		label, color, keys = "英作文: 英語で書く", cyan, englishKeys+"  空欄でBS 日本語を直す"
+	case modeCopy:
+		label, color, keys = "見本を写す", cyan, englishKeys
 	}
 	if m.st.Sample != "" {
 		keys += "  ^Y 見本を入力欄へ"
