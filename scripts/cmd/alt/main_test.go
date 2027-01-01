@@ -112,11 +112,11 @@ func TestModeSwitchKeepsInput(t *testing.T) {
 	m := model{dir: t.TempDir(), in: textarea.New(), st: state{Sample: "hi"}}
 	m.in.Focus()
 	m.in.SetValue("書きかけ")
-	for _, copying := range []bool{true, false} {
+	for _, want := range []struct{ writing, copying bool }{{true, false}, {false, true}, {false, false}} {
 		next, _ := m.Update(tea.KeyMsg{Type: tea.KeyCtrlQ})
 		m = next.(model)
-		if m.st.Copying != copying || m.in.Value() != "書きかけ" {
-			t.Fatalf("copying=%v input=%q", m.st.Copying, m.in.Value())
+		if m.st.Writing != want.writing || m.st.Copying != want.copying || m.in.Value() != "書きかけ" {
+			t.Fatalf("writing=%v copying=%v input=%q", m.st.Writing, m.st.Copying, m.in.Value())
 		}
 	}
 	m.receive("request_or_question", result{Text: "<sample>new one</sample>"})

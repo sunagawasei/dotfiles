@@ -205,5 +205,5 @@ height = "30%"
 [[keys.command]]
 key = "prefix+a"
 type = "pane"
-description = "英語コーチを開く"
-command = "en-coach"
+description = "ALT(英語の先生)を開く"
+command = "alt"

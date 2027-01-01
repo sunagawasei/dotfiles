@@ -1,4 +1,4 @@
-module en-coach
+module alt
 
 go 1.26.0
 

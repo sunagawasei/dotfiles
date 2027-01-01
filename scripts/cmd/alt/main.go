@@ -1,4 +1,4 @@
-// en-coach は Herdr の popup で、エージェントに送る英語を写本しながら組み立てる。
+// alt は Herdr の pane で、エージェントに送る英語を添削してもらいながら組み立てる。
 package main
 
 import (
@@ -27,6 +27,8 @@ type state struct {
 	CursorModel            string // 直近の回答に使われたモデル
 	Stash                  string // 退避した書きかけ
 	Copying                bool
+	Writing                bool   // 英作文モード
+	Intent                 string // 英作文で送りたい文(日本語)
 	History                []entry
 	Pending                *job
 }
@@ -37,7 +39,7 @@ func stateDir() (string, error) {
 	if dir == "" {
 		dir = filepath.Join(home, ".local/state")
 	}
-	dir = filepath.Join(dir, "en-coach")
+	dir = filepath.Join(dir, "alt")
 	return dir, os.MkdirAll(dir, 0o700)
 }
 
@@ -119,7 +121,7 @@ func (m model) chat() string {
 	bw := max(m.w*7/10, 24)
 	var out []string
 	for _, e := range m.st.History {
-		title, color, right := "◎ コーチ", cyan, false
+		title, color, right := "◎ ALT", cyan, false
 		switch e.Who {
 		case "agent":
 			title, color = "⏺ "+m.t.agent+" の返信", dimC
@@ -153,6 +155,26 @@ func (m model) sampleBox() string {
 	return lipgloss.NewStyle().Border(lipgloss.ThickBorder(), false, false, false, true).BorderForeground(cyan).PaddingLeft(1).Render(text)
 }
 
+func (m model) intentBox() string {
+	if !m.st.Writing || m.st.Intent == "" {
+		return ""
+	}
+	text := lipgloss.NewStyle().Foreground(violet).Width(m.w - 4).Render(m.st.Intent)
+	return lipgloss.NewStyle().Border(lipgloss.ThickBorder(), false, false, false, true).BorderForeground(violet).PaddingLeft(1).Render(text)
+}
+
+// cycleMode は 質問 → 英作文 → 写す(見本があるとき) の順に切り替える。
+func (m *model) cycleMode() {
+	switch {
+	case m.st.Writing:
+		m.st.Writing, m.st.Copying = false, m.st.Sample != ""
+	case m.st.Copying:
+		m.st.Copying = false
+	default:
+		m.st.Writing = true
+	}
+}
+
 // 見本の高さに合わせて会話欄を伸び縮みさせる。
 func (m *model) layout() {
 	if m.w == 0 {
@@ -163,6 +185,9 @@ func (m *model) layout() {
 	m.in.SetHeight(rows)
 	used := rows + 7 // 見出し、入力欄のラベルと枠、状態、キー(2 行まで)
 	if s := m.sampleBox(); s != "" {
+		used += lipgloss.Height(s) + 1
+	}
+	if s := m.intentBox(); s != "" {
 		used += lipgloss.Height(s) + 1
 	}
 	bottom := m.vp.AtBottom()
@@ -234,8 +259,9 @@ func (m model) send(text string) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	m.add("sent", text)
-	if m.st.Copying {
+	if m.st.Copying || m.st.Writing && m.st.Intent != "" {
 		m.in.Reset()
+		m.st.Intent, m.st.Writing = "", false
 	}
 	m.st.Sample, m.st.Literal, m.st.Copying = "", "", false
 	m.save()
@@ -272,10 +298,14 @@ func (m *model) receive(kind string, r result) {
 	// タグを抜いた跡の空行を詰める。
 	rest = strings.TrimSpace(blankRun.ReplaceAllString(rest, "\n\n"))
 	// 確認の返答や同じ見本では、書きかけの写本を消さない。
-	if kind != "check" && sample != "" && plain(sample) != m.st.Sample {
+	switch {
+	case kind == "translate" && sample != "":
+		// 直した英文は見せるだけで、自分の英文を直し続けられるようにする。
+		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
+	case kind != "check" && sample != "" && plain(sample) != m.st.Sample:
 		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
 		// 書きかけは消さない。
-		m.st.Copying = true
+		m.st.Copying, m.st.Writing = true, false
 	}
 	if rest != "" {
 		m.add("coach", rest)
@@ -350,7 +380,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.save()
 			return m, nil
 		case "ctrl+q":
-			m.st.Copying = !m.st.Copying && m.st.Sample != ""
+			m.cycleMode()
 			m.save()
 			return m, nil
 		case "ctrl+y":
@@ -366,8 +396,25 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.stash()
 			m.save()
 			return m, nil
+		case "backspace":
+			// 英文が空のときは、日本語の文を入力欄に戻して直せるようにする。
+			if m.st.Writing && m.st.Intent != "" && m.in.Value() == "" {
+				m.in.SetValue(m.st.Intent)
+				m.st.Intent = ""
+				m.save()
+				return m, nil
+			}
 		case "enter":
-			if m.st.Copying {
+			if m.st.Writing && m.st.Intent == "" {
+				if text := strings.TrimSpace(m.in.Value()); text != "" {
+					// 前の見本が答えに見えたり送れたりしないよう消す。
+					m.st.Intent, m.st.Sample, m.st.Literal = text, "", ""
+					m.in.Reset()
+					m.save()
+				}
+				return m, nil
+			}
+			if m.st.Copying || m.st.Writing {
 				m.in.InsertString("\n")
 				m.save()
 				return m, nil
@@ -384,13 +431,21 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.submit("request_or_question", text, text)
 		case "ctrl+k":
 			text := strings.TrimSpace(m.in.Value())
-			if m.st.Pending != nil || text == "" || !m.st.Copying {
+			if m.st.Pending != nil || text == "" {
+				return m, nil
+			}
+			if m.st.Writing && m.st.Intent != "" {
+				said := "添削して\n日本語: " + m.st.Intent + "\n英語: " + text
+				return m.submit("translate", said, "japanese: "+m.st.Intent+"\nenglish: "+text)
+			}
+			if !m.st.Copying {
 				return m, nil
 			}
 			return m.submit("check", "これで合ってる?\n"+text, text)
 		case "ctrl+s":
 			text := strings.TrimSpace(m.in.Value())
-			if !m.st.Copying || text == "" {
+			english := m.st.Copying || m.st.Writing && m.st.Intent != ""
+			if !english || text == "" {
 				return m, nil
 			}
 			return m.send(text)
@@ -409,13 +464,22 @@ func (m model) View() string {
 	if m.w == 0 {
 		return ""
 	}
-	s := shimmer("✦ 英語コーチ", m.frame) + dim.MaxWidth(max(m.w-12, 1)).Render(" → "+m.t.agent+"  ·  "+provider+" / "+cmp.Or(m.st.CursorModel, modelAlias)+" / effort "+effort) + "\n" + m.vp.View() + "\n"
+	s := shimmer("✦ ALT", m.frame) + dim.MaxWidth(max(m.w-6, 1)).Render(" → "+m.t.agent+"  ·  "+provider+" / "+cmp.Or(m.st.CursorModel, modelAlias)+" / effort "+effort) + "\n" + m.vp.View() + "\n"
+	if box := m.intentBox(); box != "" {
+		s += dim.Render("送りたい文") + "\n" + box + "\n"
+	}
 	if box := m.sampleBox(); box != "" {
 		s += dim.Render("見本") + "\n" + box + "\n"
 	}
 	label, color, keys := "質問(日本語でOK)", violet, "Enter 質問  ^J 改行"
 	if m.st.Copying {
 		label, color, keys = "見本を写す", cyan, "Enter 改行  ^K 添削  ^S 送信"
+	}
+	switch {
+	case m.st.Writing && m.st.Intent == "":
+		label, keys = "英作文: 送りたい文を日本語で", "Enter 決定  ^J 改行"
+	case m.st.Writing:
+		label, color, keys = "英作文: 英語で書く", cyan, "Enter 改行  ^K 添削  ^S 送信  空欄でBS 日本語を直す"
 	}
 	if m.st.Sample != "" {
 		keys += "  ^Y 見本を送信"
@@ -429,7 +493,7 @@ func (m model) View() string {
 	if m.st.Stash != "" {
 		status = strings.TrimSpace(status + "  " + dim.Render("退避あり(^G で戻す)"))
 	}
-	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^G 退避  ^Q 質問⇔写す  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
+	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^G 退避  ^Q 質問→英作文→写す  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
 }
 
 func main() {

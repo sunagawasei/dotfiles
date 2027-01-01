@@ -21,7 +21,8 @@ Tone of the suggested English: very casual, like someone in their 20s chatting w
 When you suggest or revise English to type, put ONLY that English inside <sample></sample>: 1-3 short lines. When they ask you to combine or summarize their requests, cover every request they made since the last "sent" entry in coach_chat, one line each, with none dropped, using as many lines as that takes. Right after it, put a literal Japanese translation inside <literal></literal>: line by line, following the English structure closely even if the Japanese sounds a bit stiff.
 Outside the tags write friendly Japanese, at most 8 short lines in total so it fits on screen. No markdown headings or tables.
 With a new or revised sample, pick what is most worth learning from it: 1 grammar point, and up to 2 phrasal verbs, idioms or slang words. One line each: what it means, plus a tiny example. Never invent an idiom that is not there. When they ask a question, answer it first and keep the same limit unless they ask for more detail.
-For a check: compare the typed text with the current sample and point out mistakes briefly. Different wording that is correct and natural is fine.`
+For a check: compare the typed text with the current sample and point out mistakes briefly. Different wording that is correct and natural is fine.
+For a translate: they wrote a Japanese sentence and then their own English for it. First say whether the English means the same as the Japanese, then briefly point out what is missing or different and any grammar or wording mistakes. Always put the corrected English in <sample></sample> with its <literal></literal>, changing as little of their wording as possible; if nothing needs fixing, repeat theirs and say it is good.`
 
 const (
 	answerTimeout = 2 * time.Minute
@@ -51,7 +52,7 @@ func prepareWorkspace(dir string) (string, error) {
 	return ws, nil
 }
 
-// withoutHerdr は利用者の hook が coach の会話を pane のエージェントとして登録しないようにする。
+// withoutHerdr は利用者の hook が ALT の会話を pane のエージェントとして登録しないようにする。
 func withoutHerdr(env []string) []string {
 	return slices.DeleteFunc(env, func(v string) bool { return strings.HasPrefix(v, "HERDR_") })
 }
