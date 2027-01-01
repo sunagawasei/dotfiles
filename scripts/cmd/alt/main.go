@@ -197,7 +197,7 @@ func (m model) intentBox() string {
 	return lipgloss.NewStyle().Border(lipgloss.ThickBorder(), false, false, false, true).BorderForeground(violet).PaddingLeft(1).Render(text)
 }
 
-// cycleMode は 質問 → 写す(見本があるとき) → 英作文 の順に切り替える。
+// cycleMode は 質問 → 写す → 英作文 の順に切り替える。
 func (m *model) cycleMode() {
 	switch m.st.mode() {
 	case modeIntent, modeEnglish:
@@ -205,11 +205,7 @@ func (m *model) cycleMode() {
 	case modeCopy:
 		m.st.Writing, m.st.Copying = true, false
 	case modeAsk:
-		if m.st.Sample != "" {
-			m.st.Copying = true
-		} else {
-			m.st.Writing = true
-		}
+		m.st.Copying = true
 	}
 }
 
@@ -307,7 +303,8 @@ func (m model) send(text string, run bool) (tea.Model, tea.Cmd) {
 		m.in.Reset()
 		m.st.Intent, m.st.Writing = "", false
 	}
-	m.st.Sample, m.st.Literal, m.st.Copying = "", "", false
+	// 送った後も写し直せるよう、見本は次の見本かリセットまで残す。
+	m.st.Copying = false
 	m.save()
 	return m, tea.Quit
 }

@@ -236,3 +236,11 @@ func TestIntentHidesSampleWithoutLosingIt(t *testing.T) {
 		t.Fatalf("写本に戻れない: mode=%d sample=%q", m.st.mode(), m.st.sample())
 	}
 }
+
+func TestCopyModeWithoutSample(t *testing.T) {
+	m := model{in: textarea.New()}
+	m.cycleMode()
+	if m.st.mode() != modeCopy {
+		t.Fatalf("写本に入れない: mode=%d", m.st.mode())
+	}
+}
