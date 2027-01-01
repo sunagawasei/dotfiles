@@ -19,7 +19,7 @@ macOS の開発ツール設定を管理する個人用 dotfiles。stow 等は使
 
 ## ビルド・配備
 
-- `scripts/cmd/<name>` の CLI を変更したら `cd scripts && go build -o ~/.local/bin/<name> ./cmd/<name>`（テストがあれば先に `go test`）。
+- `scripts/cmd/<name>` の CLI を変更したら `cd scripts && go build -o ~/.local/bin/<name> ./cmd/<name>`（テストがあれば先に `go test`）。`home-manager/tools/*.nix` が `buildGoModule` する CLI（`alt` など）は `darwin-apply` で配備し、`~/.local/bin` へは置かない。
 - Claude Code hooks の Go ソース変更後はテストとビルドの両方: `cd claude/hooks && go test ./... && go build -o . ./...`
 - `rift-chrome-nudge`（常駐）は再配置後に `launchctl kickstart -k gui/$(id -u)/com.sunagawasei.rift-chrome-nudge`。
 
