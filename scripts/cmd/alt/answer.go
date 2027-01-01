@@ -112,7 +112,8 @@ func ask(dir, prompt string) (result, error) {
 	// 指示を渡すオプションがないので、本文の先頭に置く。
 	cmd.Stdin = strings.NewReader(system + "\n\n" + prompt)
 	cmd.Dir = ws
-	cmd.Env = withoutHerdr(os.Environ())
+	// --model は設定に保存されるので、利用者の既定モデルを変えないよう設定先を分ける。
+	cmd.Env = append(withoutHerdr(os.Environ()), "CURSOR_CONFIG_DIR="+filepath.Join(dir, "cursor-config"))
 	out, err := cmd.Output()
 	if exit, ok := errors.AsType[*exec.ExitError](err); ok {
 		return result{}, errors.New(strings.TrimSpace(string(exit.Stderr) + " " + string(out)))
