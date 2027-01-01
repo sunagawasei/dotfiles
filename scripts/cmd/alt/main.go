@@ -27,6 +27,7 @@ type state struct {
 	CursorModel            string // 直近の回答に使われたモデル
 	Stash                  string // 退避した書きかけ
 	Copying                bool
+	Hidden                 bool   // 英作文の答えに見えないよう、前の見本を隠す
 	Writing                bool   // 英作文モード
 	Intent                 string // 英作文で送りたい文(日本語)
 	History                []entry
@@ -72,6 +73,14 @@ func (s state) mode() mode {
 		return modeCopy
 	}
 	return modeAsk
+}
+
+// sample は画面に出ていて送れる見本を返す。
+func (s state) sample() string {
+	if s.Writing && s.Hidden {
+		return ""
+	}
+	return s.Sample
 }
 
 // english は入力欄の文が、エージェントに送れる英文かを返す。
@@ -170,7 +179,7 @@ func (m model) chat() string {
 }
 
 func (m model) sampleBox() string {
-	if m.st.Sample == "" {
+	if m.st.sample() == "" {
 		return ""
 	}
 	text := lipgloss.NewStyle().Foreground(cyan).Bold(true).Width(m.w - 4).Render(m.st.Sample)
@@ -188,15 +197,19 @@ func (m model) intentBox() string {
 	return lipgloss.NewStyle().Border(lipgloss.ThickBorder(), false, false, false, true).BorderForeground(violet).PaddingLeft(1).Render(text)
 }
 
-// cycleMode は 質問 → 英作文 → 写す(見本があるとき) の順に切り替える。
+// cycleMode は 質問 → 写す(見本があるとき) → 英作文 の順に切り替える。
 func (m *model) cycleMode() {
 	switch m.st.mode() {
 	case modeIntent, modeEnglish:
-		m.st.Writing, m.st.Copying = false, m.st.Sample != ""
+		m.st.Writing, m.st.Copying = false, false
 	case modeCopy:
-		m.st.Copying = false
+		m.st.Writing, m.st.Copying = true, false
 	case modeAsk:
-		m.st.Writing = true
+		if m.st.Sample != "" {
+			m.st.Copying = true
+		} else {
+			m.st.Writing = true
+		}
 	}
 }
 
@@ -302,7 +315,7 @@ func (m model) send(text string, run bool) (tea.Model, tea.Cmd) {
 // submit は自分の発言を会話に足し、問い合わせを始める。
 func (m model) submit(kind, said, text string) (tea.Model, tea.Cmd) {
 	p := fmt.Sprintf("<agent_conversation>\n%s\n</agent_conversation>\n<coach_chat>\n%s\n</coach_chat>\n<current_sample>\n%s\n</current_sample>\n<%s>\n%s\n</%s>",
-		m.ctx, coachChat(m.st.History), m.st.Sample, kind, text, kind)
+		m.ctx, coachChat(m.st.History), m.st.sample(), kind, text, kind)
 	j, err := startJob(m.dir, kind, p)
 	if err != nil {
 		m.note = "問い合わせできませんでした: " + err.Error()
@@ -332,9 +345,9 @@ func (m *model) receive(kind string, r result) {
 	switch {
 	case kind == "translate" && sample != "":
 		// 直した英文は見せるだけで、自分の英文を直し続けられるようにする。
-		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
+		m.st.Sample, m.st.Literal, m.st.Hidden = plain(sample), plain(literal), false
 	case kind != "check" && sample != "" && plain(sample) != m.st.Sample:
-		m.st.Sample, m.st.Literal = plain(sample), plain(literal)
+		m.st.Sample, m.st.Literal, m.st.Hidden = plain(sample), plain(literal), false
 		// 書きかけは消さない。
 		m.st.Copying, m.st.Writing = true, false
 	}
@@ -420,10 +433,10 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.save()
 			return m, nil
 		case "ctrl+y":
-			if m.st.Sample == "" {
+			if m.st.sample() == "" {
 				return m, nil
 			}
-			return m.send(m.st.Sample, false)
+			return m.send(m.st.sample(), false)
 		case "ctrl+g":
 			m.stash()
 			m.save()
@@ -463,8 +476,7 @@ func (m model) enter() (tea.Model, tea.Cmd) {
 	switch m.st.mode() {
 	case modeIntent:
 		if text != "" {
-			// 前の見本が答えに見えたり送れたりしないよう消す。
-			m.st.Intent, m.st.Sample, m.st.Literal = text, "", ""
+			m.st.Intent, m.st.Hidden = text, true
 			m.in.Reset()
 			m.save()
 		}
@@ -525,7 +537,7 @@ func (m model) View() string {
 	case modeCopy:
 		label, color, keys = "見本を写す", cyan, englishKeys
 	}
-	if m.st.Sample != "" {
+	if m.st.sample() != "" {
 		keys += "  ^Y 見本を入力欄へ"
 	}
 	s += lipgloss.NewStyle().Foreground(color).Bold(true).Render("❯ "+label) + "\n"
@@ -537,7 +549,7 @@ func (m model) View() string {
 	if m.st.Stash != "" {
 		status = strings.TrimSpace(status + "  " + dim.Render("退避あり(^G で戻す)"))
 	}
-	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^G 退避  ^Q 質問→英作文→写す  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
+	return s + status + "\n" + dim.Width(m.w).Render(keys+"  ^X 行削除  ^G 退避  ^Q 質問→写す→英作文  M-j/k ^U/^D スクロール  ^N リセット  Esc 閉じる")
 }
 
 func main() {

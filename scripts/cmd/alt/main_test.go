@@ -112,7 +112,7 @@ func TestModeSwitchKeepsInput(t *testing.T) {
 	m := model{dir: t.TempDir(), in: textarea.New(), st: state{Sample: "hi"}}
 	m.in.Focus()
 	m.in.SetValue("書きかけ")
-	for _, want := range []struct{ writing, copying bool }{{true, false}, {false, true}, {false, false}} {
+	for _, want := range []struct{ writing, copying bool }{{false, true}, {true, false}, {false, false}} {
 		next, _ := m.Update(tea.KeyMsg{Type: tea.KeyCtrlQ})
 		m = next.(model)
 		if m.st.Writing != want.writing || m.st.Copying != want.copying || m.in.Value() != "書きかけ" {
@@ -218,5 +218,21 @@ func TestResetNeedsTwoPresses(t *testing.T) {
 	m, _ = m.Update(key)
 	if got := m.(model).st.Sample; got != "" {
 		t.Fatalf("2 回目で消えない: %q", got)
+	}
+}
+
+func TestIntentHidesSampleWithoutLosingIt(t *testing.T) {
+	m := model{dir: t.TempDir(), in: textarea.New(), st: state{Sample: "keep", Writing: true}}
+	m.in.Focus()
+	m.in.SetValue("日本語の文")
+	next, _ := m.enter()
+	m = next.(model)
+	if got := m.st.sample(); got != "" {
+		t.Fatalf("英作文中に前の見本が出る: %q", got)
+	}
+	m.cycleMode() // 英作文 → 質問
+	m.cycleMode() // 質問 → 写す
+	if m.st.mode() != modeCopy || m.st.sample() != "keep" {
+		t.Fatalf("写本に戻れない: mode=%d sample=%q", m.st.mode(), m.st.sample())
 	}
 }
