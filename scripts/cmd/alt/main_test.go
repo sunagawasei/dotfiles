@@ -181,3 +181,29 @@ func TestStash(t *testing.T) {
 		t.Fatalf("入れ替わらない: %q %q", m.in.Value(), m.st.Stash)
 	}
 }
+
+func TestSend(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "args")
+	bin := filepath.Join(dir, "herdr")
+	if err := os.WriteFile(bin, []byte("#!/bin/sh\nprintf '%s|' \"$@\" > \""+log+"\"\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HERDR_BIN_PATH", bin)
+	tests := map[string]struct {
+		run  bool
+		want string
+	}{
+		"入力欄に入れるだけ": {false, "pane|send-text|w1:p1|\x1b[200~a\nb\x1b[201~|"},
+		"送信して実行":    {true, "agent|prompt|w1:p1|a\nb|"},
+	}
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			model{dir: dir, t: target{pane: "w1:p1"}, in: textarea.New()}.send("a\nb", tt.run)
+			got, err := os.ReadFile(log)
+			if err != nil || string(got) != tt.want {
+				t.Fatalf("got %q %v", got, err)
+			}
+		})
+	}
+}

@@ -253,8 +253,14 @@ func (m *model) deleteLine() {
 }
 
 // send は text をエージェントに送る。写している途中の文は用済みなので消し、質問の書きかけは残す。
-func (m model) send(text string) (tea.Model, tea.Cmd) {
-	if out, err := herdr("agent", "prompt", m.t.pane, text); err != nil {
+// run が false なら入力欄に入れるだけで、実行は本人に任せる。
+func (m model) send(text string, run bool) (tea.Model, tea.Cmd) {
+	args := []string{"agent", "prompt", m.t.pane, text}
+	if !run {
+		// 改行が Enter と解釈されないよう、貼り付けとして渡す。
+		args = []string{"pane", "send-text", m.t.pane, "\x1b[200~" + text + "\x1b[201~"}
+	}
+	if out, err := herdr(args...); err != nil {
 		m.note = "送れませんでした: " + string(out)
 		return m, nil
 	}
@@ -391,7 +397,7 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.confirm, m.note = true, "^Y をもう一度押すと、見本を "+m.t.agent+" に送ります"
 				return m, nil
 			}
-			return m.send(m.st.Sample)
+			return m.send(m.st.Sample, true)
 		case "ctrl+g":
 			m.stash()
 			m.save()
@@ -442,13 +448,13 @@ func (m model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			}
 			return m.submit("check", "これで合ってる?\n"+text, text)
-		case "ctrl+s":
+		case "ctrl+s", "ctrl+o":
 			text := strings.TrimSpace(m.in.Value())
 			english := m.st.Copying || m.st.Writing && m.st.Intent != ""
 			if !english || text == "" {
 				return m, nil
 			}
-			return m.send(text)
+			return m.send(text, k == "ctrl+s")
 		}
 	}
 	var cmd tea.Cmd
@@ -473,13 +479,13 @@ func (m model) View() string {
 	}
 	label, color, keys := "質問(日本語でOK)", violet, "Enter 質問  ^J 改行"
 	if m.st.Copying {
-		label, color, keys = "見本を写す", cyan, "Enter 改行  ^K 添削  ^S 送信"
+		label, color, keys = "見本を写す", cyan, "Enter 改行  ^K 添削  ^O 入力欄へ  ^S 送信"
 	}
 	switch {
 	case m.st.Writing && m.st.Intent == "":
 		label, keys = "英作文: 送りたい文を日本語で", "Enter 決定  ^J 改行"
 	case m.st.Writing:
-		label, color, keys = "英作文: 英語で書く", cyan, "Enter 改行  ^K 添削  ^S 送信  空欄でBS 日本語を直す"
+		label, color, keys = "英作文: 英語で書く", cyan, "Enter 改行  ^K 添削  ^O 入力欄へ  ^S 送信  空欄でBS 日本語を直す"
 	}
 	if m.st.Sample != "" {
 		keys += "  ^Y 見本を送信"
